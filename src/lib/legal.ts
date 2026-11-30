@@ -9,7 +9,7 @@ export const PUBLISHER = {
   legalEntity: "Sulian Blanchet, entrepreneur individuel (EI), nom commercial Studio Krouin" as
     string | null,
   siret: "904 708 369 00015" as string | null,
-  address: null as string | null,
+  address: "28 rue Charles de Gaulle, 35136 Saint-Jacques-de-la-Lande" as string | null,
   contactEmail: "contact@marmy.fr" as string | null,
   publicationDirector: "Sulian Blanchet" as string | null,
 };
