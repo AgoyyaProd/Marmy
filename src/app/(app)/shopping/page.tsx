@@ -203,25 +203,37 @@ function ListView({ page, byRecipe }: { page: ListPage; byRecipe: boolean }) {
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Récapitulatif : en haut sur ordinateur, collé en bas (au-dessus des onglets) sur téléphone. */}
+      {/* Récapitulatif : en haut sur ordinateur ; sur téléphone, bloc collé en bas de l'écran,
+          sous la barre d'onglets qui flotte par-dessus. */}
       <section
         aria-label="Récapitulatif"
-        className="bg-surface border-border lg:bg-leaf-soft fixed inset-x-0 bottom-[calc(6.25rem+env(safe-area-inset-bottom))] z-10 border-t px-4 py-3 shadow-[var(--shadow-md)] lg:static lg:rounded-3xl lg:border-0 lg:px-6 lg:py-5 lg:shadow-none"
+        className="vv-fixed bottom-bar bg-surface border-border lg:bg-leaf-soft fixed inset-x-0 bottom-0 z-10 overflow-hidden border-t px-4 pt-3 pb-[calc(6.25rem+env(safe-area-inset-bottom)+0.5rem)] shadow-[var(--shadow-md)] lg:static lg:overflow-visible lg:rounded-3xl lg:border-0 lg:px-6 lg:py-5 lg:shadow-none"
       >
-        <div className="mx-auto flex max-w-xl items-center gap-4 lg:max-w-none">
-          <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-            <p className="text-muted flex items-center gap-2 text-xs whitespace-nowrap lg:text-sm">
+        {/* Téléphone : la progression en fin liseré en haut de la barre. */}
+        <span
+          aria-hidden="true"
+          className="bg-surface-muted absolute inset-x-0 top-0 h-1 lg:hidden"
+        >
+          <span
+            className="bg-forest dark:bg-brand block h-full transition-[width]"
+            style={{ width: `${Math.round(ratio * 100)}%` }}
+          />
+        </span>
+        <div className="mx-auto flex max-w-xl items-center gap-3 lg:max-w-none lg:gap-4">
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5 lg:gap-1.5">
+            <p className="text-muted hidden items-center gap-2 text-sm whitespace-nowrap lg:flex">
               <span>À payer en magasin</span>
               <span aria-hidden="true">·</span>
               <span className="tabular-nums">
                 {totals.checked}/{totals.lines} dans le panier
               </span>
             </p>
-            <p className="flex items-baseline gap-3">
-              <span className="font-display text-xl font-semibold whitespace-nowrap lg:text-2xl">
+            <p className="flex items-baseline gap-2 lg:gap-3">
+              <span className="font-display text-xl leading-tight font-semibold whitespace-nowrap lg:text-2xl">
                 {totals.unpriced ? "≥ " : "≈ "}
                 {formatCents(totals.storeCents)}
               </span>
+              <span className="text-muted text-xs whitespace-nowrap lg:hidden">à payer</span>
               <span className="text-muted hidden text-sm lg:inline">
                 En paquets entiers.{" "}
                 {totals.storeCents > totals.knownCents
@@ -232,15 +244,18 @@ function ListView({ page, byRecipe }: { page: ListPage; byRecipe: boolean }) {
                   : ""}
               </span>
             </p>
-            {totals.storeCents > totals.knownCents ? (
-              <p className="text-muted text-xs lg:hidden">
-                Dont ≈ {formatCents(totals.knownCents)} pour les repas, le reste au garde-manger.
-              </p>
-            ) : null}
+            <p className="text-muted truncate text-xs lg:hidden">
+              <span className="tabular-nums">
+                {totals.checked}/{totals.lines} au panier
+              </span>
+              {totals.storeCents > totals.knownCents
+                ? ` · repas ≈ ${formatCents(totals.knownCents)}`
+                : null}
+            </p>
             <span
               role="img"
               aria-label={`${totals.checked} articles sur ${totals.lines}`}
-              className="bg-surface-muted h-1.5 overflow-hidden rounded-full lg:max-w-md"
+              className="bg-surface-muted hidden h-1.5 overflow-hidden rounded-full lg:block lg:max-w-md"
             >
               <span
                 className="bg-forest dark:bg-brand block h-full rounded-full transition-[width]"
@@ -255,7 +270,7 @@ function ListView({ page, byRecipe }: { page: ListPage; byRecipe: boolean }) {
           ) : (
             <Link
               href={`/shopping/ranger?semaine=${page.weekStart}`}
-              className={buttonClasses("forest", "shrink-0")}
+              className={buttonClasses("forest", "shrink-0 px-4 lg:px-5")}
             >
               Finir les courses
             </Link>

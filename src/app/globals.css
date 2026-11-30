@@ -346,3 +346,23 @@ select:not([multiple]) {
     animation: none;
   }
 }
+
+/*
+ * Barres fixées en bas sur téléphone (onglets, total des courses) : recalées sur la zone
+ * réellement visible quand Safari se trompe, cachées pendant la saisie (voir ViewportFix).
+ */
+@media (max-width: 63.999rem) {
+  .vv-fixed {
+    transform: translateY(var(--vv-shift, 0px));
+  }
+  :root[data-keyboard] .vv-fixed {
+    visibility: hidden;
+  }
+}
+
+/* Une barre fixe en plus des onglets (total des courses) : le pied de page lui laisse la place. */
+@media (max-width: 63.999rem) {
+  :root:has(.bottom-bar) {
+    --bottom-bar: 4.5rem;
+  }
+}

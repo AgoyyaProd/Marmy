@@ -88,7 +88,11 @@ export function SiteShell({ member, children }: { member?: boolean; children: Re
       {/* Toute la largeur, sous la barre latérale. Sur téléphone, la marge du bas laisse la
           place à la barre d'onglets fixe des membres. */}
       {part((m) => (
-        <SiteFooter className={m ? "pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-0" : ""} />
+        <SiteFooter
+          className={
+            m ? "pb-[calc(6.5rem+var(--bottom-bar,0px)+env(safe-area-inset-bottom))] lg:pb-0" : ""
+          }
+        />
       ))}
 
       {part((m) =>

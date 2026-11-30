@@ -119,7 +119,7 @@ export function TabBarShell({ pathname }: { pathname: string | null }) {
   return (
     <nav
       aria-label="Navigation principale"
-      className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-20 lg:hidden"
+      className="vv-fixed fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-20 lg:hidden"
     >
       <ul className="bg-forest mx-auto grid max-w-xl grid-cols-5 items-end rounded-[1.75rem] px-1 py-2 shadow-[0_10px_30px_-12px_rgb(0_0_0/0.45)] ring-1 ring-white/10">
         {TABS.map((it) => {
