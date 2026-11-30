@@ -41,6 +41,9 @@ describe("isPublicPath", () => {
     "/recipes/curry-pois-chiches",
     "/robots.txt",
     "/sitemap.xml",
+    "/mentions-legales",
+    "/confidentialite",
+    "/cgu",
   ])("%s est public", (p) => {
     expect(isPublicPath(p)).toBe(true);
   });

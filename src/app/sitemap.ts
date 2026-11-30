@@ -13,6 +13,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: absoluteUrl(base, "/"), changeFrequency: "weekly", priority: 1 },
     { url: absoluteUrl(base, "/recipes"), changeFrequency: "daily", priority: 0.9 },
+    ...["/mentions-legales", "/confidentialite", "/cgu"].map((path) => ({
+      url: absoluteUrl(base, path),
+      changeFrequency: "yearly" as const,
+      priority: 0.2,
+    })),
     ...recipes.map((r) => {
       const photo = recipeImage(r.slug);
       return {

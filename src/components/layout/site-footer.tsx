@@ -14,6 +14,13 @@ export const APP_FOOTER_LINKS: readonly FooterLink[] = [
   { href: "/settings", label: "Paramètres" },
 ];
 
+/** Textes légaux, en lien sur toutes les pages. */
+export const LEGAL_FOOTER_LINKS: readonly FooterLink[] = [
+  { href: "/mentions-legales", label: "Mentions légales" },
+  { href: "/confidentialite", label: "Confidentialité" },
+  { href: "/cgu", label: "CGU" },
+];
+
 /** Liens du pied de page sur les pages publiques. */
 export const PUBLIC_FOOTER_LINKS: readonly FooterLink[] = [
   { href: "/login", label: "Se connecter" },
@@ -87,6 +94,14 @@ export function SiteFooter({
             (ODbL)
           </p>
         </div>
+      </div>
+      <div className="border-border flex w-full flex-wrap gap-x-6 gap-y-2 border-t px-4 py-4 text-xs sm:px-6 lg:px-12 xl:px-16">
+        <span className="whitespace-nowrap">© Studio Krouin</span>
+        {LEGAL_FOOTER_LINKS.map((l) => (
+          <Link key={l.href} href={l.href} className="hover:text-foreground whitespace-nowrap">
+            {l.label}
+          </Link>
+        ))}
       </div>
     </footer>
   );

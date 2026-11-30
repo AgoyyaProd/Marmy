@@ -14,6 +14,10 @@ const PUBLIC_PATHS = [
   // Service worker et page de secours hors ligne : chargés sans session.
   "/sw.js",
   "/hors-ligne",
+  // Textes légaux : lisibles sans compte.
+  "/mentions-legales",
+  "/confidentialite",
+  "/cgu",
 ] as const;
 // /api/cron/ : appelé par Vercel Cron sans session ; la route vérifie son propre secret.
 const PUBLIC_PREFIXES = ["/auth/", "/api/cron/", "/recipes/"] as const;

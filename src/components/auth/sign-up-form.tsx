@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -48,6 +49,17 @@ export function SignUpForm({ next }: { next?: string }) {
       <Button type="submit" disabled={pending}>
         {pending ? "Création…" : "Créer mon compte"}
       </Button>
+      <p className="text-muted text-xs leading-relaxed">
+        En créant un compte, tu acceptes les{" "}
+        <Link href="/cgu" className="underline underline-offset-2">
+          conditions d&apos;utilisation
+        </Link>{" "}
+        et tu as pris connaissance de la{" "}
+        <Link href="/confidentialite" className="underline underline-offset-2">
+          politique de confidentialité
+        </Link>
+        .
+      </p>
     </form>
   );
 }
