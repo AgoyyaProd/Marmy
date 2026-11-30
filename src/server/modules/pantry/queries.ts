@@ -77,7 +77,8 @@ export async function getPantry() {
 export async function getIngredientChoices(): Promise<IngredientChoice[]> {
   const supabase = await createSupabaseServerClient();
   const [ingredients, aliases] = await Promise.all([
-    supabase.from("ingredients").select("id, name").order("name"),
+    // Produits de foyer passés au catalogue commun (0106) : seul le produit commun reste.
+    supabase.from("ingredients").select("id, name").is("merged_into", null).order("name"),
     supabase.from("ingredient_aliases").select("alias_normalized, ingredient_id"),
   ]);
   if (ingredients.error)

@@ -154,3 +154,81 @@ describe("produits du foyer", () => {
     expect(names).toContain("Riz");
   });
 });
+
+describe("passage au catalogue commun (0106)", () => {
+  it("stock, prix et exclusions basculent ; le journal reste ; le nom mène au produit commun", async () => {
+    const id = await create(lea, lea.householdId, "Fregola", pates);
+    await asUser(
+      lea,
+      async (db) => {
+        await db.query(
+          `select public.pantry_add_item($1, $2, 'pantry', 400, 'g', null, null, false, $3)`,
+          [lea.householdId, id, randomUUID()],
+        );
+        await db.query(
+          `insert into public.household_prices (household_id, ingredient_id, dimension, cents_per_ref)
+           values ($1, $2, 'mass', 450)`,
+          [lea.householdId, id],
+        );
+      },
+      { commit: true },
+    );
+    // L'administrateur ajoute le produit commun puis promeut celui du foyer (migration).
+    const global = (
+      await pool.query(
+        `insert into public.ingredients (slug, name, category, default_dimension, is_validated, parent_id)
+         values ('fregola-test', 'Fregola sarda', 'feculents', 'mass', true, $1) returning id`,
+        [pates],
+      )
+    ).rows[0].id;
+    await pool.query(
+      "insert into public.ingredient_aliases (alias_normalized, ingredient_id) values (public.normalize_alias('Fregola'), $1)",
+      [global],
+    );
+    // Comme tout produit du catalogue : nutrition et source de prix (gardes du référentiel).
+    await pool.query(
+      `insert into public.ingredient_nutrition (ingredient_id, ciqual_code, ciqual_name, kcal,
+         proteins_g, carbs_g, sugars_g, fat_g, saturated_fat_g, fiber_g, salt_g)
+       select $1, ciqual_code, ciqual_name, kcal, proteins_g, carbs_g, sugars_g, fat_g,
+         saturated_fat_g, fiber_g, salt_g from public.ingredient_nutrition where ingredient_id = $2`,
+      [global, pates],
+    );
+    await pool.query(
+      `insert into public.ingredient_price_sources (ingredient_id, kind, tags, approximate)
+       values ($1, 'none', array[]::text[], false)`,
+      [global],
+    );
+    const n = (
+      await pool.query("select public.promote_household_ingredients($1, $2) as n", [global, [id]])
+    ).rows[0].n;
+    expect(n).toBe(1);
+
+    const after = await pool.query(
+      `select
+         (select count(*)::int from public.pantry_items where ingredient_id = $1) as stock_global,
+         (select count(*)::int from public.pantry_items where ingredient_id = $2) as stock_prive,
+         (select count(*)::int from public.household_prices where ingredient_id = $1) as prix,
+         (select count(*)::int from public.stock_movements where ingredient_id = $2) as journal,
+         (select merged_into from public.ingredients where id = $2) as merged`,
+      [global, id],
+    );
+    expect(after.rows[0]).toEqual({
+      stock_global: 1,
+      stock_prive: 0,
+      prix: 1,
+      journal: 1,
+      merged: global,
+    });
+    // Recréer le même nom renvoie désormais le produit commun.
+    expect(await create(lea, lea.householdId, "fregola", pates)).toBe(global);
+  });
+
+  it("aucun compte de l'application ne peut promouvoir", async () => {
+    const err = await expectPgError(
+      asUser(lea, (db) =>
+        db.query("select public.promote_household_ingredients($1, $2)", [pates, [pates]]),
+      ),
+    );
+    expect(err).toBe("42501");
+  });
+});
