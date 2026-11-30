@@ -9,7 +9,7 @@ import {
   TabBarShell,
   VISITOR_SIDEBAR,
 } from "@/components/layout/app-nav";
-import { APP_FOOTER_LINKS, PUBLIC_FOOTER_LINKS, SiteFooter } from "@/components/layout/site-footer";
+import { SiteFooter } from "@/components/layout/site-footer";
 import { OfflineBanner } from "@/components/pwa/offline-banner";
 import { buttonClasses } from "@/components/ui/button";
 import { UserIcon } from "@/components/ui/icons";
@@ -88,10 +88,7 @@ export function SiteShell({ member, children }: { member?: boolean; children: Re
       {/* Toute la largeur, sous la barre latérale. Sur téléphone, la marge du bas laisse la
           place à la barre d'onglets fixe des membres. */}
       {part((m) => (
-        <SiteFooter
-          links={m ? APP_FOOTER_LINKS : PUBLIC_FOOTER_LINKS}
-          className={m ? "pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-0" : ""}
-        />
+        <SiteFooter className={m ? "pb-[calc(6.5rem+env(safe-area-inset-bottom))] lg:pb-0" : ""} />
       ))}
 
       {part((m) =>

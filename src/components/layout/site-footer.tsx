@@ -1,48 +1,23 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 
-interface FooterLink {
-  href: string;
-  label: string;
-}
-
-/** Liens du pied de page dans l'application (utilisateur connecté). */
-export const APP_FOOTER_LINKS: readonly FooterLink[] = [
-  { href: "/recipes", label: "Recettes" },
-  { href: "/planner", label: "Menu de la semaine" },
-  { href: "/prices", label: "Prix" },
-  { href: "/settings", label: "Paramètres" },
-];
-
-/** Textes légaux, en lien sur toutes les pages. */
-export const LEGAL_FOOTER_LINKS: readonly FooterLink[] = [
+/** Textes légaux : les liens du pied de page, sur toutes les pages. */
+export const LEGAL_FOOTER_LINKS = [
   { href: "/mentions-legales", label: "Mentions légales" },
   { href: "/confidentialite", label: "Confidentialité" },
   { href: "/cgu", label: "CGU" },
-];
-
-/** Liens du pied de page sur les pages publiques. */
-export const PUBLIC_FOOTER_LINKS: readonly FooterLink[] = [
-  { href: "/login", label: "Se connecter" },
-  { href: "/signup", label: "Créer un compte" },
-];
+] as const;
 
 const sourceLink = "hover:text-foreground underline underline-offset-2";
 
 /**
  * Pied de page commun, sur toute la largeur de la page : la marque, les sources de données
- * (dont l'attribution est exigée par leurs licences) et quelques liens. Chaque texte tient
+ * (dont l'attribution est exigée par leurs licences) et les textes légaux. Chaque texte tient
  * sur une ligne : une seule rangée sur grand écran (xl), deux rangées en dessous (marque et
  * liens, puis sources).
  * Entièrement statique (pas de date calculée) pour rester prérendu.
  */
-export function SiteFooter({
-  links,
-  className = "",
-}: {
-  links: readonly FooterLink[];
-  className?: string;
-}) {
+export function SiteFooter({ className = "" }: { className?: string }) {
   return (
     <footer
       className={`border-border bg-surface text-muted relative w-full border-t text-sm print:hidden ${className}`}
@@ -58,9 +33,10 @@ export function SiteFooter({
           </div>
           <nav
             aria-label="Pied de page"
-            className="flex shrink-0 flex-wrap gap-x-6 gap-y-2 xl:order-3"
+            className="flex min-w-0 flex-wrap gap-x-6 gap-y-2 xl:order-3 xl:shrink-0"
           >
-            {links.map((l) => (
+            <span className="whitespace-nowrap">© Studio Krouin</span>
+            {LEGAL_FOOTER_LINKS.map((l) => (
               <Link key={l.href} href={l.href} className="hover:text-foreground whitespace-nowrap">
                 {l.label}
               </Link>
@@ -94,14 +70,6 @@ export function SiteFooter({
             (ODbL)
           </p>
         </div>
-      </div>
-      <div className="border-border flex w-full flex-wrap gap-x-6 gap-y-2 border-t px-4 py-4 text-xs sm:px-6 lg:px-12 xl:px-16">
-        <span className="whitespace-nowrap">© Studio Krouin</span>
-        {LEGAL_FOOTER_LINKS.map((l) => (
-          <Link key={l.href} href={l.href} className="hover:text-foreground whitespace-nowrap">
-            {l.label}
-          </Link>
-        ))}
       </div>
     </footer>
   );
