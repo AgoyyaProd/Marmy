@@ -7,42 +7,27 @@ const FIELD = "input, textarea, select, [contenteditable='true']";
 const TYPING_FIELD =
   "input:not([type='checkbox'], [type='radio'], [type='range'], [type='button'], [type='submit']), textarea, [contenteditable='true']";
 
+/** Espace membre sur téléphone : c'est la coquille qui défile, la fenêtre reste immobile. */
+function shellScrolls(): boolean {
+  const shell = document.querySelector(".app-shell");
+  return Boolean(shell && getComputedStyle(shell).overflowY === "auto");
+}
+
 /**
- * iPhone (surtout l'appli installée) : Safari laisse parfois la zone d'affichage décalée
- * (après le clavier, un défilement rapide, un retour dans l'appli). Les éléments fixes du bas
- * (barre d'onglets, total des courses) remontent alors au milieu de l'écran.
- *
- * Trois parades, pour les éléments marqués « vv-fixed » (voir globals.css) :
- *  1. `--vv-shift` : écart entre le bas de la zone réellement visible (visualViewport) et le
- *     bas de la zone de mise en page ; quand Safari se trompe, on redescend les éléments fixes
- *     d'autant, à chaque défilement ou redimensionnement ;
- *  2. `data-keyboard` sur <html> tant qu'un champ de saisie a le focus : les barres du bas se
- *     cachent au lieu de flotter au-dessus du clavier ;
- *  3. à la fermeture du clavier, la page est recalée sur sa propre position de défilement :
- *     Safari recalcule alors la zone d'affichage.
+ * iPhone (surtout l'appli installée) : les éléments fixes du bas (barre d'onglets, total des
+ * courses) pouvaient remonter au milieu de l'écran. Sur téléphone, l'espace membre ne fait donc
+ * plus défiler la fenêtre mais la coquille (voir globals.css) ; ici :
+ *  - `data-keyboard` sur <html> tant qu'un champ de saisie a le focus : les barres du bas se
+ *    cachent au lieu de flotter au-dessus du clavier ;
+ *  - Safari décale parfois la fenêtre pour montrer le champ sous le clavier : dès que la saisie
+ *    est finie (ou au retour dans l'appli), la fenêtre revient en haut, sa seule position
+ *    valable. Ailleurs (pages publiques), elle est recalée sur sa propre position.
  */
 export function ViewportFix() {
   useEffect(() => {
     const vv = window.visualViewport;
     const root = document.documentElement;
     let timer: number | undefined;
-    let frame = 0;
-
-    const measure = () => {
-      frame = 0;
-      if (!vv || vv.scale > 1.01) {
-        root.style.removeProperty("--vv-shift");
-        return;
-      }
-      // Bas visible plus bas que le bas de mise en page : Safari s'est trompé, on compense.
-      // Clavier ouvert (bas visible plus haut) : rien, les barres sont alors cachées.
-      const shift = Math.round(vv.offsetTop + vv.height - window.innerHeight);
-      if (shift > 1) root.style.setProperty("--vv-shift", `${shift}px`);
-      else root.style.removeProperty("--vv-shift");
-    };
-    const schedule = () => {
-      if (!frame) frame = window.requestAnimationFrame(measure);
-    };
 
     const typing = () => Boolean(document.activeElement?.matches(TYPING_FIELD));
     const syncKeyboard = () => {
@@ -54,12 +39,14 @@ export function ViewportFix() {
       window.clearTimeout(timer);
       timer = window.setTimeout(() => {
         syncKeyboard();
-        schedule();
-        if (document.activeElement?.matches(FIELD)) return;
+        if (typing()) return;
         // Zoom volontaire (pincement) : on ne touche à rien.
         if (vv && vv.scale > 1.01) return;
-        window.scrollTo({ top: window.scrollY, left: 0, behavior: "instant" });
-        schedule();
+        if (!shellScrolls()) {
+          window.scrollTo({ top: window.scrollY, left: 0, behavior: "instant" });
+        } else if (window.scrollY !== 0 || window.scrollX !== 0) {
+          window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+        }
       }, 120);
     };
 
@@ -70,31 +57,30 @@ export function ViewportFix() {
     const onVisible = () => {
       if (document.visibilityState === "visible") realign();
     };
+    // Fenêtre décalée alors que rien n'est saisi : on la remet en place.
+    const onWindowScroll = () => {
+      if (!typing() && shellScrolls() && (window.scrollY !== 0 || window.scrollX !== 0)) {
+        realign();
+      }
+    };
 
     document.addEventListener("focusin", onFocusIn);
     document.addEventListener("focusout", onFocusOut);
     document.addEventListener("visibilitychange", onVisible);
     vv?.addEventListener("resize", realign);
-    vv?.addEventListener("resize", schedule);
-    vv?.addEventListener("scroll", schedule);
-    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("scroll", onWindowScroll, { passive: true });
     window.addEventListener("orientationchange", realign);
     window.addEventListener("pageshow", realign);
-    schedule();
     return () => {
       window.clearTimeout(timer);
-      if (frame) window.cancelAnimationFrame(frame);
       document.removeEventListener("focusin", onFocusIn);
       document.removeEventListener("focusout", onFocusOut);
       document.removeEventListener("visibilitychange", onVisible);
       vv?.removeEventListener("resize", realign);
-      vv?.removeEventListener("resize", schedule);
-      vv?.removeEventListener("scroll", schedule);
-      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("scroll", onWindowScroll);
       window.removeEventListener("orientationchange", realign);
       window.removeEventListener("pageshow", realign);
       root.removeAttribute("data-keyboard");
-      root.style.removeProperty("--vv-shift");
     };
   }, []);
 

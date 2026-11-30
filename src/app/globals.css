@@ -348,13 +348,24 @@ select:not([multiple]) {
 }
 
 /*
- * Barres fixées en bas sur téléphone (onglets, total des courses) : recalées sur la zone
- * réellement visible quand Safari se trompe, cachées pendant la saisie (voir ViewportFix).
+ * Téléphone, espace membre (barre d'onglets présente) : la page ne défile plus elle-même, c'est
+ * la coquille (.app-shell) qui défile. iPhone (surtout l'appli installée) place parfois mal les
+ * éléments fixes quand c'est la page qui défile : barre d'onglets et total des courses au milieu
+ * de l'écran. Fenêtre immobile = éléments fixes toujours en bas. Voir aussi ViewportFix.
  */
-@media (max-width: 63.999rem) {
-  .vv-fixed {
-    transform: translateY(var(--vv-shift, 0px));
+@media screen and (max-width: 63.999rem) {
+  html:has(.app-tabbar),
+  html:has(.app-tabbar) body {
+    height: 100%;
+    overflow: hidden;
   }
+  html:has(.app-tabbar) .app-shell {
+    height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: none;
+  }
+  /* Pendant la saisie, les barres du bas se cachent au lieu de flotter sur le clavier. */
   :root[data-keyboard] .vv-fixed {
     visibility: hidden;
   }

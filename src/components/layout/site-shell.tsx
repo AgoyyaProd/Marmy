@@ -9,6 +9,7 @@ import {
   TabBarShell,
   VISITOR_SIDEBAR,
 } from "@/components/layout/app-nav";
+import { ShellScroll } from "@/components/layout/shell-scroll";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { OfflineBanner } from "@/components/pwa/offline-banner";
 import { buttonClasses } from "@/components/ui/button";
@@ -33,7 +34,10 @@ export function SiteShell({ member, children }: { member?: boolean; children: Re
     known ? render(member) : <ByViewer render={render} />;
 
   return (
-    <div className="relative isolate flex min-h-full flex-1 flex-col">
+    <div className="app-shell relative isolate flex min-h-full flex-1 flex-col">
+      <Suspense fallback={null}>
+        <ShellScroll />
+      </Suspense>
       <div className="flex flex-1">
         <aside className="border-border bg-surface sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-8 border-r px-4 py-6 lg:flex print:hidden">
           <div className="flex items-center justify-between gap-2 px-2">
