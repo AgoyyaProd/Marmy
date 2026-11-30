@@ -2,12 +2,14 @@
 
 import { refresh } from "next/cache";
 import { loadFreeIngredientIds, loadJuiceSources } from "@/server/modules/prices/price-book";
+import { loadInterchangeableFamilies } from "@/server/modules/ingredients/families";
 import { z } from "zod";
 import { planCooking, type CookLot } from "@/domain/cooking";
 import {
   juiceLots,
   piecesFromJuice,
   remapVariantLots,
+  siblingLots,
   type IngredientInfo,
   type RecipeLine,
 } from "@/domain/shopping";
@@ -82,12 +84,18 @@ async function prepareCooking(
     .in("parent_id", [...info.keys()]);
   if (variants.error) return { error: toActionError(variants.error).message } as const;
   const parentOf = new Map(variants.data.map((v) => [v.id, v.parent_id!]));
+  // Familles interchangeables (pâtes, riz : 0104) : des penne servent des spaghetti.
+  const familyOf = await loadInterchangeableFamilies(supabase);
+  const siblings = [...familyOf.keys()].filter((id) =>
+    [...info.keys()].some((need) => familyOf.get(need) === familyOf.get(id)),
+  );
   // Jus d'agrume : un citron en stock peut donner le jus demandé (0094).
   const juiceSources = (await loadJuiceSources(supabase)).filter((s) => info.has(s.productId));
   const ingredientIds = [
     ...info.keys(),
     ...parentOf.keys(),
     ...juiceSources.map((s) => s.sourceId),
+    ...siblings,
   ];
   const [pantry, staples, free] = await Promise.all([
     supabase
@@ -121,7 +129,7 @@ async function prepareCooking(
     servings,
     baseServings: recipe.data.servings,
     ingredients: info,
-    lots: remapVariantLots(juiced, parentOf, required),
+    lots: remapVariantLots(siblingLots(juiced, familyOf, required), parentOf, required),
     // Ingrédients du placard et eau du robinet : toujours disponibles, jamais décomptés.
     cupboard: new Set([...staples.data.map((s) => s.ingredient_id), ...free]),
     today: todayIn(household.timezone),

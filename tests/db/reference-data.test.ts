@@ -43,10 +43,12 @@ describe("catalogue d'ingrédients", () => {
     expect(rows[0].n).toBeGreaterThanOrEqual(150);
   });
 
+  // Catalogue commun seulement : un produit de foyer (0105) n'a ni synonyme commun ni
+  // conversion déclarée ; il ne sert qu'au garde-manger et aux courses de ce foyer.
   it("chaque ingrédient a son nom pour alias", async () => {
     const { rows } = await pool.query(
       `select i.slug from public.ingredients i
-       where not exists (
+       where i.household_id is null and not exists (
          select 1 from public.ingredient_aliases a
          where a.ingredient_id = i.id and a.alias_normalized = public.normalize_alias(i.name)
        )`,
@@ -57,8 +59,9 @@ describe("catalogue d'ingrédients", () => {
   it("toute dimension autre que la masse porte sa conversion", async () => {
     const { rows } = await pool.query(
       `select slug, default_dimension from public.ingredients
-       where (default_dimension = 'count' and piece_weight_g is null)
-          or (default_dimension = 'volume' and density_g_per_ml is null)`,
+       where household_id is null
+         and ((default_dimension = 'count' and piece_weight_g is null)
+          or (default_dimension = 'volume' and density_g_per_ml is null))`,
     );
     expect(rows).toEqual([]);
   });

@@ -93,6 +93,17 @@ export async function getIngredientChoices(): Promise<IngredientChoice[]> {
   return ingredients.data.map((i) => ({ name: i.name, aliases: byId.get(i.id) ?? [] }));
 }
 
+/** Familles proposées pour un produit créé par le foyer (« une sorte de pâtes »). */
+export async function getIngredientFamilies(): Promise<{ id: string; name: string }[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("ingredient_families")
+    .select("id, name")
+    .order("name");
+  if (error) throw new Error(`Lecture des familles impossible : ${error.message}`);
+  return data.flatMap((f) => (f.id && f.name ? [{ id: f.id, name: f.name }] : []));
+}
+
 export async function getIngredientNames(): Promise<string[]> {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.from("ingredients").select("name").order("name");

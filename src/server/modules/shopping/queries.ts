@@ -6,6 +6,7 @@ import {
   packHint,
   purchaseQuantity,
   juiceLots,
+  siblingLots,
   splitVariantLots,
   type IngredientInfo,
   type PlannedMealInput,
@@ -107,7 +108,7 @@ export async function getShoppingPage(week?: string) {
     supabase
       .from("ingredients")
       .select(
-        "id, slug, name, category, is_frozen, default_dimension, density_g_per_ml, piece_weight_g, parent_id",
+        "id, slug, name, category, is_frozen, default_dimension, density_g_per_ml, piece_weight_g, parent_id, variants_interchangeable",
       ),
     supabase
       .from("pantry_items")
@@ -235,6 +236,11 @@ export async function getShoppingPage(week?: string) {
   const parentOf = new Map(
     ingredients.data!.filter((i) => i.parent_id).map((i) => [i.id, i.parent_id!]),
   );
+  // Familles interchangeables (pâtes, riz : 0104) : des penne couvrent des spaghetti.
+  const interchangeable = new Set(
+    ingredients.data!.filter((i) => i.variants_interchangeable).map((i) => i.id),
+  );
+  const familyOf = new Map([...parentOf].filter(([, parent]) => interchangeable.has(parent)));
   // Seuls les ingrédients obligatoires réservent du stock (un facultatif ne s'achète pas).
   // Une variante demandée garde la part de son propre besoin ; le reste sert au parent.
   const required = new Set<string>();
@@ -253,7 +259,12 @@ export async function getShoppingPage(week?: string) {
   const result = computeShoppingList({
     meals,
     ingredients: info,
-    stock: splitVariantLots(juiced, parentOf, required, variantDemand),
+    stock: splitVariantLots(
+      siblingLots(juiced, familyOf, required),
+      parentOf,
+      required,
+      variantDemand,
+    ),
     cupboard: new Set([...staples.data.map((s) => s.ingredient_id), ...free]),
   });
 

@@ -102,3 +102,53 @@ export function splitVariantLots<T extends SplittableLot>(
   }
   return out;
 }
+
+/**
+ * Familles interchangeables (pâtes, riz) : toutes les variantes se remplacent entre elles.
+ * Une recette qui demande des spaghetti accepte des penne en stock ; une recette qui demande
+ * du riz basmati accepte du riz thaï. `familyOf` : variante → famille, seulement pour les
+ * familles déclarées interchangeables (migration 0104).
+ */
+export type FamilyOf = ReadonlyMap<string, string>;
+
+/**
+ * Lots d'une variante non demandée attribués à une variante sœur demandée (la première dans
+ * l'ordre des identifiants, pour un résultat déterministe). Le parent demandé, lui, reste
+ * servi par `remapVariantLots` / `splitVariantLots`. Une variante demandée garde ses lots.
+ */
+export function siblingLots<T extends { ingredientId: string }>(
+  lots: readonly T[],
+  familyOf: FamilyOf,
+  required: ReadonlySet<string>,
+): T[] {
+  const wanted = new Map<string, string[]>();
+  for (const id of required) {
+    const family = familyOf.get(id);
+    if (family) wanted.set(family, [...(wanted.get(family) ?? []), id].sort());
+  }
+  return lots.map((lot) => {
+    const family = familyOf.get(lot.ingredientId);
+    if (!family || required.has(lot.ingredientId) || required.has(family)) return lot;
+    const target = wanted.get(family)?.[0];
+    return target ? { ...lot, ingredientId: target } : lot;
+  });
+}
+
+/** Membres de chaque famille interchangeable. */
+export function familyMembers(familyOf: FamilyOf): Map<string, string[]> {
+  const out = new Map<string, string[]>();
+  for (const [id, family] of familyOf) out.set(family, [...(out.get(family) ?? []), id]);
+  return out;
+}
+
+/** Ingrédients présents, en ajoutant les variantes sœurs de chaque variante présente. */
+export function withSiblings(present: Iterable<string>, familyOf: FamilyOf): Set<string> {
+  const members = familyMembers(familyOf);
+  const out = new Set<string>();
+  for (const id of present) {
+    out.add(id);
+    const family = familyOf.get(id);
+    if (family) for (const sibling of members.get(family) ?? []) out.add(sibling);
+  }
+  return out;
+}

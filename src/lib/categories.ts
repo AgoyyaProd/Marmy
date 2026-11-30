@@ -23,6 +23,13 @@ export const AISLES: { category: string; label: string }[] = [
 
 const LABELS = new Map(AISLES.map((a) => [a.category, a.label]));
 
+/** Rayons qui sont aussi des catégories d'aliment (tous sauf « Surgelés »). */
+export const FOOD_CATEGORIES = AISLES.filter((a) => a.category !== FROZEN_AISLE);
+
+export function isAisleCategory(category: string): boolean {
+  return FOOD_CATEGORIES.some((a) => a.category === category);
+}
+
 export function categoryLabel(category: string): string {
   return LABELS.get(category) ?? "Autres";
 }

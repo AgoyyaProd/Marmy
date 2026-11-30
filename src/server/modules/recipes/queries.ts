@@ -19,10 +19,11 @@ import {
 } from "@/domain/recipes/season";
 import { matchStepIngredients, parseStepTimers, type StepTimer } from "@/domain/recipes/steps";
 import type { EatingStyle, FoodProfile, Objective } from "@/domain/planning";
-import { withParents } from "@/domain/shopping";
+import { withParents, withSiblings } from "@/domain/shopping";
 import {
   isFresh,
   juiceStockLots,
+  siblingStockLots,
   stockQuantities,
   type StockLot,
 } from "@/domain/pantry/stock-signal";
@@ -40,6 +41,7 @@ import {
   type ProteinLine,
 } from "@/server/modules/recipes/nutrition-data";
 import { loadFreeIngredientIds, loadJuiceSources } from "@/server/modules/prices/price-book";
+import { loadInterchangeableFamilies } from "@/server/modules/ingredients/families";
 
 export type Supabase = Awaited<ReturnType<typeof createSupabaseServerClient>>;
 
@@ -77,30 +79,32 @@ export async function householdContext(
   householdId: string,
   timeZone = "Europe/Paris",
 ) {
-  const [diets, exclusions, pantry, staples, variants, profile, free, juices] = await Promise.all([
-    supabase.from("household_diets").select("diet_code").eq("household_id", householdId),
-    supabase
-      .from("household_exclusions")
-      .select("allergen_code, ingredient_id")
-      .eq("household_id", householdId),
-    supabase
-      .from("pantry_items")
-      .select(
-        "ingredient_id, expires_on, expiry_kind, opened_at, location, quantity_base, dimension, ingredients(category)",
-      )
-      .eq("household_id", householdId)
-      .eq("status", "active")
-      .gt("quantity_base", 0),
-    supabase.from("household_staples").select("ingredient_id").eq("household_id", householdId),
-    supabase.from("ingredients").select("id, parent_id").not("parent_id", "is", null),
-    supabase
-      .from("household_food_profile")
-      .select("eating_style, objectives, equipment, protein_target_g, lazy_nights")
-      .eq("household_id", householdId)
-      .maybeSingle(),
-    loadFreeIngredientIds(supabase),
-    loadJuiceSources(supabase),
-  ]);
+  const [diets, exclusions, pantry, staples, variants, profile, free, juices, familyOf] =
+    await Promise.all([
+      supabase.from("household_diets").select("diet_code").eq("household_id", householdId),
+      supabase
+        .from("household_exclusions")
+        .select("allergen_code, ingredient_id")
+        .eq("household_id", householdId),
+      supabase
+        .from("pantry_items")
+        .select(
+          "ingredient_id, expires_on, expiry_kind, opened_at, location, quantity_base, dimension, ingredients(category)",
+        )
+        .eq("household_id", householdId)
+        .eq("status", "active")
+        .gt("quantity_base", 0),
+      supabase.from("household_staples").select("ingredient_id").eq("household_id", householdId),
+      supabase.from("ingredients").select("id, parent_id").not("parent_id", "is", null),
+      supabase
+        .from("household_food_profile")
+        .select("eating_style, objectives, equipment, protein_target_g, lazy_nights")
+        .eq("household_id", householdId)
+        .maybeSingle(),
+      loadFreeIngredientIds(supabase),
+      loadJuiceSources(supabase),
+      loadInterchangeableFamilies(supabase),
+    ]);
   if (profile.error) fail("du profil alimentaire", profile.error);
   if (diets.error) fail("des régimes", diets.error);
   if (exclusions.error) fail("des exclusions", exclusions.error);
@@ -125,16 +129,19 @@ export async function householdContext(
     lazyNights: profile.data?.lazy_nights ?? 0,
   };
   const today = todayIn(timeZone);
-  const priority = withParents(
-    pantry.data
-      .filter((p) =>
-        isPriority(
-          { expiresOn: p.expires_on, expiryKind: p.expiry_kind, openedAt: p.opened_at },
-          today,
-        ),
-      )
-      .map((p) => p.ingredient_id),
-    parentOf,
+  const priority = withSiblings(
+    withParents(
+      pantry.data
+        .filter((p) =>
+          isPriority(
+            { expiresOn: p.expires_on, expiryKind: p.expiry_kind, openedAt: p.opened_at },
+            today,
+          ),
+        )
+        .map((p) => p.ingredient_id),
+      parentOf,
+    ),
+    familyOf,
   );
   // Placard : présents par déclaration du foyer (sans quantité, jamais décomptés), et l'eau du
   // robinet, toujours disponible.
@@ -147,9 +154,14 @@ export async function householdContext(
     location: p.location,
     category: p.ingredients?.category ?? null,
   }));
-  // Jus d'agrume : des citrons en stock comptent aussi comme leur jus (0094).
-  const lots = [...pantryLots, ...juiceStockLots(pantryLots, juices)];
-  const available = withParents([...lots.map((l) => l.ingredientId), ...staple], parentOf);
+  // Jus d'agrume : des citrons en stock comptent aussi comme leur jus (0094). Familles
+  // interchangeables (pâtes, riz : 0104) : des penne comptent aussi pour des spaghetti.
+  const withJuice = [...pantryLots, ...juiceStockLots(pantryLots, juices)];
+  const lots = [...withJuice, ...siblingStockLots(withJuice, familyOf)];
+  const available = withSiblings(
+    withParents([...lots.map((l) => l.ingredientId), ...staple], parentOf),
+    familyOf,
+  );
   const fresh = withParents(
     lots.filter(isFresh).map((l) => l.ingredientId),
     parentOf,

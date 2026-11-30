@@ -457,14 +457,14 @@ isOneToOne: true
                   Relationships: []
                 },"ingredients": {
                   Row: {
-                    "category": string,"created_at": string,"default_dimension": Database["public"]['Enums']["dimension"],"default_shelf_life_days": number | null,"density_g_per_ml": number | null,"id": string,"is_frozen": boolean,"is_staple": boolean,"is_validated": boolean,"name": string,"parent_id": string | null,"piece_weight_g": number | null,"slug": string,"updated_at": string
+                    "category": string,"created_at": string,"default_dimension": Database["public"]['Enums']["dimension"],"default_shelf_life_days": number | null,"density_g_per_ml": number | null,"id": string,"is_frozen": boolean,"is_staple": boolean,"is_validated": boolean,"name": string,"parent_id": string | null,"piece_weight_g": number | null,"slug": string,"updated_at": string,"variants_interchangeable": boolean,"household_id": string | null,"created_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "category": string,"created_at"?: string,"default_dimension": Database["public"]['Enums']["dimension"],"default_shelf_life_days"?: number | null,"density_g_per_ml"?: number | null,"id"?: string,"is_frozen"?: boolean,"is_staple"?: boolean,"is_validated"?: boolean,"name": string,"parent_id"?: string | null,"piece_weight_g"?: number | null,"slug": string,"updated_at"?: string
+                    "category": string,"created_at"?: string,"default_dimension": Database["public"]['Enums']["dimension"],"default_shelf_life_days"?: number | null,"density_g_per_ml"?: number | null,"id"?: string,"is_frozen"?: boolean,"is_staple"?: boolean,"is_validated"?: boolean,"name": string,"parent_id"?: string | null,"piece_weight_g"?: number | null,"slug": string,"updated_at"?: string,"variants_interchangeable"?: boolean,"household_id"?: string | null,"created_by"?: string | null
                   }
                   Update: {
-                    "category"?: string,"created_at"?: string,"default_dimension"?: Database["public"]['Enums']["dimension"],"default_shelf_life_days"?: number | null,"density_g_per_ml"?: number | null,"id"?: string,"is_frozen"?: boolean,"is_staple"?: boolean,"is_validated"?: boolean,"name"?: string,"parent_id"?: string | null,"piece_weight_g"?: number | null,"slug"?: string,"updated_at"?: string
+                    "category"?: string,"created_at"?: string,"default_dimension"?: Database["public"]['Enums']["dimension"],"default_shelf_life_days"?: number | null,"density_g_per_ml"?: number | null,"id"?: string,"is_frozen"?: boolean,"is_staple"?: boolean,"is_validated"?: boolean,"name"?: string,"parent_id"?: string | null,"piece_weight_g"?: number | null,"slug"?: string,"updated_at"?: string,"variants_interchangeable"?: boolean,"household_id"?: string | null,"created_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -1000,6 +1000,13 @@ isOneToOne: false
                 }
           }
           Views: {
+            "ingredient_families": {
+                  Row: {
+                    "category": string | null,"default_dimension": Database["public"]['Enums']["dimension"] | null,"id": string | null,"name": string | null,"variants_interchangeable": boolean | null
+                  }
+                  ComputedFields: never
+                  Relationships: []
+                },
             "recipe_allergens": {
                   Row: {
                     "allergen_code": string | null,"recipe_id": string | null
@@ -1057,6 +1064,9 @@ isOneToOne: false
                            },
 "complete_onboarding":
 { Args: { "p_allergens": (string)[],"p_display_name": string,"p_eating_style": string,"p_equipment": (string)[],"p_household_id": string,"p_max_prep_minutes": number,"p_meal_slots": (string)[],"p_meals_per_cook": number,"p_no_pork": boolean,"p_objectives": (string)[],"p_people_count": number,"p_weekly_budget_cents": number }; Returns: undefined
+                           },
+"create_household_ingredient":
+{ Args: { "p_category": string | null,"p_dimension": Database["public"]['Enums']["dimension"] | null,"p_family_id": string | null,"p_household_id": string,"p_name": string }; Returns: string
                            },
 "create_household_invitation":
 { Args: { "p_email": string,"p_household_id": string }; Returns: string

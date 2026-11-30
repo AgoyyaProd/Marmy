@@ -6,7 +6,15 @@ import { ActionError } from "@/server/errors";
 import { requireUser } from "@/server/modules/auth/session";
 import { firstErrors } from "@/server/modules/households/schema";
 import { createSupabaseServerClient } from "@/server/supabase/server";
-import { addItem, applyMovement, resolveIngredient, updateDetails } from "./repository";
+import { UNITS, type UnitCode } from "@/domain/units";
+import { isAisleCategory } from "@/lib/categories";
+import {
+  addItem,
+  applyMovement,
+  createHouseholdIngredient,
+  resolveIngredient,
+  updateDetails,
+} from "./repository";
 import {
   addItemSchema,
   detailsSchema,
@@ -52,11 +60,29 @@ export async function addPantryItemAction(
 
   try {
     const supabase = await createSupabaseServerClient();
-    const ingredientId = await resolveIngredient(supabase, input.ingredient);
+    let ingredientId = await resolveIngredient(supabase, input.ingredient);
+    if (!ingredientId && input.createIngredient) {
+      // Produit absent du catalogue : créé pour le foyer, dans sa famille ou son rayon.
+      if (!input.family && !(input.category && isAisleCategory(input.category))) {
+        return {
+          status: "error",
+          unknownIngredient: input.ingredient,
+          fieldErrors: { family: "Choisis une famille, ou un rayon." },
+          values: echoValues(formData),
+        };
+      }
+      ingredientId = await createHouseholdIngredient(supabase, {
+        householdId: input.householdId,
+        name: input.ingredient,
+        familyId: input.family,
+        category: input.family ? null : input.category,
+        dimension: UNITS[input.unit as UnitCode].dimension,
+      });
+    }
     if (!ingredientId) {
       return {
         status: "error",
-        fieldErrors: { ingredient: "Ingrédient inconnu : choisis-le dans la liste proposée." },
+        unknownIngredient: input.ingredient,
         values: echoValues(formData),
       };
     }

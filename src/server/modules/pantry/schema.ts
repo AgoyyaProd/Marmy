@@ -68,6 +68,22 @@ export const addItemSchema = z
       .optional()
       .transform((v) => v === "on"),
     note: z.string().trim().max(280).optional(),
+    // Produit absent du catalogue, créé pour le foyer (0105) : confirmé par l'utilisateur,
+    // rattaché à une famille (« une sorte de pâtes ») ou à un rayon.
+    createIngredient: z
+      .string()
+      .optional()
+      .transform((v) => v === "1"),
+    family: z
+      .union([z.uuid(), z.literal("")])
+      .optional()
+      .transform((v) => v || null),
+    category: z
+      .string()
+      .trim()
+      .max(40)
+      .optional()
+      .transform((v) => v || null),
   })
   .transform((v) => ({ ...v, expiryKind: v.expiresOn ? (v.expiryKind ?? "use_by") : null }));
 
@@ -123,10 +139,20 @@ export const detailsSchema = z.object({
 });
 
 export type PantryFormField =
-  "ingredient" | "location" | "quantity" | "unit" | "expiresOn" | "expiryKind" | "note";
+  | "ingredient"
+  | "location"
+  | "quantity"
+  | "unit"
+  | "expiresOn"
+  | "expiryKind"
+  | "note"
+  | "family"
+  | "category";
 
 export interface PantryFormState {
   status: "idle" | "error" | "success";
+  /** Nom saisi absent du catalogue : le formulaire propose de le créer pour le foyer. */
+  unknownIngredient?: string;
   message?: string;
   fieldErrors?: Partial<Record<PantryFormField, string>>;
   /** Nouvelle clé d'idempotence à utiliser pour l'envoi suivant (après un succès). */

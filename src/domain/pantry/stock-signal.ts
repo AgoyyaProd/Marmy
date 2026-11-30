@@ -6,6 +6,7 @@
  *  3. le reste du stock (placard, congélateur), qui compte selon la quantité disponible.
  */
 import { juiceFromPieces, type JuiceSource } from "@/domain/requirements/juice";
+import { familyMembers, type FamilyOf } from "@/domain/requirements/variants";
 import { fromBase, toBaseString, type Dimension } from "@/domain/units";
 
 /** Catégories périssables : au frigo, elles passent avant le placard. */
@@ -138,5 +139,20 @@ export function juiceStockLots(
         quantityBase: Number(toBaseString(juice)),
       },
     ];
+  });
+}
+
+/**
+ * Familles interchangeables (pâtes, riz) : chaque lot compte aussi pour ses variantes sœurs,
+ * pour classer les plats (des penne en stock couvrent une recette de spaghetti).
+ */
+export function siblingStockLots(lots: readonly StockLot[], familyOf: FamilyOf): StockLot[] {
+  const members = familyMembers(familyOf);
+  return lots.flatMap((lot) => {
+    const family = familyOf.get(lot.ingredientId);
+    if (!family) return [];
+    return (members.get(family) ?? [])
+      .filter((id) => id !== lot.ingredientId)
+      .map((id) => ({ ...lot, ingredientId: id }));
   });
 }

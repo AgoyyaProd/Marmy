@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { ActionError, toActionError } from "@/server/errors";
 import { createSupabaseServerClient } from "@/server/supabase/server";
+import type { Dimension } from "@/domain/units";
 import type { Location } from "./schema";
 
 /**
@@ -41,6 +42,28 @@ function parseResult(data: unknown): StockResult {
 export async function resolveIngredient(supabase: Supabase, label: string): Promise<string | null> {
   const data = await rpc(supabase, "resolve_ingredient", { p_label: label });
   return typeof data === "string" ? data : null;
+}
+
+/** Crée (ou retrouve) un produit du foyer absent du catalogue commun (0105). */
+export async function createHouseholdIngredient(
+  supabase: Supabase,
+  args: {
+    householdId: string;
+    name: string;
+    familyId: string | null;
+    category: string | null;
+    dimension: Dimension;
+  },
+): Promise<string> {
+  const data = await rpc(supabase, "create_household_ingredient", {
+    p_household_id: args.householdId,
+    p_name: args.name,
+    p_family_id: args.familyId,
+    p_category: args.category,
+    p_dimension: args.dimension,
+  });
+  if (typeof data !== "string") throw new Error("Création du produit impossible.");
+  return data;
 }
 
 export async function addItem(
