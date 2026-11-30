@@ -10,6 +10,7 @@ import { ProteinTargetForm } from "@/components/settings/protein-target-form";
 import { ThemeSelect } from "@/components/settings/theme-select";
 import { SignOutButton } from "@/components/pwa/sign-out-button";
 import { AisleOrderForm } from "@/components/settings/aisle-order-form";
+import { DeleteAccountForm } from "@/components/settings/delete-account-form";
 import { MealPatternForm } from "@/components/settings/meal-pattern-form";
 import { buttonClasses } from "@/components/ui/button";
 import { signOutAction } from "@/server/modules/auth/actions";
@@ -146,6 +147,17 @@ async function SettingsContent() {
         <form action={signOutAction}>
           <SignOutButton />
         </form>
+        <div className="border-border flex flex-col gap-3 border-t pt-5">
+          <h3 className="font-semibold">Supprimer mon compte</h3>
+          <p className="text-muted text-sm">
+            Efface ton compte et tes données personnelles (voir la{" "}
+            <Link href="/confidentialite" className="underline underline-offset-2">
+              politique de confidentialité
+            </Link>
+            ).
+          </p>
+          <DeleteAccountForm />
+        </div>
       </Section>
     </>
   );

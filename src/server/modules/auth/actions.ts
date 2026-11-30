@@ -122,3 +122,39 @@ export async function signOutAction(): Promise<void> {
   await supabase.auth.signOut();
   redirect("/login");
 }
+
+/** Mot à taper pour confirmer la suppression du compte. */
+const DELETE_CONFIRMATION = "SUPPRIMER";
+
+export interface DeleteAccountState {
+  status: "idle" | "error";
+  message?: string;
+}
+
+/**
+ * Supprime le compte connecté (voir la migration 0107), puis ferme la session sur cet
+ * appareil. Confirmation obligatoire : le mot SUPPRIMER, tapé en entier.
+ */
+export async function deleteAccountAction(
+  _prev: DeleteAccountState,
+  formData: FormData,
+): Promise<DeleteAccountState> {
+  const confirmation = String(formData.get("confirmation") ?? "").trim();
+  if (confirmation.toUpperCase() !== DELETE_CONFIRMATION) {
+    return { status: "error", message: `Tape ${DELETE_CONFIRMATION} pour confirmer.` };
+  }
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.rpc("delete_my_account");
+  if (error) {
+    return {
+      status: "error",
+      message:
+        error.code === "AP403"
+          ? "Ce compte ne peut pas être supprimé depuis l'appli : écris à contact@marmy.fr."
+          : "Suppression impossible pour le moment. Réessaie dans quelques instants.",
+    };
+  }
+  // Le compte n'existe plus : on efface la session de cet appareil (cookies), sans appel réseau.
+  await supabase.auth.signOut({ scope: "local" });
+  redirect("/compte-supprime");
+}

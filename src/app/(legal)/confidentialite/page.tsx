@@ -129,8 +129,10 @@ export default function ConfidentialitePage() {
           <li>Ton compte et ton foyer : tant que ton compte existe.</li>
           <li>Une invitation : jusqu&apos;à son expiration ou son acceptation.</li>
           <li>
-            À la suppression de ton compte, ton e-mail, ton mot de passe et ton prénom sont effacés
-            ; les données du foyer le sont aussi si tu en es le dernier membre.
+            À la suppression de ton compte (Paramètres, rubrique Compte), ton e-mail, ton mot de
+            passe et ton prénom sont effacés immédiatement, ainsi que les invitations à ton adresse.
+            Un foyer dont tu es le seul membre est effacé avec toutes ses données ; un foyer partagé
+            reste aux autres membres.
           </li>
         </ul>
       </section>
@@ -161,8 +163,9 @@ export default function ConfidentialitePage() {
           Tu peux accéder à tes données, les corriger, les faire effacer, en demander une copie dans
           un format réutilisable, t&apos;opposer à un traitement ou en demander la limitation, et
           retirer ton consentement pour les allergies. La plupart des données se modifient
-          directement dans l&apos;appli ; pour le reste, écris à <Contact />. Une réponse t&apos;est
-          apportée dans un délai d&apos;un mois.
+          directement dans l&apos;appli, et tu peux supprimer ton compte toi-même dans les
+          paramètres ; pour le reste, écris à <Contact />. Une réponse t&apos;est apportée dans un
+          délai d&apos;un mois.
         </p>
         <p>
           Si tu estimes que tes droits ne sont pas respectés, tu peux adresser une réclamation à la{" "}

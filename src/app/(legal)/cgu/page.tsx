@@ -134,8 +134,8 @@ export default function CguPage() {
       <section>
         <h2>9. Fermeture du compte</h2>
         <p>
-          Tu peux demander à tout moment la suppression de ton compte en écrivant à {contact}. Ce
-          qui est alors effacé est décrit dans la{" "}
+          Tu peux supprimer ton compte à tout moment dans les paramètres (rubrique Compte), ou en
+          écrivant à {contact}. Ce qui est alors effacé est décrit dans la{" "}
           <Link href="/confidentialite">politique de confidentialité</Link>.
         </p>
       </section>

@@ -18,6 +18,8 @@ const PUBLIC_PATHS = [
   "/mentions-legales",
   "/confidentialite",
   "/cgu",
+  // Après la suppression du compte (plus de session).
+  "/compte-supprime",
 ] as const;
 // /api/cron/ : appelé par Vercel Cron sans session ; la route vérifie son propre secret.
 const PUBLIC_PREFIXES = ["/auth/", "/api/cron/", "/recipes/"] as const;

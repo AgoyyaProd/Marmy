@@ -1071,6 +1071,9 @@ isOneToOne: false
 "create_household_invitation":
 { Args: { "p_email": string,"p_household_id": string }; Returns: string
                            },
+"delete_my_account":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "is_app_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
