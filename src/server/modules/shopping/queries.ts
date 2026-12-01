@@ -24,7 +24,7 @@ import {
   type Dimension,
   type Quantity,
 } from "@/domain/units";
-import { AISLES, FROZEN_AISLE, orderedAisles } from "@/lib/categories";
+import { AISLES, FROZEN_AISLE } from "@/lib/categories";
 import { todayIn } from "@/lib/dates";
 import { addDays, isMonday, mondayOf } from "@/lib/week";
 import { getCurrentContext } from "@/server/modules/auth/session";
@@ -96,7 +96,7 @@ export async function getShoppingPage(week?: string) {
 
   const settings = await supabase
     .from("households")
-    .select("max_prep_minutes, aisle_order")
+    .select("max_prep_minutes")
     .eq("id", household.id)
     .single();
   if (settings.error) throw new Error(settings.error.message);
@@ -326,12 +326,10 @@ export async function getShoppingPage(week?: string) {
     }
   }
 
-  const aisles = orderedAisles(settings.data.aisle_order)
-    .map((a) => ({
-      ...a,
-      lines: toBuy.filter((l) => l.category === a.category),
-    }))
-    .filter((a) => a.lines.length > 0);
+  const aisles = AISLES.map((a) => ({
+    ...a,
+    lines: toBuy.filter((l) => l.category === a.category),
+  })).filter((a) => a.lines.length > 0);
 
   return {
     ...base,

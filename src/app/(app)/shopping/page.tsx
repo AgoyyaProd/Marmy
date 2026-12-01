@@ -311,13 +311,8 @@ function ListView({ page, byRecipe }: { page: ListPage; byRecipe: boolean }) {
             Par recette
           </Link>
         </div>
-        <span className="text-muted flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+        <span className="text-muted text-sm">
           Quantité nécessaire ; en dessous, les paquets à prendre.
-          {!byRecipe ? (
-            <Link href="/settings#rayons" className="text-foreground underline underline-offset-2">
-              Ordre de mon magasin
-            </Link>
-          ) : null}
         </span>
       </div>
 

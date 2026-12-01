@@ -1,6 +1,5 @@
 import { RecipeFacts } from "@/components/recipes/recipe-facts";
 import { WeekBalancePanel } from "@/components/planner/week-balance";
-import { AisleOrderForm } from "@/components/settings/aisle-order-form";
 import { MealPatternForm } from "@/components/settings/meal-pattern-form";
 import { OnboardingWizard } from "@/components/onboarding/onboarding-wizard";
 import { WeekGrid } from "@/components/planner/week-grid";
@@ -268,14 +267,6 @@ export default function DesignPreview() {
       <section className="flex flex-col gap-4">
         <h2 className="type-section">Équilibre de la semaine</h2>
         <WeekBalancePanel balance={DEMO_BALANCE} />
-      </section>
-      <section className="flex max-w-xl flex-col gap-4">
-        <h2 className="type-section">Ordre des rayons</h2>
-        <AisleOrderForm
-          householdId="00000000-0000-0000-0000-000000000000"
-          order={["oeufs_laitiers", "fruits", "legumes"]}
-          isOwner
-        />
       </section>
       <section id="menu" className="flex flex-col gap-4">
         <h2 className="type-section">Menu de la semaine</h2>

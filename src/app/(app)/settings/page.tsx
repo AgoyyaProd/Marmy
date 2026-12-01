@@ -9,7 +9,6 @@ import { LazyNightsForm } from "@/components/settings/lazy-nights-form";
 import { ProteinTargetForm } from "@/components/settings/protein-target-form";
 import { ThemeSelect } from "@/components/settings/theme-select";
 import { SignOutButton } from "@/components/pwa/sign-out-button";
-import { AisleOrderForm } from "@/components/settings/aisle-order-form";
 import { DeleteAccountForm } from "@/components/settings/delete-account-form";
 import { MealPatternForm } from "@/components/settings/meal-pattern-form";
 import { buttonClasses } from "@/components/ui/button";
@@ -125,13 +124,6 @@ async function SettingsContent() {
             Gérer mes prix
           </Link>
         </div>
-      </Section>
-      <Section title="Ordre des rayons de mon magasin" id="rayons">
-        <AisleOrderForm
-          householdId={settings.household.id}
-          order={settings.household.aisle_order}
-          isOwner={settings.isOwner}
-        />
       </Section>
       <Section title="Aliments que tu ne veux pas manger" id="aliments">
         <AvoidedFoodsForm
