@@ -75,6 +75,7 @@ function readParams(sp: Search) {
     inSeason: one(sp.saison) === "1",
     highProtein: one(sp.proteines) === "1",
     lazy: one(sp.flemme) === "1",
+    mine: one(sp["mes-recettes"]) === "1",
     diet: diet === "vegetarian" || diet === "vegan" ? diet : undefined,
   } as const;
 }
@@ -94,6 +95,7 @@ function toParams(f: Filters): URLSearchParams {
   if (f.lazy) p.set("flemme", "1");
   if (f.diet) p.set("regime", f.diet);
   if (f.showExcluded) p.set("exclues", "1");
+  if (f.mine) p.set("mes-recettes", "1");
   return p;
 }
 
@@ -179,7 +181,7 @@ async function Catalog({ searchParams }: Pick<PageProps<"/recipes">, "searchPara
   ];
   // Visiteur : pas de favoris ni de garde-manger, ces filtres n'ont pas de sens.
   const chips = catalog.guest ? allChips.filter((c) => !c.member) : allChips;
-  const anyFilter = toParams(filters).size > 0;
+  const anyFilter = toParams({ ...filters, mine: false }).size > 0;
 
   return (
     <div className="flex flex-col gap-6">
@@ -192,6 +194,40 @@ async function Catalog({ searchParams }: Pick<PageProps<"/recipes">, "searchPara
           )}
         />
       )}
+      {catalog.guest ? null : (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <nav
+            aria-label="Recettes"
+            className="bg-surface-muted flex w-fit gap-1 rounded-full p-1 text-sm font-semibold"
+          >
+            <Link
+              href={href({ ...filters, mine: false })}
+              aria-current={filters.mine ? undefined : "page"}
+              className={`min-h-10 rounded-full px-4 py-2 ${filters.mine ? "text-muted" : "bg-forest text-cream"}`}
+            >
+              Catalogue
+            </Link>
+            <Link
+              href={href({ ...filters, mine: true })}
+              aria-current={filters.mine ? "page" : undefined}
+              className={`min-h-10 rounded-full px-4 py-2 ${filters.mine ? "bg-forest text-cream" : "text-muted"}`}
+            >
+              Mes recettes{catalog.householdCount ? ` · ${catalog.householdCount}` : ""}
+            </Link>
+          </nav>
+          {filters.mine ? (
+            <Link href="/recipes/nouvelle" className={buttonClasses("primary")}>
+              + Créer une recette
+            </Link>
+          ) : null}
+        </div>
+      )}
+      {filters.mine && !catalog.guest ? (
+        <p className="text-muted -mt-2 text-sm">
+          Les recettes de ton foyer, visibles seulement par ses membres. Elles sont proposées dans
+          tes menus comme les autres.
+        </p>
+      ) : null}
       {/* Formulaire GET : fonctionne sans JavaScript, l'URL garde les filtres. */}
       <form action="/recipes" className="flex flex-col gap-3" role="search">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 md:grid-cols-[minmax(0,1fr)_11rem_11rem_auto]">
@@ -248,6 +284,7 @@ async function Catalog({ searchParams }: Pick<PageProps<"/recipes">, "searchPara
         {filters.highProtein ? <input type="hidden" name="proteines" value="1" /> : null}
         {filters.lazy ? <input type="hidden" name="flemme" value="1" /> : null}
         {filters.diet ? <input type="hidden" name="regime" value={filters.diet} /> : null}
+        {filters.mine ? <input type="hidden" name="mes-recettes" value="1" /> : null}
       </form>
 
       <nav aria-label="Filtres rapides">
@@ -305,7 +342,19 @@ async function Catalog({ searchParams }: Pick<PageProps<"/recipes">, "searchPara
         </span>
       </p>
 
-      {catalog.cards.length === 0 ? (
+      {catalog.cards.length === 0 && filters.mine && !anyFilter ? (
+        <EmptyState
+          title="Pas encore de recette de ton foyer"
+          action={
+            <Link href="/recipes/nouvelle" className={buttonClasses("primary")}>
+              Créer ma première recette
+            </Link>
+          }
+        >
+          La recette de famille, le plat du dimanche : ajoute-les ici, avec une photo si tu veux.
+          Elles seront proposées dans tes menus.
+        </EmptyState>
+      ) : catalog.cards.length === 0 ? (
         <EmptyState
           title={
             filters.favoritesOnly && catalog.favoriteCount === 0
@@ -313,7 +362,10 @@ async function Catalog({ searchParams }: Pick<PageProps<"/recipes">, "searchPara
               : "Aucune recette ne correspond"
           }
           action={
-            <Link href="/recipes" className={buttonClasses("secondary")}>
+            <Link
+              href={filters.mine ? "/recipes?mes-recettes=1" : "/recipes"}
+              className={buttonClasses("secondary")}
+            >
               Effacer les filtres
             </Link>
           }

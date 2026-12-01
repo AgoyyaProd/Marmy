@@ -823,14 +823,14 @@ isOneToOne: false
                   ]
                 },"recipes": {
                   Row: {
-                    "ai_generation_id": string | null,"cook_minutes": number,"created_at": string,"description": string | null,"household_id": string | null,"id": string,"image_path": string | null,"prep_minutes": number,"rest_minutes": number,"servings": number,"slug": string,"source": Database["public"]['Enums']["recipe_source"],"source_ref": string | null,"status": Database["public"]['Enums']["recipe_status"],"storage_note": string | null,"tags": (string)[],"title": string,"updated_at": string,"validated_at": string | null,"validated_by": string | null
+                    "ai_generation_id": string | null,"cook_minutes": number,"created_at": string,"created_by": string | null,"description": string | null,"household_id": string | null,"id": string,"image_path": string | null,"prep_minutes": number,"rest_minutes": number,"servings": number,"slug": string,"source": Database["public"]['Enums']["recipe_source"],"source_ref": string | null,"status": Database["public"]['Enums']["recipe_status"],"storage_note": string | null,"tags": (string)[],"title": string,"updated_at": string,"validated_at": string | null,"validated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "ai_generation_id"?: string | null,"cook_minutes"?: number,"created_at"?: string,"description"?: string | null,"household_id"?: string | null,"id"?: string,"image_path"?: string | null,"prep_minutes": number,"rest_minutes"?: number,"servings": number,"slug": string,"source": Database["public"]['Enums']["recipe_source"],"source_ref"?: string | null,"status"?: Database["public"]['Enums']["recipe_status"],"storage_note"?: string | null,"tags"?: (string)[],"title": string,"updated_at"?: string,"validated_at"?: string | null,"validated_by"?: string | null
+                    "ai_generation_id"?: string | null,"cook_minutes"?: number,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"household_id"?: string | null,"id"?: string,"image_path"?: string | null,"prep_minutes": number,"rest_minutes"?: number,"servings": number,"slug": string,"source": Database["public"]['Enums']["recipe_source"],"source_ref"?: string | null,"status"?: Database["public"]['Enums']["recipe_status"],"storage_note"?: string | null,"tags"?: (string)[],"title": string,"updated_at"?: string,"validated_at"?: string | null,"validated_by"?: string | null
                   }
                   Update: {
-                    "ai_generation_id"?: string | null,"cook_minutes"?: number,"created_at"?: string,"description"?: string | null,"household_id"?: string | null,"id"?: string,"image_path"?: string | null,"prep_minutes"?: number,"rest_minutes"?: number,"servings"?: number,"slug"?: string,"source"?: Database["public"]['Enums']["recipe_source"],"source_ref"?: string | null,"status"?: Database["public"]['Enums']["recipe_status"],"storage_note"?: string | null,"tags"?: (string)[],"title"?: string,"updated_at"?: string,"validated_at"?: string | null,"validated_by"?: string | null
+                    "ai_generation_id"?: string | null,"cook_minutes"?: number,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"household_id"?: string | null,"id"?: string,"image_path"?: string | null,"prep_minutes"?: number,"rest_minutes"?: number,"servings"?: number,"slug"?: string,"source"?: Database["public"]['Enums']["recipe_source"],"source_ref"?: string | null,"status"?: Database["public"]['Enums']["recipe_status"],"storage_note"?: string | null,"tags"?: (string)[],"title"?: string,"updated_at"?: string,"validated_at"?: string | null,"validated_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -1074,6 +1074,12 @@ isOneToOne: false
 "delete_my_account":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
+"save_household_recipe":
+{ Args: { p_household_id: string; p_recipe_id: string; p_recipe: Json }; Returns: string
+                           },
+"delete_household_recipe":
+{ Args: { p_recipe_id: string }; Returns: Json
+                           },
 "is_app_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
@@ -1149,7 +1155,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "dimension": "mass"|"volume"|"count","expiry_kind": "use_by"|"best_before","item_status": "active"|"depleted"|"discarded","list_status": "draft"|"active"|"completed"|"archived","meal_slot": "breakfast"|"lunch"|"dinner","meal_status": "planned"|"cooked"|"skipped","member_role": "owner"|"member","movement_kind": "initial"|"purchase"|"consumption"|"cooking"|"correction"|"loss"|"leftover","price_kind": "estimated"|"paid","recipe_source": "curated"|"ai"|"user","recipe_status": "draft"|"published"|"rejected","storage_loc": "pantry"|"fridge"|"freezer"
+            "dimension": "mass"|"volume"|"count","expiry_kind": "use_by"|"best_before","item_status": "active"|"depleted"|"discarded","list_status": "draft"|"active"|"completed"|"archived","meal_slot": "breakfast"|"lunch"|"dinner","meal_status": "planned"|"cooked"|"skipped","member_role": "owner"|"member","movement_kind": "initial"|"purchase"|"consumption"|"cooking"|"correction"|"loss"|"leftover","price_kind": "estimated"|"paid","recipe_source": "curated"|"ai"|"user","recipe_status": "draft"|"published"|"rejected"|"archived","storage_loc": "pantry"|"fridge"|"freezer"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1265,7 +1271,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "dimension": ["mass", "volume", "count"],"expiry_kind": ["use_by", "best_before"],"item_status": ["active", "depleted", "discarded"],"list_status": ["draft", "active", "completed", "archived"],"meal_slot": ["breakfast", "lunch", "dinner"],"meal_status": ["planned", "cooked", "skipped"],"member_role": ["owner", "member"],"movement_kind": ["initial", "purchase", "consumption", "cooking", "correction", "loss", "leftover"],"price_kind": ["estimated", "paid"],"recipe_source": ["curated", "ai", "user"],"recipe_status": ["draft", "published", "rejected"],"storage_loc": ["pantry", "fridge", "freezer"]
+            "dimension": ["mass", "volume", "count"],"expiry_kind": ["use_by", "best_before"],"item_status": ["active", "depleted", "discarded"],"list_status": ["draft", "active", "completed", "archived"],"meal_slot": ["breakfast", "lunch", "dinner"],"meal_status": ["planned", "cooked", "skipped"],"member_role": ["owner", "member"],"movement_kind": ["initial", "purchase", "consumption", "cooking", "correction", "loss", "leftover"],"price_kind": ["estimated", "paid"],"recipe_source": ["curated", "ai", "user"],"recipe_status": ["draft", "published", "rejected", "archived"],"storage_loc": ["pantry", "fridge", "freezer"]
           }
         }
 } as const

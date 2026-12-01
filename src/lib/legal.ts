@@ -15,7 +15,7 @@ export const PUBLISHER = {
 };
 
 /** Date de la dernière mise à jour des textes (affichée en tête de chaque page). */
-export const LEGAL_UPDATED_AT = "30 novembre 2026";
+export const LEGAL_UPDATED_AT = "1er décembre 2026";
 
 /** Hébergeurs et prestataires techniques (sources : leurs pages légales). */
 export const PROVIDERS = {

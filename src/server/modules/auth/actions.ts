@@ -144,6 +144,10 @@ export async function deleteAccountAction(
     return { status: "error", message: `Tape ${DELETE_CONFIRMATION} pour confirmer.` };
   }
   const supabase = await createSupabaseServerClient();
+  // Photos des recettes des foyers qui partent avec le compte (seul membre) : le stockage
+  // n'est pas effacé par la base, on le vide avant, tant que la session existe encore.
+  const admin = await supabase.rpc("is_app_admin");
+  if (!admin.error && admin.data === false) await removeSoloHouseholdPhotos(supabase);
   const { error } = await supabase.rpc("delete_my_account");
   if (error) {
     return {
@@ -157,4 +161,24 @@ export async function deleteAccountAction(
   // Le compte n'existe plus : on efface la session de cet appareil (cookies), sans appel réseau.
   await supabase.auth.signOut({ scope: "local" });
   redirect("/compte-supprime");
+}
+
+/** Supprime les photos de recettes des foyers dont l'utilisateur est le seul membre. */
+async function removeSoloHouseholdPhotos(
+  supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
+) {
+  const members = await supabase.from("household_members").select("household_id, user_id");
+  if (members.error) return;
+  const count = new Map<string, number>();
+  for (const m of members.data) count.set(m.household_id, (count.get(m.household_id) ?? 0) + 1);
+  const bucket = supabase.storage.from("recipe-photos");
+  for (const [householdId, n] of count) {
+    if (n !== 1) continue;
+    const folders = await bucket.list(householdId, { limit: 1000 });
+    for (const folder of folders.data ?? []) {
+      const files = await bucket.list(`${householdId}/${folder.name}`, { limit: 1000 });
+      const paths = (files.data ?? []).map((f) => `${householdId}/${folder.name}/${f.name}`);
+      if (paths.length) await bucket.remove(paths);
+    }
+  }
 }

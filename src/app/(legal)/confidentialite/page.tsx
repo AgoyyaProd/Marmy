@@ -61,7 +61,13 @@ export default function ConfidentialitePage() {
           </li>
           <li>
             <strong>Ce que tu saisis</strong> : garde-manger, menus, listes de courses, prix, plats
-            cuisinés, produits créés pour ton foyer.
+            cuisinés, produits créés pour ton foyer, recettes de ton foyer et leurs photos.
+          </li>
+          <li>
+            <strong>Photos de recettes</strong> : visibles seulement par les membres de ton foyer.
+            Avant l&apos;envoi, elles sont recadrées et allégées sur ton téléphone, ce qui retire
+            les informations qu&apos;elles contiennent (dont la position GPS). Elles sont effacées
+            avec la recette, ou avec ton compte si tu es seul dans ton foyer.
           </li>
           <li>
             <strong>Les invitations</strong> : l&apos;adresse e-mail de la personne que tu invites

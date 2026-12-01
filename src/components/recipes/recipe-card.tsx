@@ -30,7 +30,12 @@ export function RecipeCard({
       className={`bg-surface border-border relative flex gap-3 overflow-hidden rounded-2xl border p-2.5 max-sm:h-[7.75rem] sm:flex-col sm:gap-0 sm:p-0 ${dimmed ? "opacity-70" : ""}`}
     >
       <div className="relative size-24 shrink-0 overflow-hidden rounded-xl sm:aspect-[4/3] sm:size-auto sm:rounded-none">
-        <RecipeVisual slug={recipe.slug} title={recipe.title} tags={recipe.tags} />
+        <RecipeVisual
+          slug={recipe.slug}
+          title={recipe.title}
+          tags={recipe.tags}
+          imageUrl={recipe.imageUrl}
+        />
         {guest ? null : (
           <div className="absolute top-2.5 right-2.5 z-10 hidden sm:block">
             <FavoriteButton

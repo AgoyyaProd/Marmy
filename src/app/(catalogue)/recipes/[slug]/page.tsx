@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { CookButton, CookOffMenuButton } from "@/components/cooking/cook-button";
 import { AddSideButton } from "@/components/recipes/add-side-button";
 import { AddToMenuButton } from "@/components/recipes/add-to-menu-button";
+import { DeleteRecipeButton } from "@/components/recipes/delete-recipe-button";
 import { isMainDish } from "@/domain/planning/variety";
 import { CookMode } from "@/components/recipes/cook-mode";
 import { KitchenProvider } from "@/components/recipes/kitchen";
@@ -82,14 +83,19 @@ async function RecipeContent({ params }: Pick<PageProps<"/recipes/[slug]">, "par
 
   return (
     <KitchenProvider baseServings={recipe.servings}>
-      <JsonLd data={recipeSchema(recipe)} />
-      <JsonLd
-        data={breadcrumbJsonLd(siteUrl(), [
-          { name: "Accueil", path: "/" },
-          { name: "Recettes", path: "/recipes" },
-          { name: recipe.title, path: `/recipes/${recipe.slug}` },
-        ])}
-      />
+      {/* Recette du foyer : privée, rien pour les moteurs de recherche. */}
+      {recipe.household ? null : (
+        <>
+          <JsonLd data={recipeSchema(recipe)} />
+          <JsonLd
+            data={breadcrumbJsonLd(siteUrl(), [
+              { name: "Accueil", path: "/" },
+              { name: "Recettes", path: "/recipes" },
+              { name: recipe.title, path: `/recipes/${recipe.slug}` },
+            ])}
+          />
+        </>
+      )}
       <article className="flex flex-col gap-10 lg:gap-14">
         <nav aria-label="Fil d'Ariane" className="text-muted -mb-6 text-sm max-lg:hidden">
           <ol className="flex flex-wrap items-center gap-1.5">
@@ -121,6 +127,7 @@ async function RecipeContent({ params }: Pick<PageProps<"/recipes/[slug]">, "par
           <RecipeVisual
             slug={recipe.slug}
             title={recipe.title}
+            imageUrl={recipe.household?.imageUrl}
             className="-mx-4 -mt-6 aspect-[4/3] w-[calc(100%+2rem)] max-w-none rounded-b-[1.75rem] sm:-mx-6 sm:w-[calc(100%+3rem)] lg:mx-0 lg:mt-0 lg:aspect-auto lg:h-full lg:min-h-[26rem] lg:w-full lg:max-w-full lg:rounded-3xl"
             iconSize={40}
             sizes="(min-width: 1024px) 55vw, 100vw"
@@ -129,6 +136,13 @@ async function RecipeContent({ params }: Pick<PageProps<"/recipes/[slug]">, "par
           <div className="flex flex-col gap-6">
             <h1 className="type-page">{recipe.title}</h1>
             <div className="flex flex-wrap gap-1.5">
+              {recipe.household ? (
+                <Badge tone="brand">
+                  {recipe.household.archived
+                    ? "Recette retirée de mon foyer"
+                    : "Recette de mon foyer"}
+                </Badge>
+              ) : null}
               {recipe.season === "in" ? (
                 <Badge tone="leaf">
                   <LeafIcon size={12} /> De saison
@@ -203,6 +217,18 @@ async function RecipeContent({ params }: Pick<PageProps<"/recipes/[slug]">, "par
                   ingredients={recipe.ingredients}
                   stepDetails={recipe.stepDetails}
                 />
+              </div>
+            ) : null}
+            {recipe.household && !recipe.household.archived ? (
+              <div className="flex flex-wrap items-start gap-2">
+                <Link
+                  href={`/recipes/${recipe.slug}/modifier`}
+                  className={buttonClasses("secondary")}
+                >
+                  Modifier
+                </Link>
+                <DeleteRecipeButton recipeId={recipe.id} />
+                <p className="text-muted w-full text-xs">Visible seulement par ton foyer.</p>
               </div>
             ) : null}
             {recipe.guest ? null : (

@@ -1,4 +1,6 @@
 import "server-only";
+
+import { householdPhotoUrl } from "./household";
 import { connection } from "next/server";
 import {
   checkCompatibility,
@@ -275,6 +277,10 @@ export interface RecipeCard {
   proteinPerServing: number | null;
   /** Atteint le seuil « riche en protéines » (objectif du foyer, sinon 30 g). */
   highProtein: boolean;
+  /** Recette du foyer (onglet « Mes recettes »). */
+  mine?: boolean;
+  /** Photo de la recette du foyer, s'il y en a une. */
+  imageUrl?: string | null;
 }
 
 /** Seuil « riche en protéines » quand le foyer n'a pas d'objectif : grammes par portion. */
@@ -297,6 +303,8 @@ export interface CatalogFilters {
   smallBudget?: boolean;
   /** Uniquement les plats de saison ce mois-ci. */
   inSeason?: boolean;
+  /** Seulement les recettes du foyer (sinon : seulement le catalogue commun). */
+  mine?: boolean;
   /** Uniquement les recettes riches en protéines (seuil : objectif du foyer, sinon 30 g). */
   highProtein?: boolean;
   /** Uniquement les « recettes de la flemme » (tag flemme). */
@@ -322,7 +330,7 @@ export async function getRecipeCatalog(filters: CatalogFilters) {
           supabase
             .from("recipes")
             .select(
-              `id, slug, title, description, servings, prep_minutes, rest_minutes, cook_minutes, tags, recipe_ingredients (ingredient_id, is_optional, quantity_base, dimension, ingredients (slug, name, density_g_per_ml, piece_weight_g, ${NUTRITION_COLUMNS})), recipe_steps (count), recipe_equipment (equipment_code)`,
+              `id, slug, title, description, household_id, image_path, servings, prep_minutes, rest_minutes, cook_minutes, tags, recipe_ingredients (ingredient_id, is_optional, quantity_base, dimension, ingredients (slug, name, density_g_per_ml, piece_weight_g, ${NUTRITION_COLUMNS})), recipe_steps (count), recipe_equipment (equipment_code)`,
             )
             .eq("status", "published")
             .order("title")
@@ -371,7 +379,11 @@ export async function getRecipeCatalog(filters: CatalogFilters) {
   let excludedCount = 0;
   const proteinThreshold = ctx.foodProfile.proteinTargetG ?? HIGH_PROTEIN_G;
 
+  let householdCount = 0;
   for (const r of recipeRows) {
+    const mine = r.household_id !== null;
+    if (mine) householdCount += 1;
+    if (Boolean(filters.mine) !== mine) continue;
     const lines = r.recipe_ingredients ?? [];
     const recipeConflicts = conflictsByRecipe.get(r.id) ?? [];
     const compatibility = checkCompatibility(
@@ -484,6 +496,8 @@ export async function getRecipeCatalog(filters: CatalogFilters) {
       season,
       proteinPerServing: protein,
       highProtein,
+      mine,
+      imageUrl: householdPhotoUrl(r.image_path),
     });
   }
 
@@ -502,6 +516,8 @@ export async function getRecipeCatalog(filters: CatalogFilters) {
   return {
     cards,
     excludedCount,
+    /** Recettes du foyer (toutes, avant filtres) : compteur de l'onglet « Mes recettes ». */
+    householdCount,
     hasConstraints:
       ctx.constraints.allergens.size +
         ctx.constraints.diets.size +
@@ -587,6 +603,8 @@ export interface RecipeDetail {
   outOfSeasonNames: string[];
   /** Valeurs nutritionnelles estimées par portion (Ciqual), null si rien n'est calculable. */
   nutrition: RecipeNutrition | null;
+  /** Recette du foyer (null : catalogue). Retirée : déjà servie, gardée pour l'historique. */
+  household: { archived: boolean; imageUrl: string | null } | null;
 }
 
 export async function getRecipe(slug: string): Promise<RecipeDetail | null> {
@@ -598,7 +616,7 @@ export async function getRecipe(slug: string): Promise<RecipeDetail | null> {
   const { data: r, error } = await supabase
     .from("recipes")
     .select(
-      "id, slug, title, description, storage_note, servings, prep_minutes, rest_minutes, cook_minutes, tags, validated_at, created_at, updated_at, recipe_ingredients (ingredient_id, quantity, unit_code, quantity_base, dimension, is_optional, preparation_note, position, ingredients (slug, name, density_g_per_ml, piece_weight_g, ingredient_nutrition (kcal, proteins_g, carbs_g, sugars_g, fat_g, saturated_fat_g, fiber_g, salt_g))), recipe_steps (position, instruction), recipe_equipment (equipment_code)",
+      "id, slug, title, description, storage_note, household_id, status, image_path, servings, prep_minutes, rest_minutes, cook_minutes, tags, validated_at, created_at, updated_at, recipe_ingredients (ingredient_id, quantity, unit_code, quantity_base, dimension, is_optional, preparation_note, position, ingredients (slug, name, density_g_per_ml, piece_weight_g, ingredient_nutrition (kcal, proteins_g, carbs_g, sugars_g, fat_g, saturated_fat_g, fiber_g, salt_g))), recipe_steps (position, instruction), recipe_equipment (equipment_code)",
     )
     .eq("slug", slug)
     .maybeSingle();
@@ -680,6 +698,9 @@ export async function getRecipe(slug: string): Promise<RecipeDetail | null> {
     rating: rating.data ? (rating.data.rating === 1 ? 1 : -1) : null,
     history,
     guest: who.guest,
+    household: r.household_id
+      ? { archived: r.status === "archived", imageUrl: householdPhotoUrl(r.image_path) }
+      : null,
     difficulty: recipeDifficulty({
       prepMinutes: r.prep_minutes,
       cookMinutes: r.cook_minutes,
