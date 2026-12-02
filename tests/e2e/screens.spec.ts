@@ -34,7 +34,8 @@ for (const screen of SCREENS) {
 test("fiche recette : étapes, quantités et minuteurs", async ({ page }, info) => {
   await page.goto("/recipes");
   await page.locator("ul li h3 a").first().click();
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  // Fiche servie à froid (fonction qui démarre) : la première fois peut dépasser 5 s.
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 20_000 });
   await page.getByRole("tab", { name: "Étapes" }).click();
   await expect(page.getByRole("list", { name: "Ingrédients de l'étape" }).first()).toBeVisible();
   await expect(page.getByText("n'a pas pu s'afficher")).toHaveCount(0);
