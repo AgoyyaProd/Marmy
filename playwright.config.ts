@@ -2,7 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 /**
  * Tests de bout en bout sur le site déployé, avec un compte de test dédié (foyer séparé).
- * Lecture seule : les tests naviguent et vérifient l'affichage, sans rien modifier.
+ * Lecture seule, sauf recette-foyer.spec.ts, qui crée une recette du foyer et l'efface aussitôt.
  *   E2E_BASE_URL  site à tester (par défaut la production)
  *   E2E_EMAIL / E2E_PASSWORD  identifiants du compte de test (secrets GitHub)
  *   E2E_CHROMIUM  chemin d'un Chromium déjà installé (facultatif, en local)
