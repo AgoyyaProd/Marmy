@@ -13,9 +13,8 @@
 --   visiteurs (RLS de 0008 / 0082).
 -- - Supprimer une recette déjà mise au menu ou cuisinée la retire (statut archived) au lieu de
 --   l'effacer : l'historique des menus et le journal du stock la référencent.
--- - Photos : seau privé recipe-photos, chemin <foyer>/<recette>/<fichier>.webp (ou .jpg : Safari ne sait pas produire
---   du WebP), lisible et
---   modifiable par les seuls membres du foyer.
+-- - Photos : seau privé recipe-photos, chemin <foyer>/<recette>/<fichier>.webp (ou .jpg :
+--   Safari ne sait pas produire du WebP), lisible et modifiable par les seuls membres du foyer.
 
 alter type public.recipe_status add value if not exists 'archived';
 
