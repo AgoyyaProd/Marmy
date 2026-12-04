@@ -167,14 +167,14 @@ isOneToOne: false
                   Relationships: []
                 },"household_food_profile": {
                   Row: {
-                    "eating_style": string,"equipment": (string)[] | null,"household_id": string,"lazy_nights": number,"objectives": (string)[],"protein_target_g": number | null,"updated_at": string
+                    "eating_style": string,"equipment": (string)[] | null,"household_id": string,"objectives": (string)[],"protein_target_g": number | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "eating_style"?: string,"equipment"?: (string)[] | null,"household_id": string,"lazy_nights"?: number,"objectives"?: (string)[],"protein_target_g"?: number | null,"updated_at"?: string
+                    "eating_style"?: string,"equipment"?: (string)[] | null,"household_id": string,"objectives"?: (string)[],"protein_target_g"?: number | null,"updated_at"?: string
                   }
                   Update: {
-                    "eating_style"?: string,"equipment"?: (string)[] | null,"household_id"?: string,"lazy_nights"?: number,"objectives"?: (string)[],"protein_target_g"?: number | null,"updated_at"?: string
+                    "eating_style"?: string,"equipment"?: (string)[] | null,"household_id"?: string,"objectives"?: (string)[],"protein_target_g"?: number | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1137,9 +1137,6 @@ isOneToOne: false
                            },
 "set_household_preferences":
 { Args: { "p_allergens": (string)[],"p_diets": (string)[],"p_household_id": string }; Returns: undefined
-                           },
-"set_lazy_nights":
-{ Args: { "p_count": number,"p_household_id": string }; Returns: undefined
                            },
 "set_protein_target":
 { Args: { "p_grams": number,"p_household_id": string }; Returns: undefined
