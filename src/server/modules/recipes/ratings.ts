@@ -18,14 +18,14 @@ export async function loadRatings(
 }
 
 /** Semaines de menus prises en compte par la mémoire du tirage. */
-export const HISTORY_WEEKS = 6;
+export const HISTORY_WEEKS = 8;
 /** Durée pendant laquelle un plat écarté avec « Changer » a moins de chances. */
 export const SKIP_DAYS = 28;
 
 export interface MenuHistory {
   /** Plats du menu de la semaine précédente : évités tant qu'il reste d'autres choix. */
   recent: string[];
-  /** Semaines écoulées depuis le dernier menu de chaque recette (2 à 6). */
+  /** Semaines écoulées depuis le dernier menu de chaque recette (1 à HISTORY_WEEKS). */
   history: Record<string, number>;
   /** Plats écartés avec « Changer » ces dernières semaines. */
   skipped: string[];

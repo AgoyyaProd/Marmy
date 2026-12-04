@@ -65,7 +65,7 @@ export function HouseholdForm({ household, isOwner }: Props) {
         />
       </div>
       <Field
-        label="Temps de préparation maximum (minutes)"
+        label="Durée maximum d'une recette (minutes)"
         name="maxPrepMinutes"
         type="number"
         inputMode="numeric"
@@ -74,7 +74,7 @@ export function HouseholdForm({ household, isOwner }: Props) {
         placeholder="Facultatif"
         defaultValue={household.max_prep_minutes ?? ""}
         disabled={!isOwner}
-        hint="Temps de travail en cuisine, hors cuisson et attente (levée, marinade). Les recettes plus longues ne sont pas proposées."
+        hint="Temps total, cuisson et attente comprises. Les recettes plus longues ne sont pas proposées au menu (elles restent dans le catalogue)."
         error={state.fieldErrors?.maxPrepMinutes}
       />
       {isOwner ? (

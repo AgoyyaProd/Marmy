@@ -58,7 +58,7 @@ export const householdSettingsSchema = z.object({
         return z.NEVER;
       }
     }),
-  maxPrepMinutes: optionalInt(5, 600, "Temps de préparation"),
+  maxPrepMinutes: optionalInt(5, 600, "Durée maximum"),
 });
 
 export const preferencesSchema = z.object({

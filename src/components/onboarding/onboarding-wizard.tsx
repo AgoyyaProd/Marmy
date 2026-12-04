@@ -482,13 +482,13 @@ export function OnboardingWizard(props: OnboardingWizardProps) {
                 error={fieldErrors.budget}
               />
               <Field
-                label="Temps de préparation maximum (min)"
+                label="Durée maximum d'une recette (min)"
                 name="maxPrepMinutes"
                 inputMode="numeric"
                 placeholder="Facultatif"
                 value={prep}
                 onChange={(e) => setPrep(e.target.value)}
-                hint="Temps de travail en cuisine, hors cuisson et attente."
+                hint="Temps total, cuisson comprise."
                 error={fieldErrors.prep}
               />
             </div>

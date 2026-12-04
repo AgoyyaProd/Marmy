@@ -43,7 +43,7 @@ export interface OffProfile {
   missingEquipment: readonly string[];
   /** Aliments non souhaités présents dans la recette (noms). */
   avoidedNames: readonly string[];
-  /** Préparation plus longue que le maximum du foyer. */
+  /** Recette plus longue (temps total) que le maximum du foyer. */
   tooLong: boolean;
 }
 
@@ -57,7 +57,7 @@ export function offProfileWarning({ missingEquipment, avoidedNames, tooLong }: O
     parts.push(`Demande : ${missingEquipment.map((c) => EQUIPMENT_SHORT[c] ?? c).join(", ")}`);
   }
   if (avoidedNames.length) parts.push(`Contient : ${avoidedNames.join(", ")}`);
-  if (tooLong) parts.push("Préparation plus longue que ton maximum");
+  if (tooLong) parts.push("Plus longue que ta durée maximum");
   return parts.join(" · ");
 }
 
@@ -87,7 +87,7 @@ export function catalogLimitMessage(
   const causes = [
     limits.equipment ? `le matériel coché en écarte ${limits.equipment}` : null,
     limits.ingredients ? `les aliments non souhaités ${limits.ingredients}` : null,
-    limits.tooLong ? `le temps de préparation maximal ${limits.tooLong}` : null,
+    limits.tooLong ? `la durée maximum ${limits.tooLong}` : null,
   ].filter((c): c is string => c !== null);
   if (!causes.length) return null;
   const plats = `${candidateCount} plat${candidateCount > 1 ? "s" : ""}`;

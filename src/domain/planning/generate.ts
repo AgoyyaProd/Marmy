@@ -174,9 +174,33 @@ export const DRAW_TEMPERATURE = 2;
 
 /**
  * Mémoire des menus : multiplicateur des chances d'un plat servi il y a n semaines.
- * La semaine précédente est évitée tant qu'il reste d'autres choix (passe « fraîche »).
+ * En plus, la passe « fraîche » écarte les plats trop récents (SPACING_WEEKS, la semaine
+ * précédente seulement pour un favori) tant qu'il reste d'autres choix.
  */
-const HISTORY_FACTOR: Record<number, number> = { 2: 0.15, 3: 0.35, 4: 0.55, 5: 0.75, 6: 0.9 };
+const HISTORY_FACTOR: Record<number, number> = {
+  2: 0.15,
+  3: 0.3,
+  4: 0.45,
+  5: 0.6,
+  6: 0.75,
+  7: 0.85,
+  8: 0.95,
+};
+
+/** Un plat servi il y a moins de SPACING_WEEKS semaines n'est pas reproposé (sauf favori). */
+export const SPACING_WEEKS = 4;
+
+/** Plat trop récent pour la passe « fraîche » : semaine précédente, ou moins de SPACING_WEEKS
+ * semaines pour un plat qui n'est pas un favori. */
+export function tooRecent(
+  c: Pick<PlanCandidate, "id" | "favorite">,
+  recent: ReadonlySet<string>,
+  history: Readonly<Record<string, number>> | undefined,
+): boolean {
+  if (recent.has(c.id)) return true;
+  const weeks = history?.[c.id];
+  return !c.favorite && weeks !== undefined && weeks <= SPACING_WEEKS;
+}
 
 /** Un plat écarté avec « Changer » ces dernières semaines a moins de chances. */
 export const SKIPPED_FACTOR = 0.4;
@@ -218,7 +242,7 @@ export interface FoodProfile {
 
 /**
  * Bonus de score selon les objectifs du foyer (règles fixes, cumulables) :
- *  - moins gaspiller : produits à finir et stock pèsent davantage ;
+ *  - moins gaspiller : voir pantryPreference (produits à finir et stock pèsent davantage) ;
  *  - plus de légumes : + par ingrédient végétal (jusqu'à 4) ;
  *  - manger mieux : + par ingrédient végétal, + poisson ou légumineuses ;
  *  - découvrir : + pour un plat jamais mis au menu ;
@@ -232,10 +256,6 @@ export function profileBonus(
 ): number {
   let bonus = 0;
   const plants = Math.min(c.plantCount ?? 0, 4);
-  if (objectives.has("moins_gaspiller")) {
-    bonus +=
-      2 * Math.min(c.priorityUses, 3) + 1 * Math.min(c.freshUses ?? 0, 3) + 1 * c.stockCoverage;
-  }
   if (objectives.has("plus_legumes")) bonus += 0.6 * plants;
   if (objectives.has("manger_mieux")) bonus += 0.4 * plants + (c.fishOrPulses ? 1 : 0);
   if (objectives.has("decouvrir") && c.novel) bonus += 2.5;
@@ -275,6 +295,21 @@ export function pantryScore(c: PlanCandidate): number {
     FRESH_WEIGHT * Math.min(c.freshUses ?? 0, 3) +
     STOCK_WEIGHT * c.stockCoverage
   );
+}
+
+/**
+ * Plafond du bonus garde-manger dans le tirage : au-delà, le stock écrasait tout le reste (un
+ * plat couvrant trois produits valait des milliers de fois un autre), et les mêmes plats autour
+ * du même poulet en stock revenaient chaque semaine. Plafond relevé avec « moins gaspiller ».
+ */
+export const PANTRY_CAP = 6;
+export const PANTRY_CAP_WASTE = 8;
+
+/** Bonus garde-manger plafonné, à partir d'un score brut (pantryScore ou weekPantryScore). */
+export function pantryPreference(raw: number, objectives: ReadonlySet<Objective>): number {
+  return objectives.has("moins_gaspiller")
+    ? Math.min(raw * 1.5, PANTRY_CAP_WASTE)
+    : Math.min(raw, PANTRY_CAP);
 }
 
 /**
@@ -408,7 +443,7 @@ export function drawWeights(
   return new Map(
     candidates.map((c) => {
       const preference =
-        pantryScore(c) +
+        pantryPreference(pantryScore(c), objectives) +
         (c.favorite ? FAVORITE_BONUS : 0) +
         profileBonus(c, objectives, maxCost) +
         candidateSeasonScore(c, req.month) +
@@ -447,6 +482,7 @@ export function generatePlan(candidates: readonly PlanCandidate[], req: PlanRequ
   );
   const score = (c: PlanCandidate) => key.get(c.id) ?? 0;
   const recent = new Set(req.recentRecipeIds ?? []);
+  const objectives = new Set(req.profile?.objectives ?? []);
   const flexi = req.profile?.style === "flexitarien";
   const packages = req.packages ?? new Map<string, PackInfo>();
   const meatCap = flexitarianMeatCap(req.mealCount);
@@ -528,7 +564,7 @@ export function generatePlan(candidates: readonly PlanCandidate[], req: PlanRequ
         (c) =>
           !taken.has(c.id) &&
           (!pass.meatCap || !c.hasMeat || meatCount < meatCap) &&
-          (!pass.fresh || !recent.has(c.id)) &&
+          (!pass.fresh || !tooRecent(c, recent, req.history)) &&
           (!pass.variety || respectsVariety(c, counts)) &&
           (!pass.pricedOnly || c.costPerServingMillicents !== null),
       );
@@ -549,7 +585,9 @@ export function generatePlan(candidates: readonly PlanCandidate[], req: PlanRequ
           available.map((c) => [
             c.id,
             score(c) +
-              (weekPantryScore(c, used) - pantryScore(c)) / DRAW_TEMPERATURE +
+              (pantryPreference(weekPantryScore(c, used), objectives) -
+                pantryPreference(pantryScore(c), objectives)) /
+                DRAW_TEMPERATURE +
               (packages.size > 0
                 ? packSynergy(c, req.people, day, placed, packages) / DRAW_TEMPERATURE
                 : 0),
@@ -749,7 +787,7 @@ export function randomReplacement(
       (c) =>
         respectsVariety(c, counts) &&
         fits(c) &&
-        !recent.has(c.id) &&
+        !tooRecent(c, recent, history) &&
         candidateSeasonScore(c, month) >= 0,
     ),
     fresh.filter((c) => respectsVariety(c, counts) && fits(c)),
@@ -770,8 +808,11 @@ export function randomReplacement(
   // moins au remplaçant.
   const used = usedPantryIds(others.filter((e) => !e.leftover).map((e) => byId.get(e.recipeId)));
   if (used.size > 0) {
+    const objectives = new Set(profile?.objectives ?? []);
     for (const c of sorted) {
-      const delta = weekPantryScore(c, used) - pantryScore(c);
+      const delta =
+        pantryPreference(weekPantryScore(c, used), objectives) -
+        pantryPreference(pantryScore(c), objectives);
       if (delta !== 0) weights.set(c.id, weights.get(c.id)! * Math.exp(delta / DRAW_TEMPERATURE));
     }
   }

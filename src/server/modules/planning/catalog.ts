@@ -116,7 +116,7 @@ const PLANT_CATEGORIES = new Set(["legumes", "fruits", "legumineuses"]);
 /**
  * Catalogue du générateur : toutes les recettes visibles par le foyer (pour afficher un menu
  * existant) et, parmi elles, les candidats : plats principaux compatibles avec le foyer
- * (allergies, régimes, aliments non souhaités) et dans son temps de préparation maximal.
+ * (allergies, régimes, aliments non souhaités) et dans sa durée maximum (temps total).
  */
 export async function loadPlanningCatalog(
   supabase: Supabase,
@@ -244,7 +244,10 @@ export async function loadPlanningCatalog(
     };
     metas.set(r.id, meta);
 
-    const tooLong = household.maxPrepMinutes !== null && r.prep_minutes > household.maxPrepMinutes;
+    // Durée maximale du foyer : temps total (préparation, cuisson et attente), pas seulement la
+    // préparation, qui n'écartait presque rien (un gratin d'une heure passait avec 20 min).
+    const tooLong =
+      household.maxPrepMinutes !== null && meta.totalMinutes > household.maxPrepMinutes;
     // Un plat « pas pour nous » n'est jamais proposé (il reste consultable dans le catalogue).
     if (!meta.mainDish || meta.rating === -1) continue;
     // Allergie ou régime : exclusion stricte, même pour un choix manuel.

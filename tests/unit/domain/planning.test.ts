@@ -226,8 +226,21 @@ describe("favoris et historique", () => {
     expect(other).toBeGreaterThan(0);
   });
 
-  it("mémoire progressive : un plat servi il y a 2 semaines sort moins qu'un plat ancien", () => {
-    const history = { p1: 2, p2: 4, p3: 8 };
+  it("espacement : un plat servi il y a 4 semaines ou moins ne revient pas, sauf favori", () => {
+    const history = { p1: 2, p2: 4 };
+    expect(share(plain, { mealCount: 2, history }, "p1")).toBe(0);
+    expect(share(plain, { mealCount: 2, history }, "p2")).toBe(0);
+    const withFav = plain.map((c) => (c.id === "p1" ? { ...c, favorite: true } : c));
+    expect(share(withFav, { mealCount: 2, history }, "p1")).toBeGreaterThan(0);
+    // Sans autre choix, le menu se remplit quand même.
+    const ids = generatePlan(plain.slice(0, 2), { ...base, mealCount: 2, history, seed: 1 })
+      .entries.map((e) => e.recipeId)
+      .sort();
+    expect(ids).toEqual(["p1", "p2"]);
+  });
+
+  it("mémoire progressive : au-delà de l'espacement, un plat récent sort moins qu'un ancien", () => {
+    const history = { p1: 5, p2: 7, p3: 9 };
     const two = share(plain, { mealCount: 2, history }, "p1");
     const four = share(plain, { mealCount: 2, history }, "p2");
     const old = share(plain, { mealCount: 2, history }, "p3");
