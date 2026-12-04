@@ -124,8 +124,10 @@ describe("variantes d'ingrédients", () => {
     );
     expect(rows).toEqual([
       { slug: "grana-padano", parent: "parmesan" },
+      { slug: "porc-epaule", parent: "porc" },
       { slug: "porc-filet", parent: "porc" },
       { slug: "porc-pave", parent: "porc" },
+      { slug: "porc-roti", parent: "porc" },
     ]);
     const lines = await pool.query(
       `select i.slug, count(*)::int as n from public.recipe_ingredients ri

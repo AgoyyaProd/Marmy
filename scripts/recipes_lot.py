@@ -100,6 +100,8 @@ LATER = {
     "blanc-dinde": {"dim": "mass", "density": False, "piece": False},
     "roquette": {"dim": "mass", "density": False, "piece": False},
     "creme": {"dim": "volume", "density": True, "piece": False},
+    "bouillon-boeuf": {"dim": "count", "density": False, "piece": True},
+    "porc": {"dim": "mass", "density": False, "piece": False},
     # Lot 24 (0088) : produits « raccourcis » des recettes de la flemme.
     **{slug: {"dim": "mass", "density": False, "piece": False} for slug in (
         "palet-legumes", "melange-legumes", "legumes-wok", "epinard-galets",
