@@ -281,7 +281,8 @@ describe("lots 12 à 23 : recettes thématiques", () => {
     );
     expect(rows).toHaveLength(ALL.length);
     for (const r of rows) {
-      expect(r.status, r.slug).toBe("published");
+      // Doublons retirés en 0111 : archivés, pas effacés.
+      expect(["published", "archived"], r.slug).toContain(r.status);
       expect(r.storage, r.slug).toBe(true);
       expect(r.steps, r.slug).toBeGreaterThanOrEqual(3);
     }

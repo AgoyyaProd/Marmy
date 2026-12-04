@@ -13,15 +13,22 @@ beforeAll(async () => {
 });
 
 describe("catalogue de démonstration", () => {
-  it("contient 599 recettes publiées, chacune avec ingrédients et étapes", async () => {
+  it("contient 599 recettes (585 publiées, 14 doublons retirés), chacune avec ingrédients et étapes", async () => {
     const { rows } = await pool.query(
       `select count(*)::int as n,
               count(*) filter (where status = 'published' and validated_at is not null)::int as publiees,
+              count(*) filter (where status = 'archived')::int as retirees,
               count(*) filter (where not exists (select 1 from public.recipe_ingredients ri where ri.recipe_id = r.id))::int as sans_ingredient,
               count(*) filter (where not exists (select 1 from public.recipe_steps s where s.recipe_id = r.id))::int as sans_etape
        from public.recipes r where r.source = 'curated'`,
     );
-    expect(rows[0]).toEqual({ n: 599, publiees: 599, sans_ingredient: 0, sans_etape: 0 });
+    expect(rows[0]).toEqual({
+      n: 599,
+      publiees: 585,
+      retirees: 14,
+      sans_ingredient: 0,
+      sans_etape: 0,
+    });
   });
 
   it("chaque quantité est convertie en unité de base par le trigger", async () => {
@@ -138,6 +145,22 @@ describe("visibilité des recettes (RLS)", () => {
       ),
     );
     expect(n).toBe(599);
+  });
+
+  it("un doublon retiré reste lisible des comptes connectés (anciens menus), pas des visiteurs", async () => {
+    const { rows } = await pool.query(
+      "select id from public.recipes where slug = 'porc-caramel-soja-riz-thai' and status = 'archived'",
+    );
+    expect(rows).toHaveLength(1);
+    expect(await visible(bob, rows[0].id)).toBe(1);
+    expect(
+      await asUser(
+        null,
+        async (db) =>
+          (await db.query("select 1 from public.recipes where id = $1", [rows[0].id])).rowCount,
+        { role: "anon" },
+      ),
+    ).toBe(0);
   });
 
   it("un brouillon du catalogue n'est visible que des administrateurs", async () => {

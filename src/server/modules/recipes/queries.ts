@@ -605,6 +605,8 @@ export interface RecipeDetail {
   nutrition: RecipeNutrition | null;
   /** Recette du foyer (null : catalogue). Retirée : déjà servie, gardée pour l'historique. */
   household: { archived: boolean; imageUrl: string | null } | null;
+  /** Retirée du catalogue (doublon, 0111) : visible pour l'historique, plus proposée. */
+  retired: boolean;
 }
 
 export async function getRecipe(slug: string): Promise<RecipeDetail | null> {
@@ -701,6 +703,7 @@ export async function getRecipe(slug: string): Promise<RecipeDetail | null> {
     household: r.household_id
       ? { archived: r.status === "archived", imageUrl: householdPhotoUrl(r.image_path) }
       : null,
+    retired: r.household_id === null && r.status === "archived",
     difficulty: recipeDifficulty({
       prepMinutes: r.prep_minutes,
       cookMinutes: r.cook_minutes,

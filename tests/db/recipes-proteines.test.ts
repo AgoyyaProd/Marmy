@@ -101,7 +101,8 @@ describe("lots 6 à 9 : recettes riches en protéines", () => {
     );
     expect(rows).toHaveLength(HEALTHY.length);
     for (const r of rows) {
-      expect(r.status).toBe("published");
+      // Doublons retirés en 0111 : archivés, pas effacés.
+      expect(["published", "archived"]).toContain(r.status);
       expect(r.storage).toBe(true);
       expect(r.steps).toBeGreaterThanOrEqual(3);
     }

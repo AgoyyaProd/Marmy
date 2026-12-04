@@ -136,6 +136,7 @@ async function RecipeContent({ params }: Pick<PageProps<"/recipes/[slug]">, "par
           <div className="flex flex-col gap-6">
             <h1 className="type-page">{recipe.title}</h1>
             <div className="flex flex-wrap gap-1.5">
+              {recipe.retired ? <Badge>Recette retirée du catalogue</Badge> : null}
               {recipe.household ? (
                 <Badge tone="brand">
                   {recipe.household.archived
