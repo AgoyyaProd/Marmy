@@ -2,8 +2,17 @@
 (variantes ramenées à leur famille, sel, poivre, eau et matières grasses ignorés) et les titres.
 
 Entrée : export TSV (slug, titre, nouveau t/f, tags, ingrédients séparés par des virgules),
-par exemple depuis la base :
-  psql … -At -F $'\t' -c "select … " > recettes.tsv   (voir docs/procedures/doublons.md)
+obtenu avec (dans psql, -At -F tabulation) :
+  select r.slug, r.title, false, array_to_string(r.tags, ','),
+    string_agg(coalesce(p.slug, i.slug), ',' order by coalesce(p.slug, i.slug))
+      filter (where not ri.is_optional and coalesce(p.slug, i.slug) not in
+              ('sel', 'poivre', 'eau', 'huile-olive', 'huile-tournesol', 'beurre'))
+  from public.recipes r
+  join public.recipe_ingredients ri on ri.recipe_id = r.id
+  join public.ingredients i on i.id = ri.ingredient_id
+  left join public.ingredients p on p.id = i.parent_id
+  where r.status = 'published' and r.household_id is null
+  group by r.id;
 Usage : python3 scripts/recettes-doublons.py recettes.tsv
 """
 import csv, sys, unicodedata, re, itertools
