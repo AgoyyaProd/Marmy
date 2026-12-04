@@ -21,8 +21,8 @@ export const FRESH_CATEGORIES: ReadonlySet<string> = new Set([
 
 export interface StockLot {
   ingredientId: string;
-  /** Quantité en unité de base (g, ml, pièce). */
-  quantityBase: number;
+  /** Quantité en unité de base (g, ml, pièce) ; null si le foyer ne l'a pas indiquée. */
+  quantityBase: number | null;
   dimension: Dimension;
   location: "pantry" | "fridge" | "freezer";
   category: string | null;
@@ -33,7 +33,11 @@ export function isFresh(lot: Pick<StockLot, "location" | "category">): boolean {
   return lot.location === "fridge" && FRESH_CATEGORIES.has(lot.category ?? "");
 }
 
-/** Quantité en stock par ingrédient et par dimension. */
+/**
+ * Quantité en stock par ingrédient et par dimension. Un lot rangé sans quantité compte comme
+ * présent en quantité inconnue (Infinity) : il couvre la recette, faute de pouvoir dire le
+ * contraire.
+ */
 export type StockQuantities = ReadonlyMap<string, ReadonlyMap<Dimension, number>>;
 
 /**
@@ -51,10 +55,11 @@ export function stockQuantities(
     out.set(id, byDim);
   };
   for (const lot of lots) {
-    if (!(lot.quantityBase > 0)) continue;
-    add(lot.ingredientId, lot.dimension, lot.quantityBase);
+    const q = lot.quantityBase === null ? Infinity : lot.quantityBase;
+    if (!(q > 0)) continue;
+    add(lot.ingredientId, lot.dimension, q);
     const parent = parentOf.get(lot.ingredientId);
-    if (parent) add(parent, lot.dimension, lot.quantityBase);
+    if (parent) add(parent, lot.dimension, q);
   }
   return out;
 }
@@ -126,7 +131,9 @@ export function juiceStockLots(
   const bySource = new Map(sources.map((s) => [s.sourceId, s]));
   return lots.flatMap((lot) => {
     const s = bySource.get(lot.ingredientId);
-    if (!s || lot.dimension !== "count" || !(lot.quantityBase > 0)) return [];
+    if (!s || lot.dimension !== "count" || lot.quantityBase === null || !(lot.quantityBase > 0)) {
+      return [];
+    }
     const juice = juiceFromPieces(
       fromBase(lot.quantityBase.toFixed(3), "count"),
       s.tenthsMlPerPiece,

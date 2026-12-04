@@ -279,19 +279,27 @@ export async function loadPlanningCatalog(
     }
 
     const required = rows.filter((l) => !l.is_optional);
+    const priorityIds = [
+      ...new Set(
+        required.filter((l) => ctx.priority.has(l.ingredient_id)).map((l) => l.ingredient_id),
+      ),
+    ];
+    const freshIds = [
+      ...new Set(
+        required
+          .filter((l) => ctx.fresh.has(l.ingredient_id) && !ctx.priority.has(l.ingredient_id))
+          .map((l) => l.ingredient_id),
+      ),
+    ];
     candidates.push({
       id: r.id,
       costPerServingMillicents,
       missingPrices: estimate.missing.length,
-      priorityUses: new Set(
-        required.filter((l) => ctx.priority.has(l.ingredient_id)).map((l) => l.ingredient_id),
-      ).size,
+      priorityUses: priorityIds.length,
       // Produits frais du frigo utilisés (hors ceux déjà comptés « à finir en priorité »).
-      freshUses: new Set(
-        required
-          .filter((l) => ctx.fresh.has(l.ingredient_id) && !ctx.priority.has(l.ingredient_id))
-          .map((l) => l.ingredient_id),
-      ).size,
+      freshUses: freshIds.length,
+      priorityIds,
+      freshIds,
       // Couverture selon la quantité en stock (pour la recette telle qu'écrite).
       stockCoverage: quantityCoverage(
         required.map((l) => ({

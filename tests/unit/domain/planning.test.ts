@@ -358,3 +358,45 @@ describe("profil alimentaire", () => {
     expect(p).toBeLessThan(1);
   });
 });
+
+describe("garde-manger sur la semaine", () => {
+  // Trois plats autour de la même courgette du frigo, un plat avec les poivrons, un plat sans
+  // rien du frigo : le menu de deux plats doit couvrir les deux produits.
+  const fresh = (id: string, ids: string[]) =>
+    candidate(id, { freshUses: ids.length, freshIds: ids });
+  const pool = [
+    fresh("courgette-1", ["courgette"]),
+    fresh("courgette-2", ["courgette"]),
+    fresh("courgette-3", ["courgette"]),
+    fresh("poivron", ["poivron"]),
+    candidate("rien"),
+  ];
+
+  it("un produit déjà utilisé rapporte moins : le menu couvre plus de produits", () => {
+    const covered = (candidates: readonly PlanCandidate[]) => {
+      let both = 0;
+      for (let seed = 0; seed < 300; seed += 1) {
+        const ids = generatePlan(candidates, { ...base, mealCount: 2, seed }).entries.map(
+          (e) => e.recipeId,
+        );
+        if (ids.includes("poivron") && ids.some((id) => id.startsWith("courgette"))) both += 1;
+      }
+      return both / 300;
+    };
+    // Même pool noté plat par plat (sans les identifiants) : la courgette compte à chaque fois.
+    const alone = pool.map((c) => ({ ...c, freshIds: undefined }));
+    expect(covered(pool)).toBeGreaterThan(covered(alone) + 0.1);
+  });
+
+  it("deux découvertes dans un menu de cinq repas ou plus", () => {
+    const many = Array.from({ length: 12 }, (_, i) =>
+      candidate(`p${String(i).padStart(2, "0")}`, { novel: i >= 10 }),
+    );
+    for (let seed = 0; seed < 30; seed += 1) {
+      const ids = generatePlan(many, { ...base, mealCount: 5, seed }).entries.map(
+        (e) => e.recipeId,
+      );
+      expect(ids).toEqual(expect.arrayContaining(["p10", "p11"]));
+    }
+  });
+});

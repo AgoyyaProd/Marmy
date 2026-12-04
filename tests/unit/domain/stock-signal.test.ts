@@ -115,3 +115,33 @@ describe("poids du garde-manger", () => {
     );
   });
 });
+
+describe("lot rangé sans quantité", () => {
+  it("compte comme présent : il couvre la recette (quantité inconnue)", () => {
+    const stock = stockQuantities(
+      [
+        lot({
+          ingredientId: "merguez",
+          quantityBase: null,
+          location: "fridge",
+          category: "viandes",
+        }),
+      ],
+      new Map(),
+    );
+    expect(
+      quantityCoverage(
+        [{ ingredientId: "merguez", quantityBase: 400, dimension: "mass" }],
+        stock,
+        new Set(),
+      ),
+    ).toBe(1);
+  });
+  it("et compte aussi pour son parent", () => {
+    const stock = stockQuantities(
+      [lot({ ingredientId: "penne", quantityBase: null })],
+      new Map([["penne", "pates"]]),
+    );
+    expect(stock.get("pates")?.get("mass")).toBe(Infinity);
+  });
+});

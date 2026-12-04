@@ -151,7 +151,7 @@ export async function householdContext(
   // Frais du frigo (légumes, laitages, viandes… rangés au frigo) : à utiliser avant le placard.
   const pantryLots: StockLot[] = pantry.data.map((p) => ({
     ingredientId: p.ingredient_id,
-    quantityBase: Number(p.quantity_base),
+    quantityBase: p.quantity_base === null ? null : Number(p.quantity_base),
     dimension: p.dimension,
     location: p.location,
     category: p.ingredients?.category ?? null,

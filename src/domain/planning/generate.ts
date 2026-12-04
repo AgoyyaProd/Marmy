@@ -41,6 +41,13 @@ export interface PlanCandidate {
    * quantité insuffisante compte à moitié).
    */
   stockCoverage: number;
+  /**
+   * Identifiants des ingrédients comptés dans priorityUses et freshUses : pour couvrir le
+   * garde-manger sur la semaine (un produit déjà utilisé par un autre plat du menu rapporte
+   * moins, voir weekPantryScore). Absents : le plat est noté seul (pantryScore).
+   */
+  priorityIds?: readonly string[];
+  freshIds?: readonly string[];
   varietyKeys: readonly string[];
   /** Recette marquée « on aime » par le foyer. */
   favorite?: boolean;
@@ -274,6 +281,40 @@ export function pantryScore(c: PlanCandidate): number {
   );
 }
 
+/**
+ * Un produit du garde-manger déjà utilisé par un plat du menu ne rapporte plus qu'une part de
+ * son bonus : le menu préfère couvrir d'autres produits du frigo plutôt que trois plats autour
+ * de la même courgette (il le reste possible, s'il n'y a pas mieux).
+ */
+export const REPEAT_FACTOR = 0.2;
+
+/** Produits du garde-manger (prioritaires ou frais) utilisés par les plats déjà placés. */
+export function usedPantryIds(placed: readonly (PlanCandidate | undefined)[]): Set<string> {
+  const used = new Set<string>();
+  for (const c of placed) {
+    for (const id of c?.priorityIds ?? []) used.add(id);
+    for (const id of c?.freshIds ?? []) used.add(id);
+  }
+  return used;
+}
+
+/** pantryScore tenant compte des produits déjà utilisés par les autres plats du menu. */
+export function weekPantryScore(c: PlanCandidate, used: ReadonlySet<string>): number {
+  if (!c.priorityIds && !c.freshIds) return pantryScore(c);
+  const effective = (ids: readonly string[] | undefined) =>
+    (ids ?? []).reduce((sum, id) => sum + (used.has(id) ? REPEAT_FACTOR : 1), 0);
+  return (
+    PRIORITY_WEIGHT * Math.min(effective(c.priorityIds), 3) +
+    FRESH_WEIGHT * Math.min(effective(c.freshIds), 3) +
+    STOCK_WEIGHT * c.stockCoverage
+  );
+}
+
+/** Découvertes (plats jamais servis) visées par menu, selon le nombre de repas à remplir. */
+export function novelTarget(slotsToFill: number): number {
+  return slotsToFill >= 5 ? 2 : slotsToFill >= 2 ? 1 : 0;
+}
+
 export interface PlanRequest {
   mealCount: number;
   people: number;
@@ -434,12 +475,15 @@ export function generatePlan(candidates: readonly PlanCandidate[], req: PlanRequ
   const pool = candidates
     .filter((c) => !taken.has(c.id) && !excluded.has(c.id))
     .sort((a, b) => score(b) - score(a) || a.id.localeCompare(b.id));
-  // Découverte : au moins un plat jamais servi parmi les nouveaux plats, s'il y en a un qui
-  // convient (et qu'il reste au moins deux repas à remplir).
-  let needNovel =
-    req.mealCount - entries.length >= 2 &&
-    !entries.some((e) => byId.get(e.recipeId)?.novel) &&
-    pool.some((c) => c.novel);
+  // Découvertes : des plats jamais servis parmi les nouveaux plats (deux à partir de cinq repas
+  // à remplir, sinon un), s'il y en a qui conviennent.
+  let novelLeft = pool.some((c) => c.novel)
+    ? Math.max(
+        0,
+        novelTarget(req.mealCount - entries.length) -
+          entries.filter((e) => byId.get(e.recipeId)?.novel).length,
+      )
+    : 0;
 
   const costFor = (c: PlanCandidate) => entryCost(c, req.people);
   // Un plat est abordable s'il laisse de quoi compléter avec les plats chiffrés les moins chers
@@ -514,9 +558,12 @@ export function generatePlan(candidates: readonly PlanCandidate[], req: PlanRequ
           available.splice(0, available.length, ...others);
         }
       }
-      // Paquets entamés : un plat qui finit le reste d'un plat déjà placé (dans sa durée de
-      // conservation après ouverture) gagne des chances. Le bonus s'ajoute au log du poids.
-      if (packages.size > 0) {
+      // Garde-manger sur la semaine : un produit déjà utilisé par un plat placé rapporte moins
+      // (weekPantryScore). Paquets entamés : un plat qui finit le reste d'un plat déjà placé
+      // (dans sa durée de conservation après ouverture) gagne des chances. Les deux s'ajoutent
+      // au log du poids.
+      const used = usedPantryIds(entries.map((e) => byId.get(e.recipeId)));
+      if (packages.size > 0 || used.size > 0) {
         const day = req.slotDays?.[entries.length - req.locked.length] ?? null;
         const placed: PlacedMeal[] = entries.map((e, i) => ({
           candidate: byId.get(e.recipeId),
@@ -526,7 +573,11 @@ export function generatePlan(candidates: readonly PlanCandidate[], req: PlanRequ
         const adjusted = new Map(
           available.map((c) => [
             c.id,
-            score(c) + packSynergy(c, req.people, day, placed, packages) / DRAW_TEMPERATURE,
+            score(c) +
+              (weekPantryScore(c, used) - pantryScore(c)) / DRAW_TEMPERATURE +
+              (packages.size > 0
+                ? packSynergy(c, req.people, day, placed, packages) / DRAW_TEMPERATURE
+                : 0),
           ]),
         );
         available.sort(
@@ -535,8 +586,8 @@ export function generatePlan(candidates: readonly PlanCandidate[], req: PlanRequ
       }
 
       let pick: PlanCandidate | undefined;
-      if (needNovel) {
-        needNovel = false;
+      if (novelLeft > 0) {
+        novelLeft -= 1;
         pick = available.find((c) => c.novel && affordable(c, entries.length, available));
       }
       if (pick) {
@@ -740,6 +791,15 @@ export function randomReplacement(
   // Tirage pondéré : à poids égaux, chaque plat a la même chance.
   const sorted = [...pool].sort((a, b) => a.id.localeCompare(b.id));
   const weights = drawWeights(sorted, { profile, month, history, skippedRecipeIds });
+  // Garde-manger sur la semaine : les produits déjà utilisés par les autres plats rapportent
+  // moins au remplaçant.
+  const used = usedPantryIds(others.filter((e) => !e.leftover).map((e) => byId.get(e.recipeId)));
+  if (used.size > 0) {
+    for (const c of sorted) {
+      const delta = weekPantryScore(c, used) - pantryScore(c);
+      if (delta !== 0) weights.set(c.id, weights.get(c.id)! * Math.exp(delta / DRAW_TEMPERATURE));
+    }
+  }
   if (packages && packages.size > 0) {
     const placed: PlacedMeal[] = others
       .filter((e) => !e.leftover)
