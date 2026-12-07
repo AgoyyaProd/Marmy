@@ -237,3 +237,37 @@ describe("catalogue public : dates des recettes", () => {
     }
   });
 });
+
+/** 0113 : produits des foyers passés au catalogue commun (campanelle). */
+describe("produits des foyers : campanelle", () => {
+  it("variante des pâtes, nutrition, gluten et alias", async () => {
+    const { rows } = await pool.query(
+      `select i.slug, p.slug as parent, i.category, i.default_dimension, n.ciqual_code,
+         i.household_id is null as commun,
+         array(select a.allergen_code from public.ingredient_allergens a
+               where a.ingredient_id = i.id) as allergens,
+         (select s.kind from public.ingredient_price_sources s where s.ingredient_id = i.id) as prix
+       from public.ingredients i
+       left join public.ingredients p on p.id = i.parent_id
+       left join public.ingredient_nutrition n on n.ingredient_id = i.id
+       where i.slug = 'pates-campanelle'`,
+    );
+    expect(rows).toEqual([
+      {
+        slug: "pates-campanelle",
+        parent: "pates",
+        category: "feculents",
+        default_dimension: "mass",
+        ciqual_code: 9810,
+        commun: true,
+        allergens: ["gluten"],
+        prix: "none",
+      },
+    ]);
+    const alias = await pool.query(
+      `select i.slug from public.ingredient_aliases a join public.ingredients i on i.id = a.ingredient_id
+       where a.alias_normalized = public.normalize_alias('Campanelles')`,
+    );
+    expect(alias.rows[0]?.slug).toBe("pates-campanelle");
+  });
+});
