@@ -84,7 +84,7 @@ describe("produits du foyer", () => {
   });
 
   it("invisible des autres foyers et des visiteurs ; l'admin la voit", async () => {
-    const id = await create(lea, lea.householdId, "Campanelle", pates);
+    const id = await create(lea, lea.householdId, "Mafaldine", pates);
     const seenBy = async (user: TestUser) =>
       asUser(
         user,
