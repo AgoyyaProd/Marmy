@@ -555,14 +555,14 @@ isOneToOne: false
                   ]
                 },"meal_plan_sides": {
                   Row: {
-                    "cooking_id": string | null,"created_at": string,"created_by": string | null,"household_id": string,"id": string,"idempotency_key": string,"recipe_id": string,"servings": number,"week_start": string
+                    "cooking_id": string | null,"created_at": string,"created_by": string | null,"household_id": string,"id": string,"idempotency_key": string,"kind": string | null,"planned_on": string | null,"recipe_id": string,"servings": number,"week_start": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "cooking_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"household_id": string,"id"?: string,"idempotency_key": string,"recipe_id": string,"servings": number,"week_start": string
+                    "cooking_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"household_id": string,"id"?: string,"idempotency_key": string,"kind"?: string | null,"planned_on"?: string | null,"recipe_id": string,"servings": number,"week_start": string
                   }
                   Update: {
-                    "cooking_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"household_id"?: string,"id"?: string,"idempotency_key"?: string,"recipe_id"?: string,"servings"?: number,"week_start"?: string
+                    "cooking_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"household_id"?: string,"id"?: string,"idempotency_key"?: string,"kind"?: string | null,"planned_on"?: string | null,"recipe_id"?: string,"servings"?: number,"week_start"?: string
                   }
                   Relationships: [
                     {
@@ -1119,6 +1119,9 @@ isOneToOne: false
                            },
 "pantry_update_details":
 { Args: { "p_expected_version": number,"p_expires_on": string,"p_expiry_kind": Database["public"]['Enums']["expiry_kind"],"p_item_id": string,"p_location": Database["public"]['Enums']["storage_loc"],"p_opened": boolean }; Returns: Json
+                           },
+"meal_extras_set":
+{ Args: { "p_household_id": string,"p_replace_week": boolean,"p_rows": Json,"p_week_start": string }; Returns: number
                            },
 "meal_side_cook":
 { Args: { "p_consumptions": Json,"p_household_id": string,"p_idempotency_key": string,"p_missing": Json,"p_side_id": string }; Returns: Json

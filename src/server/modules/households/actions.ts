@@ -6,7 +6,13 @@ import { toActionError } from "@/server/errors";
 import { requireUser } from "@/server/modules/auth/session";
 import { createSupabaseServerClient } from "@/server/supabase/server";
 import { resolveIngredient } from "@/server/modules/pantry/repository";
-import { ALL_PATTERN_SLOTS, isPatternSlot, MAX_MEALS_PER_COOK } from "@/domain/planning";
+import {
+  ALL_EXTRA_SLOTS,
+  ALL_PATTERN_SLOTS,
+  isExtraSlot,
+  isPatternSlot,
+  MAX_MEALS_PER_COOK,
+} from "@/domain/planning";
 import {
   avoidedFoodSchema,
   foodProfileSchema,
@@ -185,14 +191,15 @@ export async function saveMealPatternAction(
     !/^[0-9a-f-]{36}$/.test(householdId) ||
     unique.length === 0 ||
     unique.length !== slots.length ||
-    !unique.every(isPatternSlot)
+    !unique.every((s) => isPatternSlot(s) || isExtraSlot(s)) ||
+    !unique.some(isPatternSlot)
   ) {
     return { ok: false, message: "Choisis au moins un repas de la semaine." };
   }
   if (!Number.isInteger(mealsPerCook) || mealsPerCook < 1 || mealsPerCook > MAX_MEALS_PER_COOK) {
     return { ok: false, message: "Entre 1 et 3 repas par cuisson." };
   }
-  const ordered = ALL_PATTERN_SLOTS.filter((s) => unique.includes(s));
+  const ordered = [...ALL_PATTERN_SLOTS, ...ALL_EXTRA_SLOTS].filter((s) => unique.includes(s));
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("households")
@@ -255,13 +262,27 @@ export async function completeOnboardingAction(
     }
   }
   const supabase = await createSupabaseServerClient();
+  // Le questionnaire ne parle que des repas : les petits-déj et desserts cochés restent.
+  let keptExtras: string[] = [];
+  if (h) {
+    const current = await supabase
+      .from("households")
+      .select("meal_slots")
+      .eq("id", d.householdId)
+      .maybeSingle();
+    keptExtras = current.data
+      ? ALL_EXTRA_SLOTS.filter((s) => current.data!.meal_slots.includes(s))
+      : [];
+  }
   const { error } = await supabase.rpc("complete_onboarding", {
     p_household_id: d.householdId,
     p_display_name: d.displayName,
     p_people_count: (h?.peopleCount ?? null) as number,
     p_weekly_budget_cents: (h?.weeklyBudgetCents ?? null) as number,
     p_max_prep_minutes: (h?.maxPrepMinutes ?? null) as number,
-    p_meal_slots: (h ? ALL_PATTERN_SLOTS.filter((s) => h.mealSlots.includes(s)) : null) as string[],
+    p_meal_slots: (h
+      ? [...ALL_PATTERN_SLOTS.filter((s) => h.mealSlots.includes(s)), ...keptExtras]
+      : null) as string[],
     p_meals_per_cook: (h?.mealsPerCook ?? null) as number,
     p_eating_style: d.style,
     p_no_pork: d.noPork,

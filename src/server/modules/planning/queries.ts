@@ -2,6 +2,9 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import {
   compareBySlot,
+  extraCells,
+  toExtras,
+  type ExtraKind,
   isPlannedSlot,
   plannedSlots,
   slotKey,
@@ -64,6 +67,9 @@ export interface PlannerSideView {
   missingNames: string[];
   /** Déjà préparée : ses ingrédients ont été retirés du garde-manger. */
   cooked: boolean;
+  /** Case petit-déj ou dessert d'un jour (voir extras.ts) ; null : « à côté » sans jour. */
+  day: string | null;
+  kind: ExtraKind | null;
 }
 
 /**
@@ -99,7 +105,7 @@ export async function getPlannerPage({ week }: { week?: string }) {
   ]);
 
   // « À côté » : pain, brioche, gâteau… en plus des repas, chiffrés comme un plat.
-  const sides: PlannerSideView[] = storedSides.map((s) => {
+  const allSides: PlannerSideView[] = storedSides.map((s) => {
     const meta = catalog.recipes.get(s.recipeId);
     const cost = meta
       ? costOfEntry(meta, s.servings, catalog.priceBook)
@@ -115,6 +121,8 @@ export async function getPlannerPage({ week }: { week?: string }) {
       cents: cost.cents,
       missingNames: cost.missingNames,
       cooked: s.cooked,
+      day: s.day,
+      kind: s.kind,
     };
   });
 
@@ -181,7 +189,7 @@ export async function getPlannerPage({ week }: { week?: string }) {
   );
 
   const pattern = toPattern(settings.data.meal_slots, settings.data.meals_per_cook);
-  const missing = new Set([...entries, ...sides].flatMap((e) => e.missingNames));
+  const missing = new Set([...entries, ...allSides].flatMap((e) => e.missingNames));
   const pricedIngredients = [...catalog.priceBook.values()].filter(
     (p) => p.source !== "free",
   ).length;
@@ -218,12 +226,19 @@ export async function getPlannerPage({ week }: { week?: string }) {
     balance,
     /** Objectif de protéines par part du foyer (g), et repas qui l'atteignent. */
     protein: proteinSummary(entries, catalog.profile.proteinTargetG ?? null),
-    sides,
+    /** « À côté » : en plus des repas, sans jour. */
+    sides: allSides.filter((s) => !s.kind),
+    /** Cases petit-déj et dessert du menu, rangées par jour. */
+    extras: allSides.filter((s) => s.kind),
+    /** Cases petit-déj et dessert cochées dans la semaine type (« AAAA-MM-JJ:breakfast »). */
+    extraSlots: extraCells(weekStart, toExtras(settings.data.meal_slots)).map(
+      (c) => `${c.day}:${c.kind}`,
+    ),
     totals: {
       /** Repas et recettes « à côté » : tout ce qui part sur la liste de courses. */
-      cents: [...entries, ...sides].reduce((s, e) => s + e.cents, 0),
-      sidesCents: sides.reduce((s, e) => s + e.cents, 0),
-      entriesWithMissing: [...entries, ...sides].filter((e) => e.missingNames.length > 0).length,
+      cents: [...entries, ...allSides].reduce((s, e) => s + e.cents, 0),
+      sidesCents: allSides.reduce((s, e) => s + e.cents, 0),
+      entriesWithMissing: [...entries, ...allSides].filter((e) => e.missingNames.length > 0).length,
       missingNames: [...missing].sort((a, b) => a.localeCompare(b, "fr")),
     },
     today,

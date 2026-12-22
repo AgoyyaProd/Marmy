@@ -27,6 +27,7 @@ import { firstErrors } from "@/server/modules/households/schema";
 import { createSupabaseServerClient } from "@/server/supabase/server";
 import { menuHistory } from "@/server/modules/recipes/ratings";
 import { loadPlanningCatalog } from "./catalog";
+import { fillWeekExtras } from "./extras";
 import {
   discardDraft,
   readPlan,
@@ -77,6 +78,7 @@ async function planningSettings(db: Db, householdId: string) {
   return {
     maxPrepMinutes: settings.data.max_prep_minutes,
     pattern: toPattern(settings.data.meal_slots, settings.data.meals_per_cook),
+    mealSlots: settings.data.meal_slots,
   };
 }
 
@@ -86,7 +88,7 @@ async function catalogFor(supabase: Db, household: { id: string; timezone: strin
     ...household,
     maxPrepMinutes: settings.maxPrepMinutes,
   });
-  return { ...catalog, pattern: settings.pattern };
+  return { ...catalog, pattern: settings.pattern, mealSlots: settings.mealSlots };
 }
 
 /** Le menu (ou son brouillon) doit exister et être à la version vue par l'utilisateur. */
@@ -238,6 +240,19 @@ export async function generatePlanAction(
       },
       input.key,
     );
+    // Petits-déj et desserts de la semaine type : tirés avec le menu. Un échec ne fait pas
+    // perdre le menu proposé (on peut toujours les ajouter case par case).
+    let extrasFailed = false;
+    try {
+      await fillWeekExtras(supabase, household.id, input.week, today, catalog.mealSlots, {
+        catalog,
+        people: input.people,
+        seed,
+      });
+    } catch (error) {
+      extrasFailed = true;
+      console.error("Petits-déj et desserts non tirés", error);
+    }
     refresh();
     const notes = {
       ok: "Menu proposé : vérifie-le, change les plats qui ne te tentent pas, puis valide-le.",
@@ -245,7 +260,12 @@ export async function generatePlanAction(
         "Menu proposé : c'est le moins cher possible avec tes préférences, mais il dépasse le budget.",
       not_enough_recipes: `Seulement ${result.entries.length} recette(s) compatible(s) pour ${input.mealCount} repas.`,
     } as const;
-    return { status: result.status === "ok" ? "success" : "error", message: notes[result.status] };
+    return {
+      status: result.status === "ok" ? "success" : "error",
+      message: extrasFailed
+        ? `${notes[result.status]} Les petits-déj et desserts n'ont pas pu être tirés.`
+        : notes[result.status],
+    };
   } catch (error) {
     return failure(error);
   }

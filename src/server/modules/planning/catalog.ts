@@ -3,8 +3,10 @@ import { cache } from "react";
 import { fetchAll } from "@/server/supabase/fetch-all";
 import { createSupabaseServerClient } from "@/server/supabase/server";
 import {
+  extraKindsOf,
   isMainDish,
   varietyKeys,
+  type ExtraKind,
   type FoodProfile,
   type PackInfo,
   type PlanCandidate,
@@ -68,6 +70,8 @@ export interface CatalogLimits {
 export interface PlanningCatalog {
   recipes: Map<string, RecipeMeta>;
   candidates: PlanCandidate[];
+  /** Recettes des cases petit-déj et dessert (voir extras.ts), par type. */
+  extras: Record<ExtraKind, PlanCandidate[]>;
   offProfile: OffProfileChoice[];
   limits: CatalogLimits;
   priceBook: Map<string, PriceInfo>;
@@ -201,6 +205,7 @@ export async function loadPlanningCatalog(
   const priceOf = (id: string) => priceBook.get(id)?.unit ?? null;
   const metas = new Map<string, RecipeMeta>();
   const candidates: PlanCandidate[] = [];
+  const extras: Record<ExtraKind, PlanCandidate[]> = { breakfast: [], dessert: [] };
   const offProfile: OffProfileChoice[] = [];
   const limits: CatalogLimits = { equipment: 0, ingredients: 0, tooLong: 0 };
 
@@ -249,7 +254,8 @@ export async function loadPlanningCatalog(
     const tooLong =
       household.maxPrepMinutes !== null && meta.totalMinutes > household.maxPrepMinutes;
     // Un plat « pas pour nous » n'est jamais proposé (il reste consultable dans le catalogue).
-    if (!meta.mainDish || meta.rating === -1) continue;
+    const extraKinds = extraKindsOf(r.tags);
+    if ((!meta.mainDish && !extraKinds.length) || meta.rating === -1) continue;
     // Allergie ou régime : exclusion stricte, même pour un choix manuel.
     const strict = compatibility.reasons.some((x) => x.kind === "allergen" || x.kind === "diet");
     if (strict) continue;
@@ -258,7 +264,16 @@ export async function loadPlanningCatalog(
     const costPerServingMillicents =
       estimate.pricedLines > 0 ? Math.round(estimate.millicents / r.servings) : null;
 
-    if (!meta.compatible || tooLong) {
+    // Petit-déj et dessert : seul le temps en cuisine compte (une mousse qui prend au frais
+    // ou une pâte qui lève ne demandent rien).
+    const extraTooLong =
+      household.maxPrepMinutes !== null &&
+      r.prep_minutes + r.cook_minutes > household.maxPrepMinutes;
+    const asMain = meta.mainDish;
+    const asExtra = extraKinds.length > 0 && meta.compatible && !extraTooLong;
+    if (!asMain && !asExtra) continue;
+
+    if (asMain && (!meta.compatible || tooLong)) {
       const missingEquipment = compatibility.reasons.flatMap((x) =>
         x.kind === "equipment" ? x.codes : [],
       );
@@ -278,7 +293,7 @@ export async function loadPlanningCatalog(
           tooLong,
         }),
       });
-      continue;
+      if (!asExtra) continue;
     }
 
     const required = rows.filter((l) => !l.is_optional);
@@ -294,7 +309,7 @@ export async function loadPlanningCatalog(
           .map((l) => l.ingredient_id),
       ),
     ];
-    candidates.push({
+    const candidate: PlanCandidate = {
       id: r.id,
       costPerServingMillicents,
       missingPrices: estimate.missing.length,
@@ -337,12 +352,15 @@ export async function loadPlanningCatalog(
           { ingredientId: l.ingredient_id, perServing: Number(l.quantity_base) / r.servings },
         ];
       }),
-    });
+    };
+    if (asMain && meta.compatible && !tooLong) candidates.push(candidate);
+    if (asExtra) for (const k of extraKinds) extras[k].push(candidate);
   }
 
   return {
     recipes: metas,
     candidates,
+    extras,
     offProfile,
     limits,
     priceBook,

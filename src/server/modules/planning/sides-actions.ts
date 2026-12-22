@@ -3,10 +3,13 @@
 import { refresh } from "next/cache";
 import { z } from "zod";
 import { todayIn } from "@/lib/dates";
-import { formatWeek, isMonday, mondayOf } from "@/lib/week";
-import { toActionError } from "@/server/errors";
+import { randomInt } from "node:crypto";
+import { addDays, formatWeek, isMonday, mondayOf } from "@/lib/week";
+import { ActionError, toActionError } from "@/server/errors";
 import { getCurrentContext } from "@/server/modules/auth/session";
 import { createSupabaseServerClient } from "@/server/supabase/server";
+import { loadPlanningCatalog } from "./catalog";
+import { fillExtraCell } from "./extras";
 import type { PlannerState } from "./schema";
 
 /**
@@ -113,4 +116,71 @@ export async function removeSideAction(formData: FormData): Promise<void> {
     .eq("household_id", household.id);
   if (error) throw new Error(toActionError(error).message);
   refresh();
+}
+
+const extraSchema = z.object({
+  week: z.string().refine(isMonday),
+  day: z.iso.date(),
+  kind: z.enum(["breakfast", "dessert"]),
+  /** Recette de la case qu'on change : évitée si possible. */
+  exclude: z
+    .string()
+    .optional()
+    .transform((v) => (v ? v : null))
+    .refine((v) => v === null || z.uuid().safeParse(v).success),
+});
+
+/**
+ * Case petit-déj ou dessert du menu : une recette au hasard (« + » d'une case vide, ou
+ * « Changer » : une autre que celle en place quand c'est possible).
+ */
+export async function fillExtraAction(
+  _prev: PlannerState,
+  formData: FormData,
+): Promise<PlannerState> {
+  const { household } = await getCurrentContext();
+  if (!household) return { status: "error", message: "Aucun foyer actif." };
+  const parsed = extraSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { status: "error", message: "Formulaire expiré, recharge la page." };
+  const { week, day, kind, exclude } = parsed.data;
+  if (day < week || day > addDays(week, 6)) {
+    return { status: "error", message: "Formulaire expiré, recharge la page." };
+  }
+  try {
+    const supabase = await createSupabaseServerClient();
+    const settings = await supabase
+      .from("households")
+      .select("max_prep_minutes")
+      .eq("id", household.id)
+      .single();
+    if (settings.error) throw new Error(settings.error.message);
+    const catalog = await loadPlanningCatalog(supabase, {
+      id: household.id,
+      timezone: household.timezone,
+      maxPrepMinutes: settings.data.max_prep_minutes,
+    });
+    const done = await fillExtraCell(
+      supabase,
+      household.id,
+      week,
+      { day, kind },
+      { catalog, people: household.people_count, seed: randomInt(2 ** 30) },
+      exclude,
+    );
+    if (!done) {
+      return {
+        status: "error",
+        message:
+          kind === "dessert"
+            ? "Aucun dessert ne correspond à tes préférences."
+            : "Aucun petit-déjeuner ne correspond à tes préférences.",
+      };
+    }
+    refresh();
+    return { status: "success", message: "" };
+  } catch (error) {
+    if (error instanceof ActionError) return { status: "error", message: error.message };
+    console.error("Case petit-déj ou dessert en échec", error);
+    return { status: "error", message: "Une erreur est survenue. Réessaie dans un instant." };
+  }
 }

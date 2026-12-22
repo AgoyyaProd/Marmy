@@ -330,6 +330,9 @@ export default function DesignPreview() {
             "fri:dinner",
             "sat:dinner",
             "sun:dinner",
+            "sat:breakfast",
+            "sun:breakfast",
+            "sun:dessert",
           ]}
           mealsPerCook={2}
           isOwner

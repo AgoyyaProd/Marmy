@@ -3,7 +3,8 @@
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { CheckIcon } from "@/components/ui/icons";
-import { ALL_PATTERN_SLOTS, PATTERN_PRESETS } from "@/domain/planning/pattern";
+import { ALL_EXTRA_SLOTS, EXTRA_PRESETS, isExtraSlot } from "@/domain/planning/extras";
+import { ALL_PATTERN_SLOTS, isPatternSlot, PATTERN_PRESETS } from "@/domain/planning/pattern";
 import { WEEKDAY_CODES } from "@/domain/planning/schedule";
 import { saveMealPatternAction } from "@/server/modules/households/actions";
 
@@ -29,8 +30,22 @@ const PER_COOK = [
   { n: 3, label: "3 repas", hint: "Cuisine en avance : un plat pour trois repas." },
 ];
 
-function sameSet(a: ReadonlySet<string>, b: readonly string[]) {
-  return a.size === b.length && b.every((s) => a.has(s));
+const EXTRA_SHORTCUTS: { id: keyof typeof EXTRA_PRESETS; label: string }[] = [
+  { id: "petit_dej_week_end", label: "Petit-déj le week-end" },
+  { id: "dessert_dimanche", label: "Dessert le dimanche" },
+];
+
+const COLUMNS = [
+  { slot: "breakfast", label: "Petit-déj", aria: "petit-déjeuner", extra: true },
+  { slot: "lunch", label: "Midi", aria: "midi", extra: false },
+  { slot: "dinner", label: "Soir", aria: "soir", extra: false },
+  { slot: "dessert", label: "Dessert", aria: "dessert", extra: true },
+] as const;
+
+/** Les repas (midi, soir) de la sélection sont exactement ceux du raccourci. */
+function sameMeals(a: ReadonlySet<string>, b: readonly string[]) {
+  const meals = [...a].filter(isPatternSlot);
+  return meals.length === b.length && b.every((s) => a.has(s));
 }
 
 /**
@@ -53,7 +68,9 @@ export function MealPatternForm({
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
   const disabled = !isOwner || pending;
-  const meals = selected.size;
+  const meals = [...selected].filter(isPatternSlot).length;
+  const breakfasts = [...selected].filter((s) => s.endsWith(":breakfast")).length;
+  const desserts = [...selected].filter((s) => s.endsWith(":dessert")).length;
   const cooks = Math.ceil(meals / perCook);
 
   function toggle(code: string) {
@@ -68,7 +85,7 @@ export function MealPatternForm({
     start(async () => {
       const res = await saveMealPatternAction(
         householdId,
-        ALL_PATTERN_SLOTS.filter((s) => selected.has(s)),
+        [...ALL_PATTERN_SLOTS, ...ALL_EXTRA_SLOTS].filter((s) => selected.has(s)),
         perCook,
       );
       setMessage({ ok: res.ok, text: res.message });
@@ -79,12 +96,13 @@ export function MealPatternForm({
     <div className="flex flex-col gap-5">
       <p className="text-muted text-sm">
         Coche les repas que ton menu doit prévoir. Les autres (cantine, restaurant…) restent vides ;
-        tu peux toujours y ajouter un plat à la main.
+        tu peux toujours y ajouter un plat à la main. Les colonnes Petit-déj et Dessert ajoutent une
+        recette ces jours-là ; un dessert est prévu pour tout le foyer.
       </p>
 
       <div className="flex flex-wrap gap-2" role="group" aria-label="Raccourcis">
         {PRESETS.map((p) => {
-          const active = sameSet(selected, PATTERN_PRESETS[p.id]);
+          const active = sameMeals(selected, PATTERN_PRESETS[p.id]);
           return (
             <button
               key={p.id}
@@ -92,7 +110,39 @@ export function MealPatternForm({
               disabled={disabled}
               aria-pressed={active}
               onClick={() => {
-                setSelected(new Set(PATTERN_PRESETS[p.id]));
+                // Le raccourci choisit les repas ; les petits-déj et desserts cochés restent.
+                setSelected(
+                  new Set([...PATTERN_PRESETS[p.id], ...[...selected].filter(isExtraSlot)]),
+                );
+                setMessage(null);
+              }}
+              className={[
+                "min-h-10 rounded-full border px-4 text-sm font-medium transition-colors disabled:opacity-60",
+                active
+                  ? "border-accent-strong bg-accent-soft text-accent-strong"
+                  : "border-border-strong hover:border-accent",
+              ].join(" ")}
+            >
+              {p.label}
+            </button>
+          );
+        })}
+        {EXTRA_SHORTCUTS.map((p) => {
+          const codes = EXTRA_PRESETS[p.id];
+          const active = codes.every((c) => selected.has(c));
+          return (
+            <button
+              key={p.id}
+              type="button"
+              disabled={disabled}
+              aria-pressed={active}
+              onClick={() => {
+                const next = new Set(selected);
+                for (const c of codes) {
+                  if (active) next.delete(c);
+                  else next.add(c);
+                }
+                setSelected(next);
                 setMessage(null);
               }}
               className={[
@@ -108,19 +158,22 @@ export function MealPatternForm({
         })}
       </div>
 
-      <table className="w-full max-w-md border-separate border-spacing-y-1 text-sm">
+      <table className="w-full max-w-xl border-separate border-spacing-y-1 text-sm">
         <caption className="sr-only">Repas prévus au menu, jour par jour</caption>
         <thead>
           <tr className="text-muted text-xs">
             <th scope="col" className="text-left font-semibold">
               Jour
             </th>
-            <th scope="col" className="w-24 font-semibold">
-              Midi
-            </th>
-            <th scope="col" className="w-24 font-semibold">
-              Soir
-            </th>
+            {COLUMNS.map((c) => (
+              <th
+                key={c.slot}
+                scope="col"
+                className={`w-20 font-semibold sm:w-24 ${c.extra ? "text-accent-strong" : ""}`}
+              >
+                {c.label}
+              </th>
+            ))}
           </tr>
         </thead>
         <tbody>
@@ -129,7 +182,7 @@ export function MealPatternForm({
               <th scope="row" className="text-left font-medium">
                 {DAY_LABELS[d]}
               </th>
-              {(["lunch", "dinner"] as const).map((slot) => {
+              {COLUMNS.map(({ slot, aria }) => {
                 const code = `${d}:${slot}`;
                 const on = selected.has(code);
                 return (
@@ -141,7 +194,7 @@ export function MealPatternForm({
                         disabled={disabled}
                         onChange={() => toggle(code)}
                         className="peer sr-only"
-                        aria-label={`${DAY_LABELS[d]} ${slot === "lunch" ? "midi" : "soir"}`}
+                        aria-label={`${DAY_LABELS[d]} ${aria}`}
                       />
                       <span
                         aria-hidden="true"
@@ -197,6 +250,19 @@ export function MealPatternForm({
               </>
             ) : null}
             .
+            {breakfasts || desserts ? (
+              <>
+                {" "}
+                En plus,{" "}
+                {[
+                  breakfasts ? `${breakfasts} petit${breakfasts > 1 ? "s" : ""}-déj` : null,
+                  desserts ? `${desserts} dessert${desserts > 1 ? "s" : ""}` : null,
+                ]
+                  .filter(Boolean)
+                  .join(" et ")}{" "}
+                choisis comme les plats.
+              </>
+            ) : null}
           </>
         )}
       </p>

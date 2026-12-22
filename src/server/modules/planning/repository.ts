@@ -332,6 +332,9 @@ export interface StoredSide {
   recipeId: string;
   servings: number;
   cooked: boolean;
+  /** Case petit-déj ou dessert d'un jour ; null : « à côté » sans jour. */
+  day: string | null;
+  kind: "breakfast" | "dessert" | null;
 }
 
 export async function readSides(
@@ -341,7 +344,7 @@ export async function readSides(
 ): Promise<StoredSide[]> {
   const { data, error } = await supabase
     .from("meal_plan_sides")
-    .select("id, recipe_id, servings, cooking_id")
+    .select("id, recipe_id, servings, cooking_id, planned_on, kind")
     .eq("household_id", householdId)
     .eq("week_start", weekStart)
     .order("created_at")
@@ -352,5 +355,7 @@ export async function readSides(
     recipeId: s.recipe_id,
     servings: s.servings,
     cooked: s.cooking_id !== null,
+    day: s.planned_on,
+    kind: s.kind === "breakfast" || s.kind === "dessert" ? s.kind : null,
   }));
 }

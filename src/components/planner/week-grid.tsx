@@ -27,6 +27,8 @@ import {
 } from "@/server/modules/planning/actions";
 import type { PlannerEntryView, PlannerPage } from "@/server/modules/planning/queries";
 import { CloseOpenPanels } from "./close-open-panels";
+import { ExtraCell } from "./extra-cells";
+import { EXTRA_LABEL, type ExtraKind } from "@/domain/planning/extras";
 import { PickButton } from "./recipe-picker";
 
 /** Semaine affichée et version vue (« d3 » brouillon, « p2 » menu validé). */
@@ -54,6 +56,13 @@ export function WeekGrid({ page, base }: { page: PlannerPage; base: Base }) {
   const shown: Slot[] = rows.length ? rows : ["dinner"];
   const unplaced = page.entries.filter((e) => !e.day);
   const hiddenLunch = !shown.includes("lunch");
+  // Lignes petit-déj et dessert : seulement si la semaine type en prévoit ou si une case est
+  // remplie.
+  const extraRows = (kind: ExtraKind) =>
+    (page.extraSlots ?? []).some((v) => v.endsWith(`:${kind}`)) ||
+    (page.extras ?? []).some((e) => e.kind === kind);
+  const before: ExtraKind[] = extraRows("breakfast") ? ["breakfast"] : [];
+  const after: ExtraKind[] = extraRows("dessert") ? ["dessert"] : [];
 
   return (
     <section aria-label="Repas de la semaine" className="flex flex-col gap-5">
@@ -68,15 +77,29 @@ export function WeekGrid({ page, base }: { page: PlannerPage; base: Base }) {
         {days.map((day) => (
           <DayHeader key={day} day={day} today={page.today} />
         ))}
+        {before.map((kind) => (
+          <ExtraRow key={kind} kind={kind} days={days} page={page} />
+        ))}
         {shown.map((slot) => (
           <Row key={slot} slot={slot} days={days} page={page} base={base} />
+        ))}
+        {after.map((kind) => (
+          <ExtraRow key={kind} kind={kind} days={days} page={page} />
         ))}
       </div>
 
       {/* Téléphone */}
       <ol className="flex flex-col gap-3 lg:hidden">
         {days.map((day) => (
-          <MobileDay key={day} day={day} slots={shown} page={page} base={base} />
+          <MobileDay
+            key={day}
+            day={day}
+            slots={shown}
+            before={before}
+            after={after}
+            page={page}
+            base={base}
+          />
         ))}
       </ol>
 
@@ -166,17 +189,49 @@ function Row({
   );
 }
 
+/** Ligne petit-déj ou dessert de la grille (ordinateur). */
+function ExtraRow({ kind, days, page }: { kind: ExtraKind; days: string[]; page: PlannerPage }) {
+  return (
+    <>
+      <div className="text-accent-strong pt-3 text-sm font-semibold">{EXTRA_LABEL[kind]}</div>
+      {days.map((day) => (
+        <div key={day} className="flex min-w-0 flex-col gap-2">
+          <ExtraCell page={page} day={day} kind={kind} layout="tile" />
+        </div>
+      ))}
+    </>
+  );
+}
+
+/** Petit-déj ou dessert d'un jour (téléphone) : rien si la case n'est ni cochée ni remplie. */
+function MobileExtra({ day, kind, page }: { day: string; kind: ExtraKind; page: PlannerPage }) {
+  const filled = (page.extras ?? []).some((e) => e.day === day && e.kind === kind);
+  const planned = (page.extraSlots ?? []).includes(`${day}:${kind}`);
+  if (!filled && !planned) return null;
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span className="text-accent-strong text-xs font-semibold">{EXTRA_LABEL[kind]}</span>
+      <ExtraCell page={page} day={day} kind={kind} layout="row" />
+    </div>
+  );
+}
+
 function MobileDay({
   day,
   slots,
+  before,
+  after,
   page,
   base,
 }: {
   day: string;
   slots: Slot[];
+  before: ExtraKind[];
+  after: ExtraKind[];
   page: PlannerPage;
   base: Base;
 }) {
+  const showLabels = slots.length > 1 || before.length > 0 || after.length > 0;
   const isToday = day === page.today;
   const past = day < page.today;
   const [weekday, ...rest] = formatDay(day).split(" ");
@@ -198,13 +253,16 @@ function MobileDay({
           </span>
         ) : null}
       </h2>
+      {before.map((kind) => (
+        <MobileExtra key={kind} day={day} kind={kind} page={page} />
+      ))}
       {slots.map((slot) => {
         const meals = page.entries.filter((e) => e.day === day && e.slot === slot);
         const planned = page.slots.find((s) => s.value === `${day}:${slot}`)?.planned ?? true;
         if (!meals.length && !planned) return null;
         return (
           <div key={slot} className="flex flex-col gap-1.5">
-            {slots.length > 1 ? (
+            {showLabels ? (
               <span className="text-muted text-xs font-semibold">{SLOT_LABEL[slot]}</span>
             ) : null}
             {meals.length ? (
@@ -217,6 +275,9 @@ function MobileDay({
           </div>
         );
       })}
+      {after.map((kind) => (
+        <MobileExtra key={kind} day={day} kind={kind} page={page} />
+      ))}
     </li>
   );
 }
