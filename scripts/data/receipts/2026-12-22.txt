@@ -32,4 +32,4 @@ COURGE BUTTERNUT | 1 | 1.99 | butternut | 1.2 kg # poids précisé par l'utilisa
 FROMAGE NATURE MME LOIK180G | 1 | 1.92 | fromage-frais | 180 g
 SAUMON FUME ATLANT 200G ECO | 1 | 4.52 | saumon-fume | 200 g
 FILETS DE POULET BLANC,720G | 1 | 9.47 | poulet-filet | 720 g
-CREVETTE ROSE 30/50 | 1 | 6.31 | - | # 550 g non décortiquées (précisé par l'utilisateur) : têtes et carapaces comprises, alors que les recettes comptent la crevette décortiquée
+CREVETTE ROSE 30/50 | 1 | 6.31 | crevette | 330 g # 550 g non décortiquées ; environ 2/5 du poids en têtes et carapaces, soit 330 g décortiquées (précisé par l'utilisateur, migration 0116)

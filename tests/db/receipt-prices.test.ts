@@ -26,7 +26,7 @@ describe("relevés de tickets de caisse", () => {
     const { rows } = await pool.query(
       `select count(*)::int n, count(distinct store_label)::int stores from public.receipt_prices`,
     );
-    expect(rows[0]).toEqual({ n: 78, stores: 5 });
+    expect(rows[0]).toEqual({ n: 79, stores: 5 });
     const columns = await pool.query(
       `select column_name from information_schema.columns
        where table_schema = 'public' and table_name = 'receipt_prices' order by ordinal_position`,
