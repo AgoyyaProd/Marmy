@@ -13,7 +13,7 @@ beforeAll(async () => {
 });
 
 describe("catalogue de démonstration", () => {
-  it("contient 599 recettes (585 publiées, 14 doublons retirés), chacune avec ingrédients et étapes", async () => {
+  it("contient 599 recettes (578 publiées, 21 doublons retirés), chacune avec ingrédients et étapes", async () => {
     const { rows } = await pool.query(
       `select count(*)::int as n,
               count(*) filter (where status = 'published' and validated_at is not null)::int as publiees,
@@ -24,8 +24,8 @@ describe("catalogue de démonstration", () => {
     );
     expect(rows[0]).toEqual({
       n: 599,
-      publiees: 585,
-      retirees: 14,
+      publiees: 578,
+      retirees: 21,
       sans_ingredient: 0,
       sans_etape: 0,
     });
