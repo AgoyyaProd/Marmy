@@ -1,0 +1,35 @@
+# Tickets de caisse transmis le 20/12/2026 (2 tickets papier, E.Leclerc).
+# Recopiés tels qu'imprimés ; seules les lignes alimentaires sont reprises, sans aucune donnée
+# personnelle (ni code-barres du ticket, ni moyen de paiement). Magasin enregistré
+# « E.Leclerc », sans la commune, choix de l'utilisateur.
+#
+# Format :
+#   @ <date AAAA-MM-JJ> | <magasin>
+#   <libellé du ticket> | <nombre d'articles> | <prix d'un article en €> | <ingrédient> | <contenance>
+# Ingrédient « - » : ligne non reprise dans les prix (raison en commentaire après « # »).
+# Contenance : <nombre> <g|kg|ml|cl|l|pièce>, telle qu'imprimée sur le ticket ou précisée par
+# l'utilisateur le 22/12/2026 ; jamais devinée.
+
+@ 2026-12-07 | E.Leclerc
+GERMES SOJA,3X90G,NOTRE JARDIN | 1 | 2.03 | pousse-soja | 270 g
+SARDINE TOURNESO.P/OCEAN.3X135 | 1 | 3.69 | sardine-boite | 405 g # poids net imprimé, huile comprise
+HARIC.VERT EX/FIN.N/JARD.3X110G | 1 | 2.23 | haricot-vert | 330 g # conserve ; prix lu 2,23 (chiffre flou), seul cohérent avec le total imprimé de 31,13 €
+SAUCE SOJA 125ML TDM.12.5CL | 1 | 0.83 | sauce-soja | 125 ml
+SAUCE NUOC MAM TDM..125ML | 1 | 0.97 | nuoc-mam | 125 ml
+BEURRE 1/2 SEL PAYSAN BRETON | 2 | 3.13 | beurre | 250 g # poids précisé par l'utilisateur
+STEAK* CAISSETTE A GRILLER | 1 | 5.65 | boeuf-steak | 700 g # poids précisé par l'utilisateur
+FILETS DE POULET BLANC,720G | 1 | 9.47 | poulet-filet | 720 g
+
+@ 2026-12-14 | E.Leclerc
+MUFFINS BLANCS X4,E/D'OR,250G | 1 | 1.49 | muffin-anglais | 4 pièce # produit ajouté au référentiel (migration 0114)
+TORTILLAS DE BLE, 320G | 1 | 1.69 | tortilla | 320 g
+LAIT DE COCO,200ML | 2 | 0.88 | lait-coco | 200 ml
+EAU DE SOURCE,CRISTALIN,6X1.5L | 2 | 1.14 | - | # l'eau des recettes est celle du robinet
+BAG. TRADIROUGE 3+1 OFR,1KG | 1 | 2.85 | pain | 1 kg
+AVOCATS LOT X2 | 1 | 2.18 | avocat | 2 pièce
+AIL BLANC 3 TETES | 1 | 2.99 | ail | 30 pièce # 10 gousses par tête, précisé par l'utilisateur
+COURGE BUTTERNUT | 1 | 1.99 | butternut | 1.2 kg # poids précisé par l'utilisateur
+FROMAGE NATURE MME LOIK180G | 1 | 1.92 | fromage-frais | 180 g
+SAUMON FUME ATLANT 200G ECO | 1 | 4.52 | saumon-fume | 200 g
+FILETS DE POULET BLANC,720G | 1 | 9.47 | poulet-filet | 720 g
+CREVETTE ROSE 30/50 | 1 | 6.31 | - | # 550 g non décortiquées (précisé par l'utilisateur) : têtes et carapaces comprises, alors que les recettes comptent la crevette décortiquée

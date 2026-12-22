@@ -29,6 +29,7 @@ describe("familles de variété", () => {
       "proteine:volaille",
     ]);
     expect(familyOf("pain-de-mie")).toBe("base:pain");
+    expect(familyOf("muffin-anglais")).toBe("base:pain");
     expect(familyOf("pate-brisee")).toBe("base:tarte");
   });
 

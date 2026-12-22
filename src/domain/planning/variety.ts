@@ -30,6 +30,7 @@ const FAMILY_BY_SLUG: Record<string, string> = {
   pain: "base:pain",
   "pain-bretzel": "base:pain",
   "pain-de-mie": "base:pain",
+  "muffin-anglais": "base:pain",
   "pate-brisee": "base:tarte",
   "pate-feuilletee": "base:tarte",
   "blanc-dinde": "proteine:volaille",
