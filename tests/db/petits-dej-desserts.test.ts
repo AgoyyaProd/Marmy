@@ -75,6 +75,37 @@ describe("semaine type avec petits-déjeuners et desserts", () => {
   });
 });
 
+describe("petit-déjeuner sucré ou salé", () => {
+  it("garde la préférence du foyer, valeurs contrôlées", async () => {
+    await asUser(
+      lea,
+      (db) =>
+        db.query("update public.households set breakfast_taste = 'savory' where id = $1", [
+          lea.householdId,
+        ]),
+      { commit: true },
+    );
+    expect(
+      await expectPgError(
+        asUser(lea, (db) =>
+          db.query("update public.households set breakfast_taste = 'acide' where id = $1", [
+            lea.householdId,
+          ]),
+        ),
+      ),
+    ).toBe("23514");
+  });
+
+  it("les petits-déjeuners salés du catalogue portent le tag « sale »", async () => {
+    const r = await pool.query(
+      `select slug from public.recipes
+       where status = 'published' and 'petit-dejeuner' = any(tags) and 'sale' = any(tags)`,
+    );
+    expect(r.rows.map((x) => x.slug)).toContain("oeufs-coque-mouillettes");
+    expect(r.rows.map((x) => x.slug)).not.toContain("pancakes");
+  });
+});
+
 describe("cases petit-déj et dessert du menu", () => {
   it("remplit des cases, une recette par case", async () => {
     const n = await extras(lea, [

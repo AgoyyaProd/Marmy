@@ -3,7 +3,12 @@
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { CheckIcon } from "@/components/ui/icons";
-import { ALL_EXTRA_SLOTS, EXTRA_PRESETS, isExtraSlot } from "@/domain/planning/extras";
+import {
+  ALL_EXTRA_SLOTS,
+  EXTRA_PRESETS,
+  isExtraSlot,
+  type BreakfastTaste,
+} from "@/domain/planning/extras";
 import { ALL_PATTERN_SLOTS, isPatternSlot, PATTERN_PRESETS } from "@/domain/planning/pattern";
 import { WEEKDAY_CODES } from "@/domain/planning/schedule";
 import { saveMealPatternAction } from "@/server/modules/households/actions";
@@ -28,6 +33,12 @@ const PER_COOK = [
   { n: 1, label: "1 repas", hint: "On cuisine à chaque repas." },
   { n: 2, label: "2 repas", hint: "On cuisine pour le repas et le suivant (restes)." },
   { n: 3, label: "3 repas", hint: "Cuisine en avance : un plat pour trois repas." },
+];
+
+const TASTES: { value: BreakfastTaste; label: string }[] = [
+  { value: "both", label: "Sucré et salé" },
+  { value: "sweet", label: "Sucré" },
+  { value: "savory", label: "Salé" },
 ];
 
 const EXTRA_SHORTCUTS: { id: keyof typeof EXTRA_PRESETS; label: string }[] = [
@@ -56,13 +67,16 @@ export function MealPatternForm({
   householdId,
   slots,
   mealsPerCook,
+  breakfastTaste = "both",
   isOwner,
 }: {
   householdId: string;
   slots: string[];
   mealsPerCook: number;
+  breakfastTaste?: BreakfastTaste;
   isOwner: boolean;
 }) {
+  const [taste, setTaste] = useState<BreakfastTaste>(breakfastTaste);
   const [selected, setSelected] = useState<Set<string>>(() => new Set(slots));
   const [perCook, setPerCook] = useState(mealsPerCook);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
@@ -87,6 +101,7 @@ export function MealPatternForm({
         householdId,
         [...ALL_PATTERN_SLOTS, ...ALL_EXTRA_SLOTS].filter((s) => selected.has(s)),
         perCook,
+        taste,
       );
       setMessage({ ok: res.ok, text: res.message });
     });
@@ -210,6 +225,34 @@ export function MealPatternForm({
           ))}
         </tbody>
       </table>
+
+      {breakfasts > 0 ? (
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-2 text-sm font-semibold">Au petit-déjeuner…</legend>
+          <div className="flex flex-wrap gap-2">
+            {TASTES.map((t) => (
+              <label
+                key={t.value}
+                className="border-border-strong has-[:checked]:border-accent-strong has-[:checked]:bg-accent-soft has-[:checked]:text-accent-strong flex min-h-10 cursor-pointer items-center rounded-full border px-4 text-sm font-medium has-[:disabled]:cursor-default has-[:focus-visible]:ring-2"
+              >
+                <input
+                  type="radio"
+                  name="breakfastTaste"
+                  value={t.value}
+                  checked={taste === t.value}
+                  disabled={disabled}
+                  onChange={() => {
+                    setTaste(t.value);
+                    setMessage(null);
+                  }}
+                  className="sr-only"
+                />
+                {t.label}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ) : null}
 
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-sm font-semibold">Un plat cuisiné couvre…</legend>

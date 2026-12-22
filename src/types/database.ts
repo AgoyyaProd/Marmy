@@ -279,14 +279,14 @@ isOneToOne: false
                   ]
                 },"households": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"currency": string,"id": string,"max_prep_minutes": number | null,"meal_slots": (string)[],"meals_per_cook": number,"name": string,"people_count": number,"reference_store": string | null,"timezone": string,"updated_at": string,"weekly_budget_cents": number | null
+                    "breakfast_taste": string,"created_at": string,"created_by": string | null,"currency": string,"id": string,"max_prep_minutes": number | null,"meal_slots": (string)[],"meals_per_cook": number,"name": string,"people_count": number,"reference_store": string | null,"timezone": string,"updated_at": string,"weekly_budget_cents": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"currency"?: string,"id"?: string,"max_prep_minutes"?: number | null,"meal_slots"?: (string)[],"meals_per_cook"?: number,"name": string,"people_count"?: number,"reference_store"?: string | null,"timezone"?: string,"updated_at"?: string,"weekly_budget_cents"?: number | null
+                    "breakfast_taste"?: string,"created_at"?: string,"created_by"?: string | null,"currency"?: string,"id"?: string,"max_prep_minutes"?: number | null,"meal_slots"?: (string)[],"meals_per_cook"?: number,"name": string,"people_count"?: number,"reference_store"?: string | null,"timezone"?: string,"updated_at"?: string,"weekly_budget_cents"?: number | null
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"currency"?: string,"id"?: string,"max_prep_minutes"?: number | null,"meal_slots"?: (string)[],"meals_per_cook"?: number,"name"?: string,"people_count"?: number,"reference_store"?: string | null,"timezone"?: string,"updated_at"?: string,"weekly_budget_cents"?: number | null
+                    "breakfast_taste"?: string,"created_at"?: string,"created_by"?: string | null,"currency"?: string,"id"?: string,"max_prep_minutes"?: number | null,"meal_slots"?: (string)[],"meals_per_cook"?: number,"name"?: string,"people_count"?: number,"reference_store"?: string | null,"timezone"?: string,"updated_at"?: string,"weekly_budget_cents"?: number | null
                   }
                   Relationships: [
                     

@@ -9,6 +9,7 @@ import { resolveIngredient } from "@/server/modules/pantry/repository";
 import {
   ALL_EXTRA_SLOTS,
   ALL_PATTERN_SLOTS,
+  isBreakfastTaste,
   isExtraSlot,
   isPatternSlot,
   MAX_MEALS_PER_COOK,
@@ -184,9 +185,13 @@ export async function saveMealPatternAction(
   householdId: string,
   slots: string[],
   mealsPerCook: number,
+  breakfastTaste: string = "both",
 ): Promise<{ ok: boolean; message: string }> {
   await requireUser();
   const unique = [...new Set(slots)];
+  if (!isBreakfastTaste(breakfastTaste)) {
+    return { ok: false, message: "Formulaire expiré, recharge la page." };
+  }
   if (
     !/^[0-9a-f-]{36}$/.test(householdId) ||
     unique.length === 0 ||
@@ -203,7 +208,11 @@ export async function saveMealPatternAction(
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase
     .from("households")
-    .update({ meal_slots: ordered, meals_per_cook: mealsPerCook })
+    .update({
+      meal_slots: ordered,
+      meals_per_cook: mealsPerCook,
+      breakfast_taste: breakfastTaste,
+    })
     .eq("id", householdId)
     .select("id");
   if (error) return { ok: false, message: toActionError(error).message };

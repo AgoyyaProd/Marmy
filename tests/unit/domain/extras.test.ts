@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   extraCells,
   extraKindsOf,
+  fitsBreakfastTaste,
   pickExtras,
   toExtras,
   type PlanCandidate,
@@ -79,5 +80,13 @@ describe("petits-déjeuners et desserts", () => {
   it("même graine, même tirage", () => {
     const cells = extraCells(WEEK, new Set(["sat:breakfast", "sun:dessert"]));
     expect(pickExtras({ ...base, cells })).toEqual(pickExtras({ ...base, cells }));
+  });
+
+  it("petit-déj sucré, salé ou les deux : salé = tag « sale »", () => {
+    expect(fitsBreakfastTaste(["petit-dejeuner", "sale"], "savory")).toBe(true);
+    expect(fitsBreakfastTaste(["petit-dejeuner", "sale"], "sweet")).toBe(false);
+    expect(fitsBreakfastTaste(["petit-dejeuner"], "sweet")).toBe(true);
+    expect(fitsBreakfastTaste(["petit-dejeuner"], "savory")).toBe(false);
+    expect(fitsBreakfastTaste(["petit-dejeuner"], "both")).toBe(true);
   });
 });

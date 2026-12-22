@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { z } from "zod";
 import { todayIn } from "@/lib/dates";
 import { randomInt } from "node:crypto";
+import { isBreakfastTaste } from "@/domain/planning";
 import { addDays, formatWeek, isMonday, mondayOf } from "@/lib/week";
 import { ActionError, toActionError } from "@/server/errors";
 import { getCurrentContext } from "@/server/modules/auth/session";
@@ -150,7 +151,7 @@ export async function fillExtraAction(
     const supabase = await createSupabaseServerClient();
     const settings = await supabase
       .from("households")
-      .select("max_prep_minutes")
+      .select("max_prep_minutes, breakfast_taste")
       .eq("id", household.id)
       .single();
     if (settings.error) throw new Error(settings.error.message);
@@ -164,7 +165,14 @@ export async function fillExtraAction(
       household.id,
       week,
       { day, kind },
-      { catalog, people: household.people_count, seed: randomInt(2 ** 30) },
+      {
+        catalog,
+        people: household.people_count,
+        seed: randomInt(2 ** 30),
+        breakfastTaste: isBreakfastTaste(settings.data.breakfast_taste)
+          ? settings.data.breakfast_taste
+          : "both",
+      },
       exclude,
     );
     if (!done) {

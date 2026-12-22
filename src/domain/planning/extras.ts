@@ -127,3 +127,17 @@ export function pickExtras(req: ExtraPickRequest): ExtraPick[] {
         : 1,
   );
 }
+
+/** Petit-déjeuner préféré du foyer : sucré, salé ou les deux. */
+export type BreakfastTaste = "both" | "sweet" | "savory";
+export const BREAKFAST_TASTES: readonly BreakfastTaste[] = ["both", "sweet", "savory"];
+
+export function isBreakfastTaste(value: unknown): value is BreakfastTaste {
+  return (BREAKFAST_TASTES as readonly unknown[]).includes(value);
+}
+
+/** Un petit-déjeuner est salé s'il porte le tag « sale », sucré sinon. */
+export function fitsBreakfastTaste(tags: readonly string[], taste: BreakfastTaste): boolean {
+  if (taste === "both") return true;
+  return tags.includes("sale") === (taste === "savory");
+}

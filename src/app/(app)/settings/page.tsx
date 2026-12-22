@@ -10,6 +10,7 @@ import { ThemeSelect } from "@/components/settings/theme-select";
 import { SignOutButton } from "@/components/pwa/sign-out-button";
 import { DeleteAccountForm } from "@/components/settings/delete-account-form";
 import { MealPatternForm } from "@/components/settings/meal-pattern-form";
+import { isBreakfastTaste } from "@/domain/planning/extras";
 import { buttonClasses } from "@/components/ui/button";
 import { signOutAction } from "@/server/modules/auth/actions";
 import { ON_FOREST } from "@/components/ui/hero";
@@ -77,6 +78,11 @@ async function SettingsContent() {
           householdId={settings.household.id}
           slots={settings.household.meal_slots}
           mealsPerCook={settings.household.meals_per_cook}
+          breakfastTaste={
+            isBreakfastTaste(settings.household.breakfast_taste)
+              ? settings.household.breakfast_taste
+              : "both"
+          }
           isOwner={settings.isOwner}
         />
       </Section>

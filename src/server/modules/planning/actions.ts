@@ -17,6 +17,7 @@ import {
   removeEntryWithLeftovers,
   slotKey,
   type PlanEntry,
+  isBreakfastTaste,
 } from "@/domain/planning";
 import { todayIn } from "@/lib/dates";
 import { mondayOf } from "@/lib/week";
@@ -71,7 +72,7 @@ type Db = Awaited<ReturnType<typeof createSupabaseServerClient>>;
 async function planningSettings(db: Db, householdId: string) {
   const settings = await db
     .from("households")
-    .select("max_prep_minutes, meal_slots, meals_per_cook")
+    .select("max_prep_minutes, meal_slots, meals_per_cook, breakfast_taste")
     .eq("id", householdId)
     .single();
   if (settings.error) throw new Error(settings.error.message);
@@ -79,6 +80,9 @@ async function planningSettings(db: Db, householdId: string) {
     maxPrepMinutes: settings.data.max_prep_minutes,
     pattern: toPattern(settings.data.meal_slots, settings.data.meals_per_cook),
     mealSlots: settings.data.meal_slots,
+    breakfastTaste: isBreakfastTaste(settings.data.breakfast_taste)
+      ? settings.data.breakfast_taste
+      : ("both" as const),
   };
 }
 
@@ -88,7 +92,12 @@ async function catalogFor(supabase: Db, household: { id: string; timezone: strin
     ...household,
     maxPrepMinutes: settings.maxPrepMinutes,
   });
-  return { ...catalog, pattern: settings.pattern, mealSlots: settings.mealSlots };
+  return {
+    ...catalog,
+    pattern: settings.pattern,
+    mealSlots: settings.mealSlots,
+    breakfastTaste: settings.breakfastTaste,
+  };
 }
 
 /** Le menu (ou son brouillon) doit exister et être à la version vue par l'utilisateur. */
@@ -248,6 +257,7 @@ export async function generatePlanAction(
         catalog,
         people: input.people,
         seed,
+        breakfastTaste: catalog.breakfastTaste,
       });
     } catch (error) {
       extrasFailed = true;

@@ -65,6 +65,7 @@ export const RECIPE_TAG_LABEL: Record<string, string> = {
   "anti-gaspi": "Anti-gaspi",
   "lunch-box": "À emporter",
   "peu-de-vaisselle": "Peu de vaisselle",
+  sale: "Salé",
 };
 
 function fail(what: string, error: { message: string }): never {

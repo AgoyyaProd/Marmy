@@ -1,8 +1,10 @@
 import "server-only";
 import {
   extraCells,
+  fitsBreakfastTaste,
   pickExtras,
   toExtras,
+  type BreakfastTaste,
   type ExtraCell,
   type ExtraPick,
 } from "@/domain/planning";
@@ -52,6 +54,7 @@ interface Draw {
   catalog: Pick<PlanningCatalog, "extras" | "recipes" | "profile" | "packages">;
   people: number;
   seed: number;
+  breakfastTaste: BreakfastTaste;
 }
 
 async function draw(
@@ -59,12 +62,17 @@ async function draw(
   householdId: string,
   week: string,
   cells: readonly ExtraCell[],
-  { catalog, people, seed }: Draw,
+  { catalog, people, seed, breakfastTaste }: Draw,
   excludeRecipeIds: readonly string[] = [],
 ): Promise<ExtraPick[]> {
   return pickExtras({
     cells,
-    pools: catalog.extras,
+    pools: {
+      breakfast: catalog.extras.breakfast.filter((c) =>
+        fitsBreakfastTaste(catalog.recipes.get(c.id)?.tags ?? [], breakfastTaste),
+      ),
+      dessert: catalog.extras.dessert,
+    },
     people,
     baseServings: (id) => catalog.recipes.get(id)?.baseServings ?? people,
     seed,
