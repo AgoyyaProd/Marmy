@@ -88,8 +88,18 @@ describe("farines", () => {
     const { rows } = await pool.query(
       `select i.slug, count(*)::int n from public.recipe_ingredients ri
        join public.ingredients i on i.id = ri.ingredient_id
-       where i.slug like 'farine%' group by i.slug`,
+       join public.recipes r on r.id = ri.recipe_id
+       where i.slug like 'farine%' and r.slug <> 'galette-complete-sarrasin'
+       group by i.slug`,
     );
     expect(rows).toEqual([{ slug: "farine", n: expect.any(Number) }]);
+    // Seule exception : la galette bretonne (0120) est au sarrasin, sinon ce n'en est pas une.
+    const galette = await pool.query(
+      `select i.slug from public.recipe_ingredients ri
+       join public.ingredients i on i.id = ri.ingredient_id
+       join public.recipes r on r.id = ri.recipe_id
+       where r.slug = 'galette-complete-sarrasin' and i.slug like 'farine%'`,
+    );
+    expect(galette.rows).toEqual([{ slug: "farine-sarrasin" }]);
   });
 });

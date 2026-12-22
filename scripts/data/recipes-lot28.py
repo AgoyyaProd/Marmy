@@ -1,0 +1,197 @@
+# Vingt-huitième lot de recettes originales — exécuté par scripts/generate-recipes-lot28.py.
+# Petits-déjeuners salés : le catalogue n'en avait que huit pour le choix « Salé » (0119).
+# Chaque idée a été comparée aux petits-déjeuners existants (œufs brouillés, œufs coque,
+# tartines avocat-œuf, toasts au saumon, wrap aux épinards, muffins œufs-jambon) pour ne pas
+# les refaire. Tous portent les tags « petit-dejeuner » et « sale » ; 40 minutes au plus en
+# cuisine (préparation + cuisson), la plupart bien moins.
+# Étapes : une action par étape, feu, temps et repère visuel ; aucune quantité dans le texte.
+
+recipe("egg-muffin-maison", "Egg muffin maison : muffin anglais, œuf, jambon et cheddar",
+       "Le grand classique du petit-déjeuner à emporter, fait maison : un muffin anglais grillé, un œuf cuit bien rond à la poêle, une tranche de jambon et du cheddar qui fond dessus.",
+       2, 5, 8, ["petit-dejeuner", "sale", "poele", "express"],
+       ["muffin-anglais 2 piece", "oeuf 2 piece", "jambon 2 piece | 2 tranches", "cheddar 40 g | 2 tranches",
+        "beurre 10 g", "poivre ?"],
+       ["Ouvrir les muffins en deux et les toaster au grille-pain ou à la poêle sèche, 2 minutes, jusqu'à ce qu'ils soient dorés.",
+        "Faire fondre le beurre dans la poêle à feu moyen, y casser les œufs et percer les jaunes à la fourchette.",
+        "Cuire 3 minutes à couvert, jusqu'à ce que le blanc et le jaune soient pris, puis retourner 30 secondes.",
+        "Réchauffer les tranches de jambon 1 minute dans la même poêle.",
+        "Monter chaque muffin : jambon, œuf, cheddar, poivre, puis refermer ; le fromage fond au contact de l'œuf chaud."],
+       storage="Se garde 2 jours au réfrigérateur, emballé ; réchauffer 1 minute au micro-ondes.")
+
+recipe("galette-complete-sarrasin", "Galette complète au sarrasin : œuf, jambon, emmental",
+       "La galette bretonne complète au petit-déjeuner : une pâte de sarrasin juste salée, garnie à la poêle d'un œuf miroir, de jambon et d'emmental, pliée en carré.",
+       2, 10, 12, ["petit-dejeuner", "sale", "poele"],
+       ["farine-sarrasin 125 g", "eau 250 ml", "oeuf 3 piece | 1 dans la pâte, 2 pour garnir",
+        "jambon 2 piece | 2 tranches", "emmental 60 g | râpé", "beurre 20 g", "sel 2 g", "poivre ?"],
+       ["Fouetter la farine de sarrasin, le sel, un œuf et l'eau jusqu'à une pâte lisse et fluide comme une crème liquide.",
+        "Beurrer la poêle bien chaude, y verser une louche de pâte et l'étaler en tournant la poêle ; cuire 2 minutes, jusqu'à ce que les bords se décollent.",
+        "Retourner la galette, casser un œuf au centre et étaler le blanc avec le dos d'une cuillère.",
+        "Parsemer d'emmental, poser le jambon et cuire 3 minutes à feu moyen, jusqu'à ce que le blanc soit pris.",
+        "Replier les quatre bords vers le centre en laissant le jaune visible, poivrer et servir ; refaire de même pour la seconde."],
+       storage="La pâte se garde 2 jours au réfrigérateur ; les galettes garnies se mangent tout de suite.")
+
+recipe("oeufs-cocotte-epinards-creme", "Œufs cocotte aux épinards et à la crème",
+       "Des œufs cuits au four dans des ramequins sur un lit d'épinards fondus, nappés d'un peu de crème et de parmesan. Le jaune reste coulant, à saucer avec des mouillettes.",
+       2, 8, 12, ["petit-dejeuner", "sale", "four"],
+       ["oeuf 4 piece", "epinard 150 g", "creme 4 tbsp | crème épaisse", "parmesan 20 g", "pain 100 g | pour les mouillettes",
+        "beurre 10 g", "muscade ?", "sel ?", "poivre ?"],
+       ["Préchauffer le four à 180 °C et beurrer quatre ramequins.",
+        "Faire tomber les épinards 2 minutes à la poêle à feu moyen, jusqu'à ce qu'ils soient fondus, puis saler, poivrer et râper un peu de muscade.",
+        "Répartir les épinards dans les ramequins, casser un œuf dans chacun et napper le blanc de crème.",
+        "Parsemer de parmesan et cuire 10 à 12 minutes au bain-marie dans le four, jusqu'à ce que le blanc soit pris et le jaune encore tremblant.",
+        "Servir aussitôt avec le pain grillé coupé en mouillettes."],
+       storage="À manger tout de suite : le jaune durcit en refroidissant.")
+
+recipe("rosti-pommes-de-terre-oeuf-plat", "Rösti de pommes de terre et œuf au plat",
+       "Des galettes de pommes de terre râpées, croustillantes dehors et fondantes dedans, servies avec un œuf au plat et un peu de ciboulette. Le petit-déjeuner suisse du dimanche.",
+       2, 10, 20, ["petit-dejeuner", "sale", "poele", "economique"],
+       ["pomme-de-terre 400 g | 3 moyennes", "oeuf 3 piece | 1 pour lier, 2 au plat", "huile-tournesol 3 tbsp",
+        "ciboulette 5 g", "sel 3 g", "poivre ?"],
+       ["Râper les pommes de terre épluchées à gros trous, puis les presser fort dans un torchon pour retirer leur eau.",
+        "Mélanger les pommes de terre avec un œuf battu, le sel et le poivre.",
+        "Chauffer l'huile dans la poêle à feu moyen, y former quatre galettes aplaties et cuire 6 à 7 minutes, jusqu'à ce que le dessous soit bien doré.",
+        "Retourner les galettes et cuire encore 6 minutes ; les égoutter sur du papier absorbant.",
+        "Cuire les deux œufs au plat 3 minutes dans la même poêle, jusqu'à ce que le blanc soit pris.",
+        "Servir les rösti avec l'œuf dessus et la ciboulette ciselée."],
+       storage="Les rösti se gardent 2 jours au réfrigérateur et se réchauffent 5 minutes à la poêle.")
+
+recipe("tartines-ricotta-tomates-cerises-oeuf", "Tartines ricotta, tomates cerises et œuf mollet",
+       "Du pain grillé tartiné de ricotta poivrée, des tomates cerises coupées en deux, du basilic et un œuf mollet ouvert dessus. Frais, rapide et coloré.",
+       2, 8, 6, ["petit-dejeuner", "sale", "express"],
+       ["pain 120 g | 4 tranches", "ricotta 125 g", "tomate-cerise 150 g", "oeuf 2 piece", "basilic 5 g",
+        "huile-olive 1 tbsp", "sel ?", "poivre ?"],
+       ["Plonger les œufs dans l'eau bouillante 6 minutes, puis les rafraîchir sous l'eau froide et les écaler.",
+        "Pendant ce temps, griller les tranches de pain.",
+        "Tartiner le pain de ricotta, saler et poivrer.",
+        "Couvrir de tomates cerises coupées en deux, de basilic et d'un filet d'huile.",
+        "Poser l'œuf coupé en deux sur les tartines et servir."],
+       storage="À manger tout de suite ; la ricotta ouverte se garde 2 jours au réfrigérateur.")
+
+recipe("tartines-houmous-concombre-oeuf-dur", "Tartines houmous, concombre et œuf dur",
+       "Des tartines de pain complet couvertes de houmous, de fines rondelles de concombre et d'œuf dur, relevées de paprika. Sans poêle, prêtes en dix minutes.",
+       2, 6, 10, ["petit-dejeuner", "sale", "economique"],
+       ["pain 120 g | 4 tranches de pain complet", "houmous 100 g", "concombre 0.5 piece", "oeuf 2 piece",
+        "paprika ?", "jus-citron 1 tsp ?", "sel ?", "poivre ?"],
+       ["Cuire les œufs 10 minutes dans l'eau bouillante, puis les rafraîchir et les écaler.",
+        "Couper le concombre en fines rondelles et les œufs en tranches.",
+        "Tartiner le pain de houmous, éventuellement grillé.",
+        "Couvrir de concombre puis d'œuf, saler, poivrer, saupoudrer de paprika et arroser de quelques gouttes de citron."],
+       storage="Les œufs durs écalés se gardent 3 jours au réfrigérateur : en cuire d'avance.")
+
+recipe("huevos-rancheros", "Huevos rancheros : tortillas, haricots rouges et œufs à la tomate",
+       "Le petit-déjeuner mexicain : des œufs pochés dans une sauce tomate pimentée aux haricots rouges, servis sur des tortillas chaudes avec un peu de fromage et de coriandre.",
+       2, 6, 14, ["petit-dejeuner", "sale", "poele", "monde"],
+       ["tortilla 4 piece", "oeuf 4 piece", "haricot-rouge 250 g | égouttés", "tomate-concassee 200 g",
+        "oignon 0.5 piece", "cumin 1 g", "cheddar 30 g | râpé", "huile-olive 1 tbsp", "coriandre ?", "piment ?", "sel ?"],
+       ["Faire revenir l'oignon émincé dans l'huile à feu moyen, 3 minutes, jusqu'à ce qu'il soit translucide.",
+        "Ajouter le cumin, le piment, la tomate concassée et les haricots ; laisser mijoter 5 minutes et saler.",
+        "Creuser quatre puits dans la sauce, y casser les œufs, couvrir et cuire 5 à 6 minutes, jusqu'à ce que le blanc soit pris.",
+        "Pendant ce temps, réchauffer les tortillas 30 secondes de chaque côté dans une poêle sèche.",
+        "Servir les œufs et la sauce sur les tortillas, avec le cheddar et la coriandre."],
+       storage="La sauce aux haricots se garde 3 jours au réfrigérateur ; cuire les œufs au moment.")
+
+recipe("pain-perdu-sale-jambon-fromage", "Pain perdu salé au jambon et à l'emmental",
+       "Le pain perdu en version salée : des tranches trempées dans l'œuf battu au lait, dorées au beurre, garnies de jambon et d'emmental fondu. Parfait pour finir le pain de la veille.",
+       2, 6, 10, ["petit-dejeuner", "sale", "poele", "anti-gaspi", "economique"],
+       ["pain 160 g | 4 tranches rassises", "oeuf 3 piece", "lait 100 ml", "jambon 2 piece | 2 tranches",
+        "emmental 50 g | râpé", "beurre 15 g", "muscade ?", "sel ?", "poivre ?"],
+       ["Battre les œufs avec le lait, le sel, le poivre et une pointe de muscade dans une assiette creuse.",
+        "Tremper les tranches de pain 20 secondes de chaque côté, jusqu'à ce qu'elles soient imbibées sans se défaire.",
+        "Dorer les tranches dans le beurre à feu moyen, 3 minutes, jusqu'à ce que le dessous soit bien doré.",
+        "Retourner, couvrir de jambon et d'emmental, puis cuire 3 minutes à couvert, jusqu'à ce que le fromage fonde.",
+        "Servir chaud."],
+       storage="À manger tout de suite, ou se réchauffe 2 minutes à la poêle le lendemain.")
+
+recipe("bol-fromage-blanc-sale-concombre-herbes", "Bol de fromage blanc salé, concombre, radis et graines",
+       "Un bol frais et sans cuisson : du fromage blanc assaisonné à l'huile d'olive, au citron et aux herbes, avec du concombre, des radis croquants et des graines grillées. À manger avec du pain.",
+       2, 10, 0, ["petit-dejeuner", "sale", "sans-cuisson", "express"],
+       ["fromage-blanc 400 g", "concombre 0.5 piece", "radis 80 g", "ciboulette 5 g", "graine-sesame 10 g",
+        "huile-olive 1 tbsp", "jus-citron 1 tsp", "pain 80 g ?", "sel ?", "poivre ?"],
+       ["Assaisonner le fromage blanc avec l'huile, le citron, le sel, le poivre et la moitié de la ciboulette ciselée.",
+        "Couper le concombre en petits dés et les radis en fines rondelles.",
+        "Répartir le fromage blanc dans deux bols et le couvrir de concombre et de radis.",
+        "Parsemer de graines de sésame et du reste de ciboulette ; servir avec du pain si on veut."],
+       storage="Le fromage blanc assaisonné se garde 2 jours au réfrigérateur ; couper les légumes au moment.")
+
+recipe("porridge-sale-champignons-oeuf-parmesan", "Porridge salé aux champignons, œuf mollet et parmesan",
+       "Des flocons d'avoine cuits dans un bouillon comme un petit risotto, avec des champignons poêlés à l'ail, du parmesan et un œuf mollet. Réconfortant et rassasiant.",
+       2, 6, 14, ["petit-dejeuner", "sale", "poele", "economique"],
+       ["flocon-avoine 100 g", "bouillon-legumes 1 piece | 1 cube pour 500 ml d'eau", "champignon 200 g",
+        "oeuf 2 piece", "parmesan 30 g", "ail 1 piece", "huile-olive 1 tbsp", "ciboulette ?", "poivre ?"],
+       ["Porter l'eau à ébullition avec le cube de bouillon.",
+        "Plonger les œufs dans une autre casserole d'eau bouillante 6 minutes, puis les rafraîchir et les écaler.",
+        "Faire dorer les champignons émincés et l'ail haché dans l'huile, 5 minutes à feu vif.",
+        "Verser les flocons dans le bouillon et cuire 4 à 5 minutes à feu doux en remuant, jusqu'à une texture crémeuse.",
+        "Incorporer le parmesan, servir avec les champignons, l'œuf coupé en deux, la ciboulette et du poivre."],
+       storage="Le porridge s'épaissit : il se garde 1 jour au réfrigérateur et se détend avec un peu d'eau chaude.")
+
+recipe("muffins-sales-courgette-feta", "Muffins salés courgette, feta et menthe",
+       "Des muffins moelleux à la courgette râpée, à la feta et à la menthe, cuits à l'avance pour toute la semaine. Un petit-déjeuner salé à prendre sur le pouce.",
+       6, 15, 25, ["petit-dejeuner", "sale", "four", "batch-cooking"],
+       ["farine 200 g", "levure-chimique 10 g", "oeuf 3 piece", "lait 150 ml", "huile-olive 60 ml",
+        "courgette 1 piece", "feta 150 g", "menthe 5 g", "sel 2 g", "poivre ?"],
+       ["Préchauffer le four à 180 °C et huiler un moule à muffins.",
+        "Râper la courgette, la presser dans un torchon pour retirer son eau et émietter la feta.",
+        "Mélanger la farine, la levure, le sel et le poivre ; fouetter à part les œufs, le lait et l'huile.",
+        "Verser le liquide sur la farine et mélanger juste assez pour qu'il ne reste plus de farine sèche.",
+        "Incorporer la courgette, la feta et la menthe ciselée, puis remplir les moules aux trois quarts.",
+        "Cuire 22 à 25 minutes, jusqu'à ce qu'une lame plantée au centre ressorte sèche."],
+       storage="Se gardent 4 jours au réfrigérateur dans une boîte, ou 2 mois au congélateur ; 30 secondes au micro-ondes.")
+
+recipe("oeufs-turque-yaourt-ail-paprika", "Œufs à la turque : œufs pochés, yaourt à l'ail et beurre au paprika",
+       "Le çılbır turc : des œufs pochés posés sur un yaourt épais à l'ail, arrosés de beurre fondu au paprika, à saucer avec du pain grillé. Étonnant et délicieux.",
+       2, 8, 8, ["petit-dejeuner", "sale", "monde", "express"],
+       ["oeuf 4 piece", "yaourt 2 piece | yaourts nature, idéalement à la grecque", "ail 1 piece", "beurre 20 g",
+        "paprika 2 g", "pain 100 g", "vinaigre 1 tbsp", "sel ?"],
+       ["Mélanger les yaourts avec l'ail écrasé et une pincée de sel, puis les étaler dans deux assiettes creuses.",
+        "Porter une casserole d'eau à frémissement avec le vinaigre.",
+        "Casser chaque œuf dans une tasse, le glisser dans l'eau frémissante et pocher 3 minutes, jusqu'à ce que le blanc enveloppe le jaune.",
+        "Égoutter les œufs à l'écumoire et les poser sur le yaourt.",
+        "Faire fondre le beurre avec le paprika 1 minute à feu doux et en arroser les œufs ; servir avec le pain grillé."],
+       storage="À manger tout de suite.")
+
+recipe("tartines-sardines-citron-ciboulette", "Tartines de sardines écrasées au citron et fromage frais",
+       "Des sardines en boîte écrasées avec du fromage frais, du citron et de la ciboulette, sur du pain grillé. Riche en protéines, prêt en cinq minutes, sans cuisson.",
+       2, 5, 2, ["petit-dejeuner", "sale", "express", "economique"],
+       ["sardine-boite 135 g | 1 boîte égouttée", "fromage-frais 60 g", "pain 120 g | 4 tranches",
+        "citron 0.5 piece", "ciboulette 5 g", "poivre ?"],
+       ["Griller les tranches de pain.",
+        "Écraser les sardines égouttées à la fourchette avec le fromage frais, le jus du demi-citron et la ciboulette ciselée.",
+        "Poivrer, tartiner sur le pain grillé et servir."],
+       storage="La préparation se garde 2 jours au réfrigérateur dans une boîte fermée.")
+
+recipe("bol-riz-matin-oeuf-soja-sesame", "Bol de riz du matin, œuf mollet, épinards, soja et sésame",
+       "Un petit-déjeuner à la japonaise : du riz chaud, des épinards juste saisis, un œuf mollet, un trait de sauce soja et des graines de sésame. Idéal avec un reste de riz.",
+       2, 6, 8, ["petit-dejeuner", "sale", "poele", "monde", "anti-gaspi"],
+       ["riz-cuit-sachet 250 g | ou un reste de riz cuit", "oeuf 2 piece", "epinard 120 g", "sauce-soja 2 tbsp",
+        "huile-sesame 1 tsp", "graine-sesame 5 g", "gingembre 5 g ?", "piment ?"],
+       ["Plonger les œufs dans l'eau bouillante 6 minutes, puis les rafraîchir et les écaler.",
+        "Réchauffer le riz 2 minutes à la poêle ou au micro-ondes.",
+        "Faire tomber les épinards 1 à 2 minutes à la poêle avec l'huile de sésame et le gingembre râpé.",
+        "Répartir le riz dans deux bols, ajouter les épinards et l'œuf coupé en deux.",
+        "Arroser de sauce soja et parsemer de sésame et de piment."],
+       storage="À manger tout de suite ; le riz se garde 2 jours au réfrigérateur.")
+
+recipe("toasts-champignons-ail-fromage-frais", "Toasts aux champignons à l'ail et au fromage frais",
+       "Des champignons dorés à l'ail et au thym, posés sur des toasts tartinés de fromage frais, avec un œuf au plat pour les plus affamés. Le « mushrooms on toast » anglais.",
+       2, 6, 10, ["petit-dejeuner", "sale", "poele", "express"],
+       ["champignon 250 g", "pain 120 g | 4 tranches", "fromage-frais 60 g", "oeuf 2 piece", "ail 1 piece",
+        "beurre 15 g", "thym ?", "persil ?", "sel ?", "poivre ?"],
+       ["Faire dorer les champignons émincés dans le beurre à feu vif, 5 minutes, sans remuer au début pour qu'ils colorent.",
+        "Ajouter l'ail haché et le thym, cuire 1 minute, puis saler et poivrer.",
+        "Cuire les œufs au plat 3 minutes dans une autre poêle, jusqu'à ce que le blanc soit pris.",
+        "Griller le pain et le tartiner de fromage frais.",
+        "Couvrir de champignons, poser l'œuf, parsemer de persil et servir."],
+       storage="Les champignons poêlés se gardent 2 jours au réfrigérateur.")
+
+recipe("oeufs-plat-haricots-blancs-tomates-rotis", "Œufs au plat, haricots blancs à la tomate et tomates poêlées",
+       "Une assiette à l'anglaise, en plus léger : des haricots blancs mijotés dans une sauce tomate douce, des tomates saisies à la poêle, des œufs au plat et du pain grillé.",
+       2, 6, 15, ["petit-dejeuner", "sale", "poele", "monde", "economique"],
+       ["haricot-blanc 250 g | égouttés", "coulis-tomate 150 g", "tomate 2 piece", "oeuf 4 piece",
+        "pain 80 g | 2 tranches", "huile-olive 1 tbsp", "paprika 1 g", "sucre 2 g", "sel ?", "poivre ?"],
+       ["Faire mijoter les haricots avec le coulis, le paprika, le sucre et une pincée de sel 8 minutes à feu doux, jusqu'à ce que la sauce nappe.",
+        "Couper les tomates en deux et les saisir face coupée dans l'huile à feu vif, 4 minutes, jusqu'à ce qu'elles soient colorées.",
+        "Cuire les œufs au plat 3 minutes dans la même poêle, jusqu'à ce que le blanc soit pris.",
+        "Griller le pain.",
+        "Servir les haricots, les tomates et les œufs avec le pain grillé, poivrés."],
+       storage="Les haricots à la tomate se gardent 3 jours au réfrigérateur.")

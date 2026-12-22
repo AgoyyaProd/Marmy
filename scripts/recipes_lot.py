@@ -41,7 +41,7 @@ def existing_slugs(lot):
                              (ROOT / f"scripts/data/recipes-lot{n}.py").read_text(encoding="utf-8"), re.M)
     }
 TAGS = lot1.TAGS | {"boulangerie", "monde", "express", "anti-gaspi", "lunch-box", "peu-de-vaisselle",
-                    "flemme"}
+                    "flemme", "sale"}
 
 # Ingrédients ajoutés après les premiers lots (migrations 0040 et suivantes) : à compléter ici
 # quand une migration en ajoute. Sert seulement à valider les lignes des recettes.
@@ -110,6 +110,8 @@ LATER = {
         # Lot 25 (0089) : produits express et protéines prêtes.
         "puree-flocons", "riz-cuit-sachet", "pdt-vapeur", "pates-fraiches", "raviolis-frais",
         "poulet-cuit", "maquereau-boite", "boulettes-vegetales", "petits-pois-carottes")},
+    # Tickets de caisse (0114) : vendu à la pièce.
+    "muffin-anglais": {"dim": "count", "density": False, "piece": True},
 }
 
 
@@ -199,7 +201,8 @@ def new_ingredient_sql(q, NEW_INGREDIENTS):
     return out
 
 
-def run(lot, migration, ordinal, summary, new_ingredients=None):
+def run(lot, migration, ordinal, summary, new_ingredients=None,
+        proteins="au moins 20 g de protéines par part"):
     """Écrit sur la sortie standard la migration SQL du lot `lot`.
 
     `ordinal` : « vingt-troisième » ; `summary` : thème du lot, en minuscules.
@@ -252,7 +255,7 @@ def run(lot, migration, ordinal, summary, new_ingredients=None):
     slugs = ", ".join(q(r["slug"]) for r in R)
     out = [
         f"-- {migration} — {ordinal[0].upper()}{ordinal[1:]} lot de recettes du catalogue (publiées et validées) :",
-        f"-- {summary}, au moins 20 g de protéines par part (calcul Ciqual).",
+        f"-- {summary}, {proteins} (calcul Ciqual).",
         f"-- Fichier GÉNÉRÉ par scripts/{generator} depuis scripts/data/recipes-lot{lot}.py.",
         "-- Recettes originales (D7). Ne jamais éditer une fois appliqué.",
         f"-- {len(recipe_rows)} recettes, {len(ing_rows)} lignes d'ingrédients, {len(step_rows)} étapes.",
