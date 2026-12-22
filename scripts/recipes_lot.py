@@ -112,6 +112,7 @@ LATER = {
         "poulet-cuit", "maquereau-boite", "boulettes-vegetales", "petits-pois-carottes")},
     # Tickets de caisse (0114) : vendu à la pièce.
     "muffin-anglais": {"dim": "count", "density": False, "piece": True},
+    "fromage-frais-ail-fines-herbes": {"dim": "mass", "density": False, "piece": False},
 }
 
 

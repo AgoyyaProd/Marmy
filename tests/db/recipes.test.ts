@@ -13,7 +13,7 @@ beforeAll(async () => {
 });
 
 describe("catalogue de démonstration", () => {
-  it("contient 627 recettes (603 publiées, 24 retirées), chacune avec ingrédients et étapes", async () => {
+  it("contient 646 recettes (621 publiées, 25 retirées), chacune avec ingrédients et étapes", async () => {
     const { rows } = await pool.query(
       `select count(*)::int as n,
               count(*) filter (where status = 'published' and validated_at is not null)::int as publiees,
@@ -23,9 +23,9 @@ describe("catalogue de démonstration", () => {
        from public.recipes r where r.source = 'curated'`,
     );
     expect(rows[0]).toEqual({
-      n: 627,
-      publiees: 603,
-      retirees: 24,
+      n: 646,
+      publiees: 621,
+      retirees: 25,
       sans_ingredient: 0,
       sans_etape: 0,
     });
@@ -144,7 +144,7 @@ describe("visibilité des recettes (RLS)", () => {
           .count,
       ),
     );
-    expect(n).toBe(627);
+    expect(n).toBe(646);
   });
 
   it("un doublon retiré reste lisible des comptes connectés (anciens menus), pas des visiteurs", async () => {
