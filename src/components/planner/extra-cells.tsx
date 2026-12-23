@@ -17,7 +17,11 @@ import { fillExtraAction, removeSideAction } from "@/server/modules/planning/sid
  * cuisine. Une case vide cochée dans la semaine type propose « + Petit-déj » / « + Dessert ».
  */
 
-const WHAT: Record<ExtraKind, string> = { breakfast: "un petit-déjeuner", dessert: "un dessert" };
+const WHAT: Record<ExtraKind, string> = {
+  breakfast: "un petit-déjeuner",
+  drink: "une boisson",
+  dessert: "un dessert",
+};
 
 export function extraAt(page: PlannerPage, day: string, kind: ExtraKind) {
   return (page.extras ?? []).find((e) => e.day === day && e.kind === kind) ?? null;

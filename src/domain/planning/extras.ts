@@ -7,8 +7,9 @@ import { weekDays, WEEKDAY_CODES, type WeekdayCode } from "./schedule";
  * ni dans les restes. Au menu, une case (jour, type) reçoit une recette « à côté ».
  */
 
-export type ExtraKind = "breakfast" | "dessert";
-export const EXTRA_KINDS: readonly ExtraKind[] = ["breakfast", "dessert"];
+export type ExtraKind = "breakfast" | "drink" | "dessert";
+/** Ordre d'affichage : petit-déj, boisson, puis dessert. */
+export const EXTRA_KINDS: readonly ExtraKind[] = ["breakfast", "drink", "dessert"];
 export type ExtraSlot = `${WeekdayCode}:${ExtraKind}`;
 
 export const ALL_EXTRA_SLOTS: readonly ExtraSlot[] = EXTRA_KINDS.flatMap((k) =>
@@ -18,10 +19,20 @@ export const ALL_EXTRA_SLOTS: readonly ExtraSlot[] = EXTRA_KINDS.flatMap((k) =>
 export const EXTRA_PRESETS = {
   petit_dej_week_end: ["sat:breakfast", "sun:breakfast"],
   dessert_dimanche: ["sun:dessert"],
+  boisson_matin: [
+    "mon:drink",
+    "tue:drink",
+    "wed:drink",
+    "thu:drink",
+    "fri:drink",
+    "sat:drink",
+    "sun:drink",
+  ],
 } as const satisfies Record<string, readonly ExtraSlot[]>;
 
 export const EXTRA_LABEL: Record<ExtraKind, string> = {
   breakfast: "Petit-déj",
+  drink: "Boisson",
   dessert: "Dessert",
 };
 
@@ -50,10 +61,11 @@ export function extraCells(weekStart: string, extras: ReadonlySet<string>): Extr
   );
 }
 
-/** Le type d'une recette pour ces cases : tag « petit-dejeuner » ou « dessert ». */
+/** Le type d'une recette pour ces cases : tag « petit-dejeuner », « boisson » ou « dessert ». */
 export function extraKindsOf(tags: readonly string[]): ExtraKind[] {
   return [
     ...(tags.includes("petit-dejeuner") ? (["breakfast"] as const) : []),
+    ...(tags.includes("boisson") ? (["drink"] as const) : []),
     ...(tags.includes("dessert") ? (["dessert"] as const) : []),
   ];
 }
@@ -61,7 +73,7 @@ export function extraKindsOf(tags: readonly string[]): ExtraKind[] {
 export interface ExtraPickRequest {
   cells: readonly ExtraCell[];
   pools: Record<ExtraKind, readonly PlanCandidate[]>;
-  /** Parts d'un petit-déjeuner : une par personne du foyer. */
+  /** Parts d'un petit-déjeuner ou d'une boisson : une par personne du foyer. */
   people: number;
   /** Parts de la recette telle qu'écrite : un dessert est une fournée pour le foyer. */
   baseServings: (recipeId: string) => number;

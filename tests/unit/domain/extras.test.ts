@@ -23,6 +23,7 @@ function candidate(id: string): PlanCandidate {
 const WEEK = "2026-12-28";
 const pools = {
   breakfast: ["pancakes", "porridge", "muffins"].map(candidate),
+  drink: ["jus-pomme", "chocolat-chaud"].map(candidate),
   dessert: ["crumble", "mousse"].map(candidate),
 };
 const base = {
@@ -46,6 +47,7 @@ describe("petits-déjeuners et desserts", () => {
 
   it("reconnaît le type d'une recette par ses tags", () => {
     expect(extraKindsOf(["petit-dejeuner", "dessert", "poele"])).toEqual(["breakfast", "dessert"]);
+    expect(extraKindsOf(["boisson", "petit-dejeuner"])).toEqual(["breakfast", "drink"]);
     expect(extraKindsOf(["plat"])).toEqual([]);
   });
 
@@ -88,5 +90,16 @@ describe("petits-déjeuners et desserts", () => {
     expect(fitsBreakfastTaste(["petit-dejeuner"], "sweet")).toBe(true);
     expect(fitsBreakfastTaste(["petit-dejeuner"], "savory")).toBe(false);
     expect(fitsBreakfastTaste(["petit-dejeuner"], "both")).toBe(true);
+  });
+
+  it("une boisson par personne, tirée parmi les boissons, rangée après le petit-déj", () => {
+    const picks = pickExtras({
+      ...base,
+      cells: extraCells(WEEK, new Set(["sun:dessert", "sun:drink", "sun:breakfast"])),
+    });
+    expect(picks.map((p) => p.kind)).toEqual(["breakfast", "drink", "dessert"]);
+    const drink = picks.find((p) => p.kind === "drink")!;
+    expect(pools.drink.map((c) => c.id)).toContain(drink.recipeId);
+    expect(drink.servings).toBe(2);
   });
 });

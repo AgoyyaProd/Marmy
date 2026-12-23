@@ -334,7 +334,7 @@ export interface StoredSide {
   cooked: boolean;
   /** Case petit-déj ou dessert d'un jour ; null : « à côté » sans jour. */
   day: string | null;
-  kind: "breakfast" | "dessert" | null;
+  kind: "breakfast" | "drink" | "dessert" | null;
 }
 
 export async function readSides(
@@ -356,6 +356,6 @@ export async function readSides(
     servings: s.servings,
     cooked: s.cooking_id !== null,
     day: s.planned_on,
-    kind: s.kind === "breakfast" || s.kind === "dessert" ? s.kind : null,
+    kind: s.kind === "breakfast" || s.kind === "drink" || s.kind === "dessert" ? s.kind : null,
   }));
 }

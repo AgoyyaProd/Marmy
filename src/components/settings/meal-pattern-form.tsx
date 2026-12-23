@@ -44,10 +44,12 @@ const TASTES: { value: BreakfastTaste; label: string }[] = [
 const EXTRA_SHORTCUTS: { id: keyof typeof EXTRA_PRESETS; label: string }[] = [
   { id: "petit_dej_week_end", label: "Petit-déj le week-end" },
   { id: "dessert_dimanche", label: "Dessert le dimanche" },
+  { id: "boisson_matin", label: "Boisson tous les matins" },
 ];
 
 const COLUMNS = [
   { slot: "breakfast", label: "Petit-déj", aria: "petit-déjeuner", extra: true },
+  { slot: "drink", label: "Boisson", aria: "boisson", extra: true },
   { slot: "lunch", label: "Midi", aria: "midi", extra: false },
   { slot: "dinner", label: "Soir", aria: "soir", extra: false },
   { slot: "dessert", label: "Dessert", aria: "dessert", extra: true },
@@ -85,6 +87,7 @@ export function MealPatternForm({
   const meals = [...selected].filter(isPatternSlot).length;
   const breakfasts = [...selected].filter((s) => s.endsWith(":breakfast")).length;
   const desserts = [...selected].filter((s) => s.endsWith(":dessert")).length;
+  const drinks = [...selected].filter((s) => s.endsWith(":drink")).length;
   const cooks = Math.ceil(meals / perCook);
 
   function toggle(code: string) {
@@ -111,8 +114,8 @@ export function MealPatternForm({
     <div className="flex flex-col gap-5">
       <p className="text-muted text-sm">
         Coche les repas que ton menu doit prévoir. Les autres (cantine, restaurant…) restent vides ;
-        tu peux toujours y ajouter un plat à la main. Les colonnes Petit-déj et Dessert ajoutent une
-        recette ces jours-là ; un dessert est prévu pour tout le foyer.
+        tu peux toujours y ajouter un plat à la main. Les colonnes Petit-déj, Boisson et Dessert
+        ajoutent une recette ces jours-là ; un dessert est prévu pour tout le foyer.
       </p>
 
       <div className="flex flex-wrap gap-2" role="group" aria-label="Raccourcis">
@@ -173,7 +176,7 @@ export function MealPatternForm({
         })}
       </div>
 
-      <table className="w-full max-w-xl border-separate border-spacing-y-1 text-sm">
+      <table className="w-full max-w-2xl border-separate border-spacing-y-1 text-sm">
         <caption className="sr-only">Repas prévus au menu, jour par jour</caption>
         <thead>
           <tr className="text-muted text-xs">
@@ -184,7 +187,7 @@ export function MealPatternForm({
               <th
                 key={c.slot}
                 scope="col"
-                className={`w-20 font-semibold sm:w-24 ${c.extra ? "text-accent-strong" : ""}`}
+                className={`w-14 text-xs font-semibold sm:w-24 sm:text-sm ${c.extra ? "text-accent-strong" : ""}`}
               >
                 {c.label}
               </th>
@@ -293,16 +296,18 @@ export function MealPatternForm({
               </>
             ) : null}
             .
-            {breakfasts || desserts ? (
+            {breakfasts || drinks || desserts ? (
               <>
                 {" "}
                 En plus,{" "}
                 {[
                   breakfasts ? `${breakfasts} petit${breakfasts > 1 ? "s" : ""}-déj` : null,
+                  drinks ? `${drinks} boisson${drinks > 1 ? "s" : ""}` : null,
                   desserts ? `${desserts} dessert${desserts > 1 ? "s" : ""}` : null,
                 ]
                   .filter(Boolean)
-                  .join(" et ")}{" "}
+                  .join(", ")
+                  .replace(/, ([^,]*)$/, " et $1")}{" "}
                 choisis comme les plats.
               </>
             ) : null}

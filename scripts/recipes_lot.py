@@ -41,7 +41,7 @@ def existing_slugs(lot):
                              (ROOT / f"scripts/data/recipes-lot{n}.py").read_text(encoding="utf-8"), re.M)
     }
 TAGS = lot1.TAGS | {"boulangerie", "monde", "express", "anti-gaspi", "lunch-box", "peu-de-vaisselle",
-                    "flemme", "sale"}
+                    "flemme", "sale", "boisson"}
 
 # Ingrédients ajoutés après les premiers lots (migrations 0040 et suivantes) : à compléter ici
 # quand une migration en ajoute. Sert seulement à valider les lignes des recettes.

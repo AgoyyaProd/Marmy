@@ -71,6 +71,7 @@ async function draw(
       breakfast: catalog.extras.breakfast.filter((c) =>
         fitsBreakfastTaste(catalog.recipes.get(c.id)?.tags ?? [], breakfastTaste),
       ),
+      drink: catalog.extras.drink,
       dessert: catalog.extras.dessert,
     },
     people,

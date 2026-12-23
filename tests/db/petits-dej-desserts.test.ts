@@ -73,6 +73,18 @@ describe("semaine type avec petits-déjeuners et desserts", () => {
     expect(await expectPgError(setSlots(lea, ["sat:breakfast"]))).toBe("23514");
     expect(await expectPgError(setSlots(lea, ["mon:dinner", "mon:gouter"]))).toBe("23514");
   });
+
+  it("accepte aussi les boissons (0125)", async () => {
+    await setSlots(lea, ["mon:dinner", "mon:drink", "sun:drink"]);
+    const n = await extras(lea, [
+      { planned_on: "2026-12-28", kind: "drink", recipe_id: pancakesId, servings: 2 },
+    ]);
+    expect(n).toBe(1);
+    await pool.query(
+      "delete from public.meal_plan_sides where household_id = $1 and kind = 'drink'",
+      [lea.householdId],
+    );
+  });
 });
 
 describe("petit-déjeuner sucré ou salé", () => {

@@ -47,7 +47,11 @@ describe("jus de citron en volume", () => {
       ]),
     );
     expect(fresh).not.toContain("taboule");
-    expect(await lines("citron-vert")).toEqual(["pad-thai-crevettes"]);
+    // Rondelles de citron vert : la limonade (0126) le garde frais.
+    expect(await lines("citron-vert")).toEqual([
+      "limonade-framboise-citron-vert",
+      "pad-thai-crevettes",
+    ]);
   });
 
   it("le pur jus en bouteille est reconnu à la saisie", async () => {

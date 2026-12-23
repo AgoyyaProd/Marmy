@@ -205,7 +205,7 @@ export async function loadPlanningCatalog(
   const priceOf = (id: string) => priceBook.get(id)?.unit ?? null;
   const metas = new Map<string, RecipeMeta>();
   const candidates: PlanCandidate[] = [];
-  const extras: Record<ExtraKind, PlanCandidate[]> = { breakfast: [], dessert: [] };
+  const extras: Record<ExtraKind, PlanCandidate[]> = { breakfast: [], drink: [], dessert: [] };
   const offProfile: OffProfileChoice[] = [];
   const limits: CatalogLimits = { equipment: 0, ingredients: 0, tooLong: 0 };
 

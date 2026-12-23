@@ -332,6 +332,7 @@ export default function DesignPreview() {
             "sun:dinner",
             "sat:breakfast",
             "sun:breakfast",
+            "sun:drink",
             "sun:dessert",
           ]}
           mealsPerCook={2}

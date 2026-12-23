@@ -122,7 +122,7 @@ export async function removeSideAction(formData: FormData): Promise<void> {
 const extraSchema = z.object({
   week: z.string().refine(isMonday),
   day: z.iso.date(),
-  kind: z.enum(["breakfast", "dessert"]),
+  kind: z.enum(["breakfast", "drink", "dessert"]),
   /** Recette de la case qu'on change : évitée si possible. */
   exclude: z
     .string()
@@ -181,7 +181,9 @@ export async function fillExtraAction(
         message:
           kind === "dessert"
             ? "Aucun dessert ne correspond à tes préférences."
-            : "Aucun petit-déjeuner ne correspond à tes préférences.",
+            : kind === "drink"
+              ? "Aucune boisson ne correspond à tes préférences."
+              : "Aucun petit-déjeuner ne correspond à tes préférences.",
       };
     }
     refresh();

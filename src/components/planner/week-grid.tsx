@@ -61,7 +61,7 @@ export function WeekGrid({ page, base }: { page: PlannerPage; base: Base }) {
   const extraRows = (kind: ExtraKind) =>
     (page.extraSlots ?? []).some((v) => v.endsWith(`:${kind}`)) ||
     (page.extras ?? []).some((e) => e.kind === kind);
-  const before: ExtraKind[] = extraRows("breakfast") ? ["breakfast"] : [];
+  const before = (["breakfast", "drink"] as ExtraKind[]).filter(extraRows);
   const after: ExtraKind[] = extraRows("dessert") ? ["dessert"] : [];
 
   return (
