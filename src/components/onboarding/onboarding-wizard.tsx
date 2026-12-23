@@ -88,9 +88,9 @@ const PER_COOK = [
 ];
 
 const chip =
-  "border-border bg-surface has-checked:border-forest has-checked:bg-forest has-checked:text-cream relative flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors has-focus-visible:outline-2 has-focus-visible:outline-accent";
+  "border-border-strong bg-surface has-checked:border-accent-strong has-checked:bg-accent-soft has-checked:text-accent-strong relative flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors has-focus-visible:outline-2 has-focus-visible:outline-accent";
 const card =
-  "border-border bg-surface has-checked:border-forest has-checked:bg-forest/5 has-focus-visible:outline-accent flex cursor-pointer items-start gap-3 rounded-2xl border p-4 has-focus-visible:outline-2";
+  "border-border bg-surface has-checked:border-accent has-checked:bg-accent-soft has-focus-visible:outline-accent flex cursor-pointer items-start gap-3 rounded-2xl border p-4 has-focus-visible:outline-2";
 
 function presetOf(slots: ReadonlySet<string>): keyof typeof PATTERN_PRESETS | null {
   for (const p of PRESETS) {
@@ -311,7 +311,7 @@ export function OnboardingWizard(props: OnboardingWizardProps) {
                     name="preset"
                     checked={preset === p.id}
                     onChange={() => setSlots(new Set(PATTERN_PRESETS[p.id]))}
-                    className="accent-forest mt-1 size-4"
+                    className="accent-accent-strong mt-1 size-4"
                   />
                   <span className="flex flex-col gap-0.5">
                     <span className="font-semibold">{p.label}</span>
@@ -342,7 +342,7 @@ export function OnboardingWizard(props: OnboardingWizardProps) {
                     name="perCook"
                     checked={perCook === o.n}
                     onChange={() => setPerCook(o.n)}
-                    className="accent-forest mt-1 size-4"
+                    className="accent-accent-strong mt-1 size-4"
                   />
                   <span className="flex flex-col gap-0.5">
                     <span className="font-semibold">{o.label}</span>
@@ -377,7 +377,7 @@ export function OnboardingWizard(props: OnboardingWizardProps) {
                     name="style"
                     checked={style === s.code}
                     onChange={() => setStyle(s.code)}
-                    className="accent-forest mt-1 size-4"
+                    className="accent-accent-strong mt-1 size-4"
                   />
                   <span className="flex flex-col gap-0.5">
                     <span className="font-semibold">{s.label}</span>
@@ -437,7 +437,7 @@ export function OnboardingWizard(props: OnboardingWizardProps) {
                   />
                   <span
                     aria-hidden="true"
-                    className="border-border-strong peer-checked:border-accent-strong peer-checked:bg-accent-strong mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-md border-2 text-white"
+                    className="border-border-strong peer-checked:border-accent-strong peer-checked:bg-accent-strong mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-md border-2 text-transparent peer-checked:text-white"
                   >
                     <CheckIcon size={14} strokeWidth={3} />
                   </span>

@@ -65,6 +65,8 @@ export interface PlanCandidate {
   ingredientSlugs?: readonly string[];
   /** Protéines d'une portion, en grammes ; null ou absent si le calcul n'est pas fiable. */
   proteinPerServing?: number | null;
+  /** Repère « manger plus léger » (voir lightness) : 1 léger, -1 lourd, 0 entre les deux. */
+  lightness?: -1 | 0 | 1;
   /**
    * Ingrédients obligatoires vendus en paquet (ou fragiles), avec la quantité par portion
    * dans leur unité de base : pour finir un paquet entamé par un autre plat de la semaine.
@@ -231,7 +233,33 @@ export function candidateSeasonScore(c: PlanCandidate, month: number | undefined
 
 export type EatingStyle = "omnivore" | "flexitarien" | "pescetarien" | "vegetarien" | "vegetalien";
 export type Objective =
-  "manger_mieux" | "plus_legumes" | "decouvrir" | "moins_gaspiller" | "economiser" | "rapide";
+  | "manger_mieux"
+  | "manger_leger"
+  | "plus_legumes"
+  | "decouvrir"
+  | "moins_gaspiller"
+  | "economiser"
+  | "rapide";
+
+/** Le type de recette pour le repère « manger plus léger ». */
+export type LightKind = "plat" | "breakfast" | "drink" | "dessert";
+
+/**
+ * Seuils de calories par portion (kcal) : en dessous, léger ; au-dessus, lourd. Un plat léger
+ * et riche en protéines (30 g ou plus) rassasie mieux : c'est lui qui passe devant.
+ */
+export const LIGHT_KCAL: Record<LightKind, { light: number; heavy: number }> = {
+  plat: { light: 550, heavy: 700 },
+  breakfast: { light: 400, heavy: 550 },
+  drink: { light: 150, heavy: 250 },
+  dessert: { light: 200, heavy: 350 },
+};
+
+export function lightness(kind: LightKind, kcal: number | null | undefined): -1 | 0 | 1 {
+  if (kcal === null || kcal === undefined) return 0;
+  const t = LIGHT_KCAL[kind];
+  return kcal <= t.light ? 1 : kcal > t.heavy ? -1 : 0;
+}
 
 export interface FoodProfile {
   style?: EatingStyle;
@@ -245,6 +273,8 @@ export interface FoodProfile {
  *  - moins gaspiller : voir pantryPreference (produits à finir et stock pèsent davantage) ;
  *  - plus de légumes : + par ingrédient végétal (jusqu'à 4) ;
  *  - manger mieux : + par ingrédient végétal, + poisson ou légumineuses ;
+ *  - manger plus léger : + pour un plat léger (plus s'il est riche en protéines), − pour un
+ *    plat lourd (voir LIGHT_KCAL) ; un plat au calcul non fiable ne bouge pas ;
  *  - découvrir : + pour un plat jamais mis au menu ;
  *  - économiser : + pour les plats les moins chers par portion ;
  *  - rapide : + pour un plat prêt en 30 min (moins en 45 min).
@@ -258,6 +288,9 @@ export function profileBonus(
   const plants = Math.min(c.plantCount ?? 0, 4);
   if (objectives.has("plus_legumes")) bonus += 0.6 * plants;
   if (objectives.has("manger_mieux")) bonus += 0.4 * plants + (c.fishOrPulses ? 1 : 0);
+  if (objectives.has("manger_leger") && c.lightness) {
+    bonus += c.lightness > 0 ? 2 + ((c.proteinPerServing ?? 0) >= 30 ? 1 : 0) : -3;
+  }
   if (objectives.has("decouvrir") && c.novel) bonus += 2.5;
   if (
     objectives.has("economiser") &&

@@ -1,5 +1,6 @@
 import { RecipeFacts } from "@/components/recipes/recipe-facts";
 import { WeekBalancePanel } from "@/components/planner/week-balance";
+import { FoodProfileForm } from "@/components/settings/food-profile-form";
 import { MealPatternForm } from "@/components/settings/meal-pattern-form";
 import { OnboardingWizard } from "@/components/onboarding/onboarding-wizard";
 import { WeekGrid } from "@/components/planner/week-grid";
@@ -337,6 +338,30 @@ export default function DesignPreview() {
           ]}
           mealsPerCook={2}
           isOwner
+        />
+      </section>
+      <section id="preferences" className="flex flex-col gap-4">
+        <h2 className="type-section">Préférences alimentaires</h2>
+        <FoodProfileForm
+          householdId="00000000-0000-0000-0000-000000000000"
+          allergens={[
+            { code: "gluten", label: "Céréales contenant du gluten" },
+            { code: "milk", label: "Lait" },
+            { code: "peanuts", label: "Arachides" },
+          ]}
+          selectedAllergens={["peanuts"]}
+          equipmentOptions={[
+            { code: "plaques", label: "Plaques de cuisson" },
+            { code: "four", label: "Four" },
+            { code: "mixeur", label: "Mixeur ou blender" },
+            { code: "air_fryer", label: "Friteuse sans huile (air fryer)" },
+          ]}
+          profile={{
+            style: "pescetarien",
+            objectives: ["manger_leger", "rapide"],
+            equipment: ["plaques", "four"],
+            noPork: true,
+          }}
         />
       </section>
       <section id="feuille" className="flex flex-col gap-4">

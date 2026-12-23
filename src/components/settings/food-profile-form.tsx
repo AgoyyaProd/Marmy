@@ -25,8 +25,22 @@ interface Props {
   };
 }
 
+// Même code couleur que les objectifs : bordure et fond orangés, coche visible, lisible en
+// thème clair comme en thème sombre (le vert forêt se confondait avec le fond sombre).
 const chip =
-  "border-border bg-surface has-checked:border-forest has-checked:bg-forest has-checked:text-cream relative flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors has-focus-visible:outline-2 has-focus-visible:outline-accent";
+  "border-border-strong bg-surface has-checked:border-accent-strong has-checked:bg-accent-soft has-checked:text-accent-strong relative flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors has-focus-visible:outline-2 has-focus-visible:outline-accent";
+
+/** Coche d'une pastille : visible seulement quand la case est cochée. */
+function ChipCheck() {
+  return (
+    <span
+      aria-hidden="true"
+      className="bg-accent-strong hidden size-4 shrink-0 items-center justify-center rounded-full text-white peer-checked:flex"
+    >
+      <CheckIcon size={11} strokeWidth={3} />
+    </span>
+  );
+}
 
 /**
  * Profil alimentaire du foyer : régime (un seul), sans porc, allergies, objectifs, matériel.
@@ -47,15 +61,21 @@ export function FoodProfileForm(props: Props) {
           {EATING_STYLES.map((s) => (
             <label
               key={s.code}
-              className="border-border bg-surface has-checked:border-forest has-checked:bg-forest/5 has-focus-visible:outline-accent flex cursor-pointer items-start gap-3 rounded-2xl border p-4 has-focus-visible:outline-2"
+              className="border-border bg-surface has-checked:border-accent has-checked:bg-accent-soft has-focus-visible:outline-accent flex cursor-pointer items-start gap-3 rounded-2xl border p-4 has-focus-visible:outline-2"
             >
               <input
                 type="radio"
                 name="style"
                 value={s.code}
                 defaultChecked={props.profile.style === s.code}
-                className="accent-forest mt-1 size-4"
+                className="peer sr-only"
               />
+              <span
+                aria-hidden="true"
+                className="border-border-strong peer-checked:border-accent-strong peer-checked:bg-accent-strong mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border-2 peer-checked:*:bg-white"
+              >
+                <span className="size-2 rounded-full" />
+              </span>
               <span className="flex flex-col gap-0.5">
                 <span className="font-semibold">{s.label}</span>
                 <span className="text-muted text-sm">{s.hint}</span>
@@ -68,8 +88,9 @@ export function FoodProfileForm(props: Props) {
             type="checkbox"
             name="noPork"
             defaultChecked={props.profile.noPork}
-            className="sr-only"
+            className="peer sr-only"
           />
+          <ChipCheck />
           Sans porc
         </label>
         <p className="text-muted text-sm">
@@ -98,7 +119,7 @@ export function FoodProfileForm(props: Props) {
               />
               <span
                 aria-hidden="true"
-                className="border-border-strong peer-checked:border-accent-strong peer-checked:bg-accent-strong mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-md border-2 text-white"
+                className="border-border-strong peer-checked:border-accent-strong peer-checked:bg-accent-strong mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-md border-2 text-transparent peer-checked:text-white"
               >
                 <CheckIcon size={14} strokeWidth={3} />
               </span>
@@ -126,8 +147,9 @@ export function FoodProfileForm(props: Props) {
                 name="equipment"
                 value={e.code}
                 defaultChecked={equipmentUnset || props.profile.equipment!.includes(e.code)}
-                className="sr-only"
+                className="peer sr-only"
               />
+              <ChipCheck />
               {e.label}
             </label>
           ))}
@@ -153,8 +175,9 @@ export function FoodProfileForm(props: Props) {
                 name="allergens"
                 value={a.code}
                 defaultChecked={props.selectedAllergens.includes(a.code)}
-                className="sr-only"
+                className="peer sr-only"
               />
+              <ChipCheck />
               {a.label}
             </label>
           ))}

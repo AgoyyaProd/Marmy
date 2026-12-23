@@ -114,6 +114,17 @@ export interface ProteinLine {
  * fiable (trop d'ingrédients sans valeur ou sans conversion en grammes).
  */
 export function proteinPerServing(lines: readonly ProteinLine[], servings: number): number | null {
+  return perServing(lines, servings)?.proteins ?? null;
+}
+
+/**
+ * Calories et protéines d'une portion (table Ciqual), arrondies ; null si le calcul n'est pas
+ * fiable.
+ */
+export function perServing(
+  lines: readonly ProteinLine[],
+  servings: number,
+): { kcal: number; proteins: number } | null {
   const nutrition = computeRecipeNutrition(
     lines.map((l) => ({
       name: l.ingredients?.name ?? "?",
@@ -131,5 +142,8 @@ export function proteinPerServing(lines: readonly ProteinLine[], servings: numbe
     servings,
   );
   if (!nutrition?.reliable) return null;
-  return Math.round(nutrition.perServing.proteins.value);
+  return {
+    kcal: Math.round(nutrition.perServing.kcal.value),
+    proteins: Math.round(nutrition.perServing.proteins.value),
+  };
 }

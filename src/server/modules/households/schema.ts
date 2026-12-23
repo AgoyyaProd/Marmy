@@ -157,6 +157,11 @@ export const OBJECTIVES = [
     hint: "Plus de végétaux, de poisson et de légumineuses.",
   },
   {
+    code: "manger_leger",
+    label: "Manger plus léger",
+    hint: "Des plats moins caloriques et riches en protéines passent devant.",
+  },
+  {
     code: "plus_legumes",
     label: "Plus de légumes",
     hint: "Les plats riches en légumes passent devant.",
@@ -184,6 +189,7 @@ export const foodProfileSchema = z.object({
     .array(
       z.enum([
         "manger_mieux",
+        "manger_leger",
         "plus_legumes",
         "decouvrir",
         "moins_gaspiller",
@@ -191,7 +197,7 @@ export const foodProfileSchema = z.object({
         "rapide",
       ]),
     )
-    .max(6),
+    .max(7),
   equipment: z.array(z.enum(EQUIPMENT_CODES)).max(EQUIPMENT_CODES.length),
 });
 

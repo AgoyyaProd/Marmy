@@ -5,6 +5,8 @@ import {
   suggestReplacements,
   varietyKeys,
   type PlanCandidate,
+  lightness,
+  profileBonus,
 } from "@/domain/planning";
 
 /** Coût par portion en euros -> millièmes de centime. */
@@ -411,5 +413,35 @@ describe("garde-manger sur la semaine", () => {
       );
       expect(ids).toEqual(expect.arrayContaining(["p10", "p11"]));
     }
+  });
+});
+
+describe("objectif manger plus léger", () => {
+  it("classe les portions selon le type de recette", () => {
+    expect(lightness("plat", 480)).toBe(1);
+    expect(lightness("plat", 620)).toBe(0);
+    expect(lightness("plat", 820)).toBe(-1);
+    expect(lightness("drink", 120)).toBe(1);
+    expect(lightness("dessert", 400)).toBe(-1);
+    expect(lightness("plat", null)).toBe(0);
+  });
+
+  it("fait passer les plats légers devant, surtout riches en protéines", () => {
+    const base = {
+      id: "x",
+      costPerServingMillicents: 100_000,
+      missingPrices: 0,
+      priorityUses: 0,
+      stockCoverage: 0,
+      varietyKeys: [],
+    };
+    const on = new Set(["manger_leger"] as const);
+    const light = profileBonus({ ...base, lightness: 1, proteinPerServing: 20 }, on, 0);
+    const lean = profileBonus({ ...base, lightness: 1, proteinPerServing: 35 }, on, 0);
+    const heavy = profileBonus({ ...base, lightness: -1 }, on, 0);
+    expect(lean).toBeGreaterThan(light);
+    expect(light).toBeGreaterThan(0);
+    expect(heavy).toBeLessThan(0);
+    expect(profileBonus({ ...base, lightness: -1 }, new Set(), 0)).toBe(0);
   });
 });

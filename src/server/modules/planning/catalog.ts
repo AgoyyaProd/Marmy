@@ -10,6 +10,7 @@ import {
   type FoodProfile,
   type PackInfo,
   type PlanCandidate,
+  lightness,
 } from "@/domain/planning";
 import { offProfileWarning } from "@/domain/planning/pick";
 import {
@@ -25,7 +26,7 @@ import { loadPriceBook, type PriceInfo } from "@/server/modules/prices/price-boo
 import { householdContext, type Supabase } from "@/server/modules/recipes/queries";
 import {
   NUTRITION_COLUMNS,
-  proteinPerServing,
+  perServing,
   type NutritionRow,
 } from "@/server/modules/recipes/nutrition-data";
 import { loadRatings, type Rating } from "@/server/modules/recipes/ratings";
@@ -46,6 +47,8 @@ export interface RecipeMeta {
   rating: Rating | null;
   /** Protéines d'une portion (g), null si le calcul n'est pas fiable. */
   proteinPerServing: number | null;
+  /** Calories d'une portion (kcal), null si le calcul n'est pas fiable. */
+  kcalPerServing: number | null;
 }
 
 /**
@@ -232,6 +235,7 @@ export async function loadPlanningCatalog(
       },
       ctx.constraints,
     );
+    const nutrition = perServing(rows, r.servings);
     const meta: RecipeMeta = {
       id: r.id,
       slug: r.slug,
@@ -245,7 +249,8 @@ export async function loadPlanningCatalog(
       compatible: compatibility.compatible,
       mainDish: isMainDish(r.tags),
       rating: ratings.get(r.id) ?? null,
-      proteinPerServing: proteinPerServing(rows, r.servings),
+      proteinPerServing: nutrition?.proteins ?? null,
+      kcalPerServing: nutrition?.kcal ?? null,
     };
     metas.set(r.id, meta);
 
@@ -343,6 +348,16 @@ export async function loadPlanningCatalog(
       totalMinutes: meta.totalMinutes,
       ingredientSlugs: required.flatMap((l) => (l.ingredients?.slug ? [l.ingredients.slug] : [])),
       proteinPerServing: meta.proteinPerServing,
+      lightness: lightness(
+        meta.mainDish
+          ? "plat"
+          : r.tags.includes("dessert")
+            ? "dessert"
+            : r.tags.includes("boisson") && !r.tags.includes("petit-dejeuner")
+              ? "drink"
+              : "breakfast",
+        meta.kcalPerServing,
+      ),
       // Paquets : quantité par portion, dans l'unité de base du format (sinon ignorée).
       packUses: required.flatMap((l) => {
         const pack = packages.get(l.ingredient_id);
