@@ -37,6 +37,7 @@ export const CHARCUTERIE_SLUGS: ReadonlySet<string> = new Set([
   "lardon",
   "chorizo",
   "saucisse",
+  "saucisse-fumee",
   "merguez",
 ]);
 

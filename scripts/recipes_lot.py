@@ -46,6 +46,22 @@ TAGS = lot1.TAGS | {"boulangerie", "monde", "express", "anti-gaspi", "lunch-box"
 # Ingrédients ajoutés après les premiers lots (migrations 0040 et suivantes) : à compléter ici
 # quand une migration en ajoute. Sert seulement à valider les lignes des recettes.
 LATER = {
+    "porc-travers": {"dim": "mass", "density": False, "piece": False},
+    "boeuf-jarret": {"dim": "mass", "density": False, "piece": False},
+    "morue": {"dim": "mass", "density": False, "piece": False},
+    "christophine": {"dim": "count", "density": False, "piece": True},
+    "encornet": {"dim": "mass", "density": False, "piece": False},
+    "saucisse-fumee": {"dim": "count", "density": False, "piece": True},
+    "aneth": {"dim": "mass", "density": False, "piece": False},
+    "veau-escalope": {"dim": "mass", "density": False, "piece": False},
+    "banane-plantain": {"dim": "count", "density": False, "piece": True},
+    "gombo": {"dim": "mass", "density": False, "piece": False},
+    "agneau-collier": {"dim": "mass", "density": False, "piece": False},
+    "agneau-cotelette": {"dim": "mass", "density": False, "piece": False},
+    "vermicelle-soja": {"dim": "mass", "density": False, "piece": False},
+    "porc-epaule": {"dim": "mass", "density": False, "piece": False},
+    "boeuf-paleron": {"dim": "mass", "density": False, "piece": False},
+    "boeuf-plat-cotes": {"dim": "mass", "density": False, "piece": False},
     "spaetzle": {"dim": "mass", "density": False, "piece": False},
     "gelee-groseille": {"dim": "mass", "density": False, "piece": False},
     "confiture-abricot": {"dim": "mass", "density": False, "piece": False},
@@ -152,7 +168,10 @@ def new_ingredient_sql(q, NEW_INGREDIENTS):
         allergens += [f"  ({q(slug)}, {q(a)})" for a in n["allergens"]]
         sources.append(f"  ({q(slug)})")
         code, name, *vals = n["ciqual"]
-        nutrition.append(f"  ({q(slug)}, {code}, {q(name)}, " + ", ".join(num(v) for v in vals) + ")")
+        # Une colonne entièrement nulle n'a pas de type dans un VALUES : on la type.
+        typed = [all(m["ciqual"][2 + k] is None for m in NEW_INGREDIENTS.values()) for k in range(len(vals))]
+        nutrition.append(f"  ({q(slug)}, {code}, {q(name)}, "
+                         + ", ".join("null::numeric" if v is None and t else num(v) for v, t in zip(vals, typed)) + ")")
     out = [
         "-- Nouveaux ingrédients du référentiel.",
         "insert into public.ingredients (slug, name, category, default_dimension, density_g_per_ml,",

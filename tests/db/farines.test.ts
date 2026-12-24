@@ -91,7 +91,8 @@ describe("farines", () => {
        join public.recipes r on r.id = ri.recipe_id
        where i.slug like 'farine%'
          and r.slug not in ('galette-complete-sarrasin', 'pain-complet-maison',
-           'pain-campagne-seigle', 'chapatis-farine-complete')
+           'pain-campagne-seigle', 'chapatis-farine-complete',
+           'chakalaka-saucisses-pap')
        group by i.slug`,
     );
     expect(rows).toEqual([{ slug: "farine", n: expect.any(Number) }]);
@@ -123,5 +124,13 @@ describe("farines", () => {
       { slug: "chapatis-farine-complete", farines: "farine-complete" },
       { slug: "pain-campagne-seigle", farines: "farine,farine-seigle" },
     ]);
+    // Le pap sud-africain du chakalaka (0133) est une bouillie de farine de maïs.
+    const pap = await pool.query(
+      `select i.slug from public.recipe_ingredients ri
+       join public.ingredients i on i.id = ri.ingredient_id
+       join public.recipes r on r.id = ri.recipe_id
+       where r.slug = 'chakalaka-saucisses-pap' and i.slug like 'farine%'`,
+    );
+    expect(pap.rows).toEqual([{ slug: "farine-mais" }]);
   });
 });
