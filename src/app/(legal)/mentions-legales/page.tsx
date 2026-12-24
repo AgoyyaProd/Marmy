@@ -80,7 +80,12 @@ export default function MentionsLegalesPage() {
           <a href="https://ciqual.anses.fr" target="_blank" rel="noreferrer">
             Ciqual 2025 de l&apos;Anses
           </a>{" "}
-          (Licence Ouverte). Les prix indicatifs proviennent d&apos;
+          (Licence Ouverte) ; pour les rares ingrédients absents de Ciqual (kimchi, gochujang), de
+          la médiane des produits du commerce référencés sur{" "}
+          <a href="https://world.openfoodfacts.org" target="_blank" rel="noreferrer">
+            Open Food Facts
+          </a>{" "}
+          (licence ODbL). Les prix indicatifs proviennent d&apos;
           <a href="https://prices.openfoodfacts.org" target="_blank" rel="noreferrer">
             Open Prices, Open Food Facts
           </a>{" "}

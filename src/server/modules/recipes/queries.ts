@@ -599,6 +599,8 @@ export interface RecipeDetail {
   outOfSeasonNames: string[];
   /** Valeurs nutritionnelles estimées par portion (Ciqual), null si rien n'est calculable. */
   nutrition: RecipeNutrition | null;
+  /** Ingrédients comptés dont les valeurs viennent d'Open Food Facts (absents de Ciqual). */
+  nutritionOpenFoodFacts: string[];
   /** Recette du foyer (null : catalogue). Retirée : déjà servie, gardée pour l'historique. */
   household: { archived: boolean; imageUrl: string | null } | null;
   /** Retirée du catalogue (doublon, 0111) : visible pour l'historique, plus proposée. */
@@ -614,7 +616,7 @@ export async function getRecipe(slug: string): Promise<RecipeDetail | null> {
   const { data: r, error } = await supabase
     .from("recipes")
     .select(
-      "id, slug, title, description, storage_note, household_id, status, image_path, servings, prep_minutes, rest_minutes, cook_minutes, tags, validated_at, created_at, updated_at, recipe_ingredients (ingredient_id, quantity, unit_code, quantity_base, dimension, is_optional, preparation_note, position, ingredients (slug, name, density_g_per_ml, piece_weight_g, ingredient_nutrition (kcal, proteins_g, carbs_g, sugars_g, fat_g, saturated_fat_g, fiber_g, salt_g))), recipe_steps (position, instruction), recipe_equipment (equipment_code)",
+      "id, slug, title, description, storage_note, household_id, status, image_path, servings, prep_minutes, rest_minutes, cook_minutes, tags, validated_at, created_at, updated_at, recipe_ingredients (ingredient_id, quantity, unit_code, quantity_base, dimension, is_optional, preparation_note, position, ingredients (slug, name, density_g_per_ml, piece_weight_g, ingredient_nutrition (kcal, proteins_g, carbs_g, sugars_g, fat_g, saturated_fat_g, fiber_g, salt_g, source))), recipe_steps (position, instruction), recipe_equipment (equipment_code)",
     )
     .eq("slug", slug)
     .maybeSingle();
@@ -720,6 +722,16 @@ export async function getRecipe(slug: string): Promise<RecipeDetail | null> {
         outOfSeasonNames: outOfSeasonIngredients(seasonal, month).map((i) => i.name),
       };
     })(),
+    nutritionOpenFoodFacts: [
+      ...new Set(
+        lines
+          .filter(
+            (l) =>
+              !l.is_optional && l.ingredients?.ingredient_nutrition?.source === "Open Food Facts",
+          )
+          .map((l) => l.ingredients?.name ?? "?"),
+      ),
+    ],
     nutrition: computeRecipeNutrition(
       lines.map((l) => {
         const n = l.ingredients?.ingredient_nutrition ?? null;

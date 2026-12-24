@@ -23,7 +23,14 @@ function format(n: Nutrient, value: number): string {
  * Valeurs nutritionnelles estimées par portion. Un total « partiel » (une valeur manque dans
  * Ciqual pour un ingrédient compté) est affiché comme un minimum (≥).
  */
-export function NutritionPanel({ nutrition }: { nutrition: RecipeNutrition | null }) {
+export function NutritionPanel({
+  nutrition,
+  openFoodFacts = [],
+}: {
+  nutrition: RecipeNutrition | null;
+  /** Ingrédients absents de Ciqual, comptés avec la médiane des produits Open Food Facts. */
+  openFoodFacts?: readonly string[];
+}) {
   if (!nutrition) return null;
   const { perServing, skipped } = nutrition;
   const kcal = perServing.kcal;
@@ -112,8 +119,11 @@ export function NutritionPanel({ nutrition }: { nutrition: RecipeNutrition | nul
 
       <p className="text-muted text-xs leading-relaxed">
         Calcul à partir des quantités crues de la recette et de la table Ciqual 2025 de l&apos;Anses
-        (ciqual.anses.fr). Pourcentages : apports de référence d&apos;un adulte ({"2\u00a0000"}{" "}
-        kcal).
+        (ciqual.anses.fr)
+        {openFoodFacts.length
+          ? `, et pour ${openFoodFacts.map((n) => n.toLowerCase()).join(" et ")}, absents de Ciqual, de la médiane des produits du commerce référencés sur Open Food Facts (ODbL)`
+          : ""}
+        . Pourcentages : apports de référence d&apos;un adulte ({"2\u00a0000"} kcal).
         {skipped.length
           ? ` Non comptés faute de donnée fiable : ${skipped.map((s) => s.name.toLowerCase()).join(", ")}.`
           : ""}{" "}

@@ -365,14 +365,14 @@ isOneToOne: false
                   ]
                 },"ingredient_nutrition": {
                   Row: {
-                    "carbs_g": number | null,"ciqual_code": number,"ciqual_name": string,"fat_g": number | null,"fiber_g": number | null,"ingredient_id": string,"kcal": number | null,"note": string | null,"proteins_g": number | null,"salt_g": number | null,"saturated_fat_g": number | null,"source": string,"sugars_g": number | null
+                    "carbs_g": number | null,"ciqual_code": number | null,"ciqual_name": string | null,"fat_g": number | null,"fiber_g": number | null,"ingredient_id": string,"kcal": number | null,"note": string | null,"proteins_g": number | null,"salt_g": number | null,"saturated_fat_g": number | null,"source": string,"sugars_g": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "carbs_g"?: number | null,"ciqual_code": number,"ciqual_name": string,"fat_g"?: number | null,"fiber_g"?: number | null,"ingredient_id": string,"kcal"?: number | null,"note"?: string | null,"proteins_g"?: number | null,"salt_g"?: number | null,"saturated_fat_g"?: number | null,"source"?: string,"sugars_g"?: number | null
+                    "carbs_g"?: number | null,"ciqual_code"?: number | null,"ciqual_name"?: string | null,"fat_g"?: number | null,"fiber_g"?: number | null,"ingredient_id": string,"kcal"?: number | null,"note"?: string | null,"proteins_g"?: number | null,"salt_g"?: number | null,"saturated_fat_g"?: number | null,"source"?: string,"sugars_g"?: number | null
                   }
                   Update: {
-                    "carbs_g"?: number | null,"ciqual_code"?: number,"ciqual_name"?: string,"fat_g"?: number | null,"fiber_g"?: number | null,"ingredient_id"?: string,"kcal"?: number | null,"note"?: string | null,"proteins_g"?: number | null,"salt_g"?: number | null,"saturated_fat_g"?: number | null,"source"?: string,"sugars_g"?: number | null
+                    "carbs_g"?: number | null,"ciqual_code"?: number | null,"ciqual_name"?: string | null,"fat_g"?: number | null,"fiber_g"?: number | null,"ingredient_id"?: string,"kcal"?: number | null,"note"?: string | null,"proteins_g"?: number | null,"salt_g"?: number | null,"saturated_fat_g"?: number | null,"source"?: string,"sugars_g"?: number | null
                   }
                   Relationships: [
                     {

@@ -299,7 +299,10 @@ async function RecipeContent({ params }: Pick<PageProps<"/recipes/[slug]">, "par
           guest={recipe.guest}
         />
 
-        <NutritionPanel nutrition={recipe.nutrition} />
+        <NutritionPanel
+          nutrition={recipe.nutrition}
+          openFoodFacts={recipe.nutritionOpenFoodFacts}
+        />
 
         {recipe.storageNote ? (
           <section
