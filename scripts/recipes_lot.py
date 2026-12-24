@@ -121,10 +121,12 @@ def read_lot(lot):
     """Recettes du fichier de données d'un lot (appels à recipe(...))."""
     rows = []
 
-    def recipe(slug, title, description, servings, prep, cook, tags, ingredients, steps, storage):
+    def recipe(slug, title, description, servings, prep, cook, tags, ingredients, steps, storage,
+               rest=0):
+        # rest : temps d'attente (pousse, repos au frais), en minutes ; 0 pour la plupart.
         rows.append(dict(slug=slug, title=title, description=description, servings=servings,
                          prep=prep, cook=cook, tags=tags, ingredients=ingredients, steps=steps,
-                         storage=storage))
+                         storage=storage, rest=rest))
 
     exec((ROOT / f"scripts/data/recipes-lot{lot}.py").read_text(encoding="utf-8"),
          {"recipe": recipe})
@@ -298,6 +300,17 @@ def run(lot, migration, ordinal, summary, new_ingredients=None,
         "$$;",
         "",
     ]
+    rests = [r for r in R if r.get("rest")]
+    if rests:
+        out += [
+            "-- Temps d'attente (pousse, repos au frais), compté dans la durée totale.",
+            "update public.recipes r set rest_minutes = v.rest",
+            "from (values",
+            ",\n".join(f"  ({q(r['slug'])}, {r['rest']})" for r in rests),
+            ") as v(slug, rest)",
+            "where r.slug = v.slug;",
+            "",
+        ]
     sys.stdout.write("\n".join(out))
     print(f"{len(recipe_rows)} recettes, {len(ing_rows)} ingrédients, {len(step_rows)} étapes", file=sys.stderr)
 

@@ -89,7 +89,8 @@ describe("farines", () => {
       `select i.slug, count(*)::int n from public.recipe_ingredients ri
        join public.ingredients i on i.id = ri.ingredient_id
        join public.recipes r on r.id = ri.recipe_id
-       where i.slug like 'farine%' and r.slug <> 'galette-complete-sarrasin'
+       where i.slug like 'farine%'
+         and r.slug not in ('galette-complete-sarrasin', 'pain-complet-maison')
        group by i.slug`,
     );
     expect(rows).toEqual([{ slug: "farine", n: expect.any(Number) }]);
@@ -101,5 +102,13 @@ describe("farines", () => {
        where r.slug = 'galette-complete-sarrasin' and i.slug like 'farine%'`,
     );
     expect(galette.rows).toEqual([{ slug: "farine-sarrasin" }]);
+    // Et le pain complet (0129), à la farine complète.
+    const complet = await pool.query(
+      `select i.slug from public.recipe_ingredients ri
+       join public.ingredients i on i.id = ri.ingredient_id
+       join public.recipes r on r.id = ri.recipe_id
+       where r.slug = 'pain-complet-maison' and i.slug like 'farine%' order by 1`,
+    );
+    expect(complet.rows).toEqual([{ slug: "farine" }, { slug: "farine-complete" }]);
   });
 });
