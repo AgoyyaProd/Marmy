@@ -46,6 +46,13 @@ TAGS = lot1.TAGS | {"boulangerie", "monde", "express", "anti-gaspi", "lunch-box"
 # Ingrédients ajoutés après les premiers lots (migrations 0040 et suivantes) : à compléter ici
 # quand une migration en ajoute. Sert seulement à valider les lignes des recettes.
 LATER = {
+    "spaetzle": {"dim": "mass", "density": False, "piece": False},
+    "gelee-groseille": {"dim": "mass", "density": False, "piece": False},
+    "confiture-abricot": {"dim": "mass", "density": False, "piece": False},
+    "biere": {"dim": "volume", "density": True, "piece": False},
+    "poulet-haut-cuisse": {"dim": "mass", "density": False, "piece": False},
+    "porc-poitrine": {"dim": "mass", "density": False, "piece": False},
+    "boeuf-rumsteck": {"dim": "mass", "density": False, "piece": False},
     "riz-jasmin": {"dim": "mass", "density": False, "piece": False},
     "farine-pain": {"dim": "mass", "density": False, "piece": False},
     "farine-bise": {"dim": "mass", "density": False, "piece": False},
@@ -219,7 +226,8 @@ def run(lot, migration, ordinal, summary, new_ingredients=None,
         ingredients[slug] = {"dim": n["dim"], "density": n["density"] is not None,
                              "piece": n["piece"] is not None}
     for slug, n in NEW_INGREDIENTS.items():
-        assert slug not in ingredients, slug
+        # Un ingrédient créé par ce lot peut figurer dans LATER, ajouté pour les lots suivants.
+        assert slug not in ingredients or slug in LATER, slug
         ingredients[slug] = {"dim": n["dim"], "density": n["density"] is not None,
                              "piece": n["piece"] is not None}
     q = lot1.q
