@@ -90,7 +90,8 @@ describe("farines", () => {
        join public.ingredients i on i.id = ri.ingredient_id
        join public.recipes r on r.id = ri.recipe_id
        where i.slug like 'farine%'
-         and r.slug not in ('galette-complete-sarrasin', 'pain-complet-maison')
+         and r.slug not in ('galette-complete-sarrasin', 'pain-complet-maison',
+           'pain-campagne-seigle', 'chapatis-farine-complete')
        group by i.slug`,
     );
     expect(rows).toEqual([{ slug: "farine", n: expect.any(Number) }]);
@@ -110,5 +111,17 @@ describe("farines", () => {
        where r.slug = 'pain-complet-maison' and i.slug like 'farine%' order by 1`,
     );
     expect(complet.rows).toEqual([{ slug: "farine" }, { slug: "farine-complete" }]);
+    // Le pain de campagne au seigle et les chapatis à la farine complète (0130).
+    const autres = await pool.query(
+      `select r.slug, string_agg(i.slug, ',' order by i.slug) farines from public.recipe_ingredients ri
+       join public.ingredients i on i.id = ri.ingredient_id
+       join public.recipes r on r.id = ri.recipe_id
+       where r.slug in ('pain-campagne-seigle', 'chapatis-farine-complete') and i.slug like 'farine%'
+       group by r.slug order by r.slug`,
+    );
+    expect(autres.rows).toEqual([
+      { slug: "chapatis-farine-complete", farines: "farine-complete" },
+      { slug: "pain-campagne-seigle", farines: "farine,farine-seigle" },
+    ]);
   });
 });
