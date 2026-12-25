@@ -46,6 +46,8 @@ TAGS = lot1.TAGS | {"boulangerie", "monde", "express", "anti-gaspi", "lunch-box"
 # Ingrédients ajoutés après les premiers lots (migrations 0040 et suivantes) : à compléter ici
 # quand une migration en ajoute. Sert seulement à valider les lignes des recettes.
 LATER = {
+    "noix-coco-rapee": {"dim": "mass", "density": False, "piece": False},
+    "chou-chinois": {"dim": "mass", "density": False, "piece": False},
     "kimchi": {"dim": "mass", "density": False, "piece": False},
     "gochujang": {"dim": "mass", "density": False, "piece": False},
     "porc-travers": {"dim": "mass", "density": False, "piece": False},
@@ -163,15 +165,21 @@ def num(v):
 
 
 def new_ingredient_sql(q, NEW_INGREDIENTS):
-    ings, aliases, allergens, sources, nutrition = [], [], [], [], []
+    ings, aliases, allergens, sources, nutrition, off = [], [], [], [], [], []
+    CIQ = {k: m for k, m in NEW_INGREDIENTS.items() if "ciqual" in m}
     for slug, n in NEW_INGREDIENTS.items():
         ings.append(f"  ({q(slug)}, {q(n['name'])}, {q(n['category'])}, {q(n['dim'])}, {num(n['density'])}, {num(n['piece'])})")
         aliases += [f"  ({q(a)}, {q(slug)})" for a in n["aliases"]]
         allergens += [f"  ({q(slug)}, {q(a)})" for a in n["allergens"]]
         sources.append(f"  ({q(slug)})")
+        if "off" in n:
+            # Absent de Ciqual : médiane Open Food Facts (0137), avec sa note de provenance.
+            *vals, note = n["off"]
+            off.append(f"  ({q(slug)}, " + ", ".join(num(v) for v in vals) + f", {q(note)})")
+            continue
         code, name, *vals = n["ciqual"]
         # Une colonne entièrement nulle n'a pas de type dans un VALUES : on la type.
-        typed = [all(m["ciqual"][2 + k] is None for m in NEW_INGREDIENTS.values()) for k in range(len(vals))]
+        typed = [all(m["ciqual"][2 + k] is None for m in CIQ.values()) for k in range(len(vals))]
         nutrition.append(f"  ({q(slug)}, {code}, {q(name)}, "
                          + ", ".join("null::numeric" if v is None and t else num(v) for v, t in zip(vals, typed)) + ")")
     out = [
@@ -222,14 +230,29 @@ def new_ingredient_sql(q, NEW_INGREDIENTS):
         ",\n".join(sources),
         ") as v(slug) join public.ingredients i on i.slug = v.slug;",
         "",
-        "-- Valeurs nutritionnelles pour 100 g (Anses, table Ciqual 2025, licence ouverte Etalab).",
-        "insert into public.ingredient_nutrition (ingredient_id, ciqual_code, ciqual_name, kcal,",
-        "  proteins_g, carbs_g, sugars_g, fat_g, saturated_fat_g, fiber_g, salt_g)",
-        "select i.id, v.code, v.name, v.kcal, v.p, v.c, v.s, v.f, v.sf, v.fi, v.salt from (values",
-        ",\n".join(nutrition),
-        ") as v(slug, code, name, kcal, p, c, s, f, sf, fi, salt)",
-        "join public.ingredients i on i.slug = v.slug;",
     ]
+    if nutrition:
+        out += [
+            "-- Valeurs nutritionnelles pour 100 g (Anses, table Ciqual 2025, licence ouverte Etalab).",
+            "insert into public.ingredient_nutrition (ingredient_id, ciqual_code, ciqual_name, kcal,",
+            "  proteins_g, carbs_g, sugars_g, fat_g, saturated_fat_g, fiber_g, salt_g)",
+            "select i.id, v.code, v.name, v.kcal, v.p, v.c, v.s, v.f, v.sf, v.fi, v.salt from (values",
+            ",\n".join(nutrition),
+            ") as v(slug, code, name, kcal, p, c, s, f, sf, fi, salt)",
+            "join public.ingredients i on i.slug = v.slug;",
+        ]
+    if off:
+        out += [
+            "",
+            "-- Absents de Ciqual : médiane des produits référencés sur Open Food Facts (ODbL), pour 100 g.",
+            "insert into public.ingredient_nutrition (ingredient_id, ciqual_code, ciqual_name, kcal,",
+            "  proteins_g, carbs_g, sugars_g, fat_g, saturated_fat_g, fiber_g, salt_g, source, note)",
+            "select i.id, null, null, v.kcal, v.p, v.c, v.s, v.f, v.sf, v.fi, v.salt, 'Open Food Facts', v.note",
+            "from (values",
+            ",\n".join(off),
+            ") as v(slug, kcal, p, c, s, f, sf, fi, salt, note)",
+            "join public.ingredients i on i.slug = v.slug;",
+        ]
     return out
 
 
