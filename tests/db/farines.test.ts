@@ -96,7 +96,7 @@ describe("farines", () => {
            'pupusas-fromage-haricots-curtido', 'feijoada-haricots-noirs-porc', 'picanha-farofa-vinagrete',
            'banh-xeo-crepe-crevettes-porc', 'karantika-flan-pois-chiche-salade',
            'nyama-choma-ugali-kachumbari', 'sukuma-wiki-ugali-oeufs', 'amiwo-pate-mais-rouge-poulet',
-           'shiro-wat-pois-chiches-oeufs')
+           'shiro-wat-pois-chiches-oeufs', 'karjalanpiirakka-riz-beurre-oeuf')
        group by i.slug`,
     );
     expect(rows).toEqual([{ slug: "farine", n: expect.any(Number) }]);
@@ -183,5 +183,12 @@ describe("farines", () => {
       { slug: "shiro-wat-pois-chiches-oeufs", farines: "farine-pois-chiche" },
       { slug: "sukuma-wiki-ugali-oeufs", farines: "farine-mais" },
     ]);
+    const nord = await pool.query(
+      `select string_agg(i.slug, ',' order by i.slug) farines from public.recipe_ingredients ri
+       join public.ingredients i on i.id = ri.ingredient_id
+       join public.recipes r on r.id = ri.recipe_id
+       where r.slug = 'karjalanpiirakka-riz-beurre-oeuf' and i.slug like 'farine%'`,
+    );
+    expect(nord.rows).toEqual([{ farines: "farine,farine-seigle" }]);
   });
 });

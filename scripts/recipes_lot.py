@@ -46,6 +46,9 @@ TAGS = lot1.TAGS | {"boulangerie", "monde", "express", "anti-gaspi", "lunch-box"
 # Ingrédients ajoutés après les premiers lots (migrations 0040 et suivantes) : à compléter ici
 # quand une migration en ajoute. Sert seulement à valider les lignes des recettes.
 LATER = {
+    "confiture-fraise": {"dim": "mass", "density": False, "piece": False},
+    "confiture-myrtille": {"dim": "mass", "density": False, "piece": False},
+    "sarrasin": {"dim": "mass", "density": False, "piece": False},
     "lapin": {"dim": "mass", "density": False, "piece": False},
     "sardine": {"dim": "mass", "density": False, "piece": False},
     "manioc": {"dim": "mass", "density": False, "piece": False},
