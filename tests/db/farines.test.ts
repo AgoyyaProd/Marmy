@@ -92,7 +92,8 @@ describe("farines", () => {
        where i.slug like 'farine%'
          and r.slug not in ('galette-complete-sarrasin', 'pain-complet-maison',
            'pain-campagne-seigle', 'chapatis-farine-complete',
-           'chakalaka-saucisses-pap')
+           'chakalaka-saucisses-pap', 'arepas-reina-pepiada-poulet-avocat',
+           'pupusas-fromage-haricots-curtido', 'feijoada-haricots-noirs-porc', 'picanha-farofa-vinagrete')
        group by i.slug`,
     );
     expect(rows).toEqual([{ slug: "farine", n: expect.any(Number) }]);
@@ -132,5 +133,21 @@ describe("farines", () => {
        where r.slug = 'chakalaka-saucisses-pap' and i.slug like 'farine%'`,
     );
     expect(pap.rows).toEqual([{ slug: "farine-mais" }]);
+    // Arepas et pupusas (0139) à la farine de maïs précuite ; la farofa brésilienne, à la farine
+    // de manioc.
+    const latino = await pool.query(
+      `select r.slug, string_agg(i.slug, ',' order by i.slug) farines from public.recipe_ingredients ri
+       join public.ingredients i on i.id = ri.ingredient_id
+       join public.recipes r on r.id = ri.recipe_id
+       where r.slug in ('arepas-reina-pepiada-poulet-avocat', 'pupusas-fromage-haricots-curtido',
+           'feijoada-haricots-noirs-porc', 'picanha-farofa-vinagrete') and i.slug like 'farine%'
+       group by r.slug order by r.slug`,
+    );
+    expect(latino.rows).toEqual([
+      { slug: "arepas-reina-pepiada-poulet-avocat", farines: "farine-mais" },
+      { slug: "feijoada-haricots-noirs-porc", farines: "farine-manioc" },
+      { slug: "picanha-farofa-vinagrete", farines: "farine-manioc" },
+      { slug: "pupusas-fromage-haricots-curtido", farines: "farine-mais" },
+    ]);
   });
 });
