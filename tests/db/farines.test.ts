@@ -94,7 +94,7 @@ describe("farines", () => {
            'pain-campagne-seigle', 'chapatis-farine-complete',
            'chakalaka-saucisses-pap', 'arepas-reina-pepiada-poulet-avocat',
            'pupusas-fromage-haricots-curtido', 'feijoada-haricots-noirs-porc', 'picanha-farofa-vinagrete',
-           'banh-xeo-crepe-crevettes-porc')
+           'banh-xeo-crepe-crevettes-porc', 'karantika-flan-pois-chiche-salade')
        group by i.slug`,
     );
     expect(rows).toEqual([{ slug: "farine", n: expect.any(Number) }]);
@@ -158,5 +158,13 @@ describe("farines", () => {
        where r.slug = 'banh-xeo-crepe-crevettes-porc' and i.slug like 'farine%'`,
     );
     expect(banhXeo.rows).toEqual([{ slug: "farine-riz" }]);
+    // La karantika algérienne (0141) est un flan de farine de pois chiches.
+    const karantika = await pool.query(
+      `select i.slug from public.recipe_ingredients ri
+       join public.ingredients i on i.id = ri.ingredient_id
+       join public.recipes r on r.id = ri.recipe_id
+       where r.slug = 'karantika-flan-pois-chiche-salade' and i.slug like 'farine%'`,
+    );
+    expect(karantika.rows).toEqual([{ slug: "farine-pois-chiche" }]);
   });
 });

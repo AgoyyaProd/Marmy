@@ -1,0 +1,427 @@
+# Quarante-quatrième lot de recettes originales — exécuté par scripts/generate-recipes-lot44.py.
+# Maghreb (tag « monde ») : 25 plats, 2 petits-déjeuners et 6 desserts, pour porter la région de 17 à
+# 50 recettes (tajines de poulet, de dinde et de légumes, couscous aux légumes et d'hiver, harira
+# express, poulet au citron et aux olives, keftas, shakshuka et plats de merguez existent déjà).
+# Le citron confit, le ras el hanout, l'eau de fleur d'oranger, le smen et les feuilles de brick
+# manquent au catalogue : la recette le dit et propose ce qui s'en approche.
+# Nouveaux ingrédients (Ciqual) : dattes, sardines fraîches, fèves, frik.
+# Étapes : une action par étape, temps et repère visuel ; aucune quantité dans le texte.
+
+# --- Maroc ---------------------------------------------------------------------------------------
+
+recipe("tajine-kefta-oeufs-tomate", "Tajine de kefta aux œufs et à la tomate",
+       "Le tajine des soirs de semaine au Maroc : des boulettes de bœuf au cumin, au paprika et aux herbes mijotées dans une sauce tomate épaisse, avec des œufs cassés dessus en fin de cuisson. On le mange directement dans le plat avec du pain.",
+       4, 25, 35, ["plat", "mijote", "monde", "economique"],
+       ["boeuf-hache 500 g", "oignon 2 piece", "ail 3 piece", "persil 20 g", "coriandre 20 g", "cumin 3 g", "paprika 4 g",
+        "piment 1 g", "tomate-concassee 600 g", "huile-olive 3 tbsp", "oeuf 4 piece", "pain 400 g"],
+       ["Mélanger le bœuf avec un oignon râpé, la moitié des herbes hachées, la moitié du cumin et du paprika et du sel, et former des boulettes de la taille d'une noix.",
+        "Faire revenir l'autre oignon et l'ail hachés dans l'huile, 5 minutes, puis ajouter les tomates, le reste des épices et le piment.",
+        "Mijoter la sauce 10 minutes, puis y poser les boulettes, couvrir et cuire 15 minutes à feu doux.",
+        "Casser les œufs entre les boulettes, couvrir et cuire 5 minutes, jusqu'à ce que les blancs soient pris.",
+        "Parsemer du reste des herbes et servir dans le plat avec le pain."],
+       storage="Les boulettes en sauce se gardent 3 jours au réfrigérateur ; ajouter les œufs au moment.")
+
+recipe("tajine-agneau-petits-pois-artichauts", "Tajine d'agneau aux petits pois et aux artichauts",
+       "Le tajine du printemps marocain : de l'agneau mijoté au gingembre, au curcuma et à l'ail, avec des fonds d'artichauts et des petits pois ajoutés en fin de cuisson. Le citron confit d'origine est remplacé par le zeste et le jus d'un citron frais.",
+       4, 25, 110, ["plat", "mijote", "monde"],
+       ["agneau 700 g | épaule ou collier, en morceaux", "oignon 2 piece", "ail 3 piece", "gingembre 15 g", "curcuma 2 g", "poivre 1 g",
+        "huile-olive 3 tbsp", "eau 500 ml", "artichaut 4 piece | fonds", "petit-pois 400 g | surgelés", "citron 1 piece | zeste et jus",
+        "olive 60 g | violettes", "coriandre 20 g", "pain 400 g"],
+       ["Mélanger l'agneau avec les oignons râpés, l'ail, le gingembre, le curcuma, le poivre, l'huile et du sel, et le faire revenir 10 minutes dans une cocotte.",
+        "Verser l'eau, couvrir et mijoter 1 heure 15 à feu doux, jusqu'à ce que la viande soit tendre.",
+        "Ajouter les fonds d'artichauts coupés en quartiers et cuire 15 minutes.",
+        "Ajouter les petits pois, les olives et le zeste de citron, et cuire 10 minutes, jusqu'à ce que la sauce soit onctueuse.",
+        "Arroser du jus de citron, parsemer de coriandre et servir avec le pain."],
+       storage="Se garde 3 jours au réfrigérateur et 3 mois au congélateur.")
+
+recipe("couscous-royal-agneau-poulet-merguez", "Couscous royal à l'agneau, au poulet et aux merguez",
+       "Le couscous des grandes tablées : un bouillon de légumes et de pois chiches où cuisent l'agneau et le poulet, servi sur une semoule beurrée avec des merguez grillées, de la harissa et des raisins secs à part.",
+       6, 40, 100, ["plat", "mijote", "monde", "batch-cooking"],
+       ["agneau 500 g | collier ou épaule", "poulet-cuisse 2 piece", "merguez 6 piece", "oignon 2 piece", "concentre-tomate 40 g",
+        "carotte 3 piece", "navet 400 g", "courgette 3 piece", "potiron 400 g", "pois-chiche 400 g | égouttés", "cumin 2 g",
+        "gingembre 10 g", "curcuma 2 g", "cannelle 1 g", "eau 2500 ml", "huile-olive 2 tbsp", "semoule 400 g", "beurre 30 g",
+        "harissa 30 g", "raisin-sec 60 g"],
+       ["Faire revenir l'agneau, le poulet coupé en deux et les oignons émincés dans l'huile, 10 minutes, avec les épices et le concentré.",
+        "Verser l'eau, ajouter les carottes et les navets en gros tronçons, et mijoter 1 heure à couvert.",
+        "Ajouter les courgettes, le potiron en gros cubes et les pois chiches, et cuire 25 minutes ; faire gonfler les raisins dans un peu de bouillon.",
+        "Verser sur la semoule autant d'eau bouillante salée que de semoule, couvrir 5 minutes, puis l'égrener avec le beurre ; griller les merguez 10 minutes.",
+        "Servir la semoule avec les viandes, les légumes, le bouillon dans un bol, les merguez, les raisins et la harissa délayée dans un peu de bouillon."],
+       storage="Le bouillon et les viandes se gardent 4 jours au réfrigérateur et 3 mois au congélateur.")
+
+recipe("zaalouk-aubergines-oeufs-pain", "Zaalouk d'aubergines, œufs et pain",
+       "La salade cuite marocaine servie en plat : des aubergines et des tomates longuement compotées à l'ail, au cumin et au paprika jusqu'à devenir une purée fondante, avec des œufs mollets, des olives et du pain.",
+       4, 20, 40, ["plat", "monde", "economique"],
+       ["aubergine 3 piece", "tomate 5 piece", "ail 4 piece", "cumin 3 g", "paprika 4 g", "piment 1 g", "huile-olive 5 tbsp",
+        "coriandre 15 g", "persil 15 g", "jus-citron 2 tbsp", "oeuf 6 piece", "olive 60 g | noires", "pain 400 g"],
+       ["Couper les aubergines en cubes, les saler et les cuire 15 minutes à la vapeur, jusqu'à ce qu'elles soient tendres.",
+        "Faire revenir l'ail haché dans l'huile, 1 minute, puis ajouter les tomates pelées en dés, le cumin, le paprika et le piment, et cuire 10 minutes.",
+        "Ajouter les aubergines et cuire 15 minutes en écrasant à la fourchette, jusqu'à une purée épaisse.",
+        "Cuire les œufs 7 minutes dans l'eau bouillante, puis les écaler.",
+        "Ajouter les herbes et le jus de citron, et servir le zaalouk tiède avec les œufs coupés en deux, les olives et le pain."],
+       storage="Le zaalouk se garde 4 jours au réfrigérateur ; il est meilleur le lendemain.")
+
+recipe("bissara-soupe-feves-cumin", "Bissara, soupe de fèves au cumin et à l'huile d'olive",
+       "La soupe des matins froids du nord du Maroc : des fèves cuites avec de l'ail puis mixées en un velouté épais, arrosé d'huile d'olive et saupoudré de cumin et de paprika, servi avec du pain et des œufs durs.",
+       4, 15, 35, ["soupe", "plat", "monde", "economique"],
+       ["feve 800 g | surgelées, pelées", "ail 4 piece", "eau 1200 ml", "cumin 4 g", "paprika 3 g", "huile-olive 6 tbsp",
+        "jus-citron 2 tbsp", "oeuf 4 piece", "pain 300 g"],
+       ["Cuire les fèves avec l'ail et l'eau salée, 25 minutes à frémissement, jusqu'à ce qu'elles s'écrasent facilement.",
+        "Cuire les œufs 10 minutes dans l'eau bouillante.",
+        "Mixer les fèves avec leur eau, la moitié de l'huile et la moitié du cumin, jusqu'à un velouté épais ; ajuster avec un peu d'eau.",
+        "Ajouter le jus de citron et rectifier le sel.",
+        "Servir arrosé du reste d'huile, saupoudré du reste de cumin et du paprika, avec les œufs et le pain."],
+       storage="Se garde 3 jours au réfrigérateur et 2 mois au congélateur.")
+
+recipe("tangia-jarret-cumin-ail", "Tangia de Marrakech, jarret de bœuf au cumin et à l'ail",
+       "Le plat des artisans de Marrakech, cuit traditionnellement dans les cendres du hammam : du jarret de bœuf confit très longtemps au four avec beaucoup d'ail, du cumin et du citron, jusqu'à se défaire. Le citron confit et le smen d'origine manquent ici.",
+       4, 15, 240, ["plat", "four", "mijote", "monde", "batch-cooking"],
+       ["boeuf-jarret 1000 g | en gros morceaux", "ail 10 piece", "cumin 5 g", "curcuma 2 g", "poivre 2 g", "citron 1 piece | en quartiers",
+        "beurre 30 g", "huile-olive 3 tbsp", "eau 300 ml", "pain 400 g", "salade 1 piece"],
+       ["Préchauffer le four à 150 °C.",
+        "Mélanger le jarret avec l'ail écrasé, le cumin, le curcuma, le poivre, les quartiers de citron, le beurre, l'huile et du sel dans une cocotte.",
+        "Verser l'eau, fermer hermétiquement la cocotte et cuire 4 heures sans ouvrir.",
+        "Vérifier que la viande se défait à la fourchette et que le jus est réduit et doré ; sinon prolonger 30 minutes.",
+        "Servir avec le pain pour saucer et la salade."],
+       storage="Se garde 4 jours au réfrigérateur et 3 mois au congélateur.")
+
+recipe("kefta-sardines-sauce-tomate", "Kefta de sardines en sauce tomate",
+       "Le plat des ports marocains : des boulettes de sardines fraîches hachées avec de la coriandre, de l'ail, du cumin et un peu de riz, mijotées dans une sauce tomate au paprika. Servi avec du pain.",
+       4, 40, 30, ["plat", "mijote", "monde", "economique"],
+       ["sardine 800 g | en filets", "riz 40 g | cuit", "coriandre 30 g", "persil 15 g", "ail 4 piece", "cumin 3 g", "paprika 4 g",
+        "piment 1 g", "jus-citron 2 tbsp", "tomate-concassee 600 g", "oignon 1 piece", "huile-olive 3 tbsp", "pain 400 g"],
+       ["Retirer la peau et les arêtes des filets de sardines, puis les hacher au couteau.",
+        "Mélanger les sardines avec le riz, la moitié des herbes, la moitié de l'ail et des épices, le jus de citron et du sel, et former des boulettes.",
+        "Faire revenir l'oignon et le reste de l'ail hachés dans l'huile, 5 minutes, puis ajouter les tomates et le reste des épices, et cuire 10 minutes.",
+        "Poser les boulettes dans la sauce, couvrir et cuire 15 minutes à feu doux, sans remuer.",
+        "Parsemer du reste des herbes et servir avec le pain."],
+       storage="Se garde 2 jours au réfrigérateur.")
+
+recipe("poisson-chermoula-pommes-de-terre-four", "Poisson à la chermoula, pommes de terre et poivrons au four",
+       "Le poisson au four de la côte marocaine : du poisson blanc mariné dans la chermoula, une sauce d'herbes, d'ail, de cumin, de paprika et de citron, cuit sur un lit de pommes de terre, de tomates et de poivrons.",
+       4, 25, 50, ["plat", "four", "monde"],
+       ["cabillaud 700 g | en pavés", "coriandre 30 g", "persil 20 g", "ail 4 piece", "cumin 3 g", "paprika 5 g", "piment 1 g",
+        "jus-citron 4 tbsp", "huile-olive 6 tbsp", "pomme-de-terre 800 g", "tomate 3 piece", "poivron 2 piece", "olive 50 g | vertes"],
+       ["Mixer ou hacher les herbes avec l'ail, les épices, le jus de citron, la moitié de l'huile et du sel, et enrober le poisson de la moitié de cette chermoula ; laisser mariner 30 minutes.",
+        "Préchauffer le four à 200 °C ; couper les pommes de terre en rondelles fines et les mélanger avec le reste de la chermoula et de l'huile.",
+        "Étaler les pommes de terre dans un plat et cuire 25 minutes.",
+        "Ajouter les tomates et les poivrons en lanières, poser le poisson et les olives, et cuire 20 minutes, jusqu'à ce que le poisson s'effeuille.",
+        "Servir chaud, dans le plat."],
+       rest=30,
+       storage="Se garde 2 jours au réfrigérateur.")
+
+recipe("epaule-agneau-mechoui-cumin-semoule", "Épaule d'agneau rôtie façon méchoui, cumin et semoule",
+       "Le méchoui à la maison : une épaule d'agneau frottée de beurre, d'ail, de cumin et de paprika, rôtie très lentement jusqu'à ce que la viande se détache à la main, servie avec du sel au cumin, de la semoule et une salade de tomates.",
+       6, 20, 240, ["plat", "four", "monde"],
+       ["agneau 1500 g | épaule avec l'os", "beurre 50 g | mou", "ail 6 piece", "cumin 8 g", "paprika 4 g", "eau 200 ml", "semoule 400 g",
+        "huile-olive 3 tbsp", "tomate 4 piece", "oignon-rouge 1 piece", "persil 20 g"],
+       ["Préchauffer le four à 160 °C ; mélanger le beurre avec l'ail écrasé, la moitié du cumin, le paprika et du sel.",
+        "Entailler l'épaule, la masser avec le beurre épicé et la poser dans un plat avec l'eau.",
+        "Rôtir 4 heures en arrosant toutes les 30 minutes, jusqu'à ce que la viande se détache de l'os et soit dorée.",
+        "Faire gonfler la semoule dans autant d'eau bouillante salée, 5 minutes, puis l'égrener avec l'huile ; couper les tomates et l'oignon en dés avec le persil.",
+        "Servir l'agneau effiloché avec le reste du cumin mélangé à du sel, la semoule et la salade."],
+       storage="Se garde 3 jours au réfrigérateur.")
+
+recipe("poulet-mhamer-paprika-frites-four", "Poulet m'hammer au paprika et au cumin, frites au four",
+       "Le poulet « rougi » de la cuisine de Fès : des cuisses cuites d'abord dans une sauce d'oignons au beurre, au cumin, au paprika et au curcuma, puis dorées au four, servies avec des frites et des olives.",
+       4, 20, 70, ["plat", "four", "mijote", "monde"],
+       ["poulet-cuisse 4 piece", "oignon 2 piece", "ail 4 piece", "beurre 30 g", "paprika 6 g", "cumin 3 g", "curcuma 2 g",
+        "coriandre 20 g", "eau 300 ml", "pomme-de-terre 800 g", "huile-olive 3 tbsp", "olive 50 g | vertes", "citron 1 piece | en quartiers"],
+       ["Cuire le poulet avec les oignons râpés, l'ail, le beurre, les épices, la moitié de la coriandre, l'eau et du sel, 35 minutes à couvert.",
+        "Préchauffer le four à 220 °C et rôtir les pommes de terre en frites avec l'huile et du sel, 35 minutes.",
+        "Poser le poulet dans un plat et le dorer 20 minutes au four, en l'arrosant de sauce.",
+        "Pendant ce temps, réduire la sauce 10 minutes à découvert avec les olives, jusqu'à ce qu'elle soit épaisse.",
+        "Napper le poulet de sauce et servir avec les frites, la coriandre et le citron."],
+       storage="Se garde 3 jours au réfrigérateur.")
+
+# --- Algérie -------------------------------------------------------------------------------------
+
+recipe("chorba-frik-agneau", "Chorba frik à l'agneau",
+       "La soupe du ramadan en Algérie : de l'agneau mijoté avec de la tomate, de l'oignon, des pois chiches et du frik, du blé vert concassé qui épaissit le bouillon, parfumée à la cannelle, à la menthe et à la coriandre.",
+       6, 20, 90, ["soupe", "plat", "mijote", "monde", "batch-cooking"],
+       ["agneau 500 g | en petits morceaux", "frik 150 g", "oignon 2 piece", "tomate-concassee 400 g", "concentre-tomate 30 g",
+        "pois-chiche 250 g | égouttés", "celeri-branche 100 g", "cannelle 1 g", "paprika 3 g", "poivre 1 g", "coriandre 30 g",
+        "menthe 10 g", "huile-olive 3 tbsp", "eau 2000 ml", "citron 2 piece | en quartiers"],
+       ["Faire revenir l'agneau, les oignons et le céleri hachés dans l'huile, 10 minutes, avec la cannelle, le paprika et le poivre.",
+        "Ajouter les tomates, le concentré et la moitié de la coriandre hachée, puis l'eau, et mijoter 45 minutes à couvert.",
+        "Rincer le frik, l'ajouter avec les pois chiches et cuire 30 minutes en remuant souvent, jusqu'à ce que la soupe épaississe.",
+        "Ajouter le reste de la coriandre et la menthe, et rectifier le sel.",
+        "Servir avec les quartiers de citron."],
+       storage="Se garde 4 jours au réfrigérateur et 3 mois au congélateur ; elle épaissit, ajouter de l'eau en réchauffant.")
+
+recipe("loubia-haricots-blancs-tomate-cumin", "Loubia, haricots blancs à la tomate et au cumin",
+       "Le plat de cantine et de maison en Algérie : des haricots blancs mijotés dans une sauce tomate épaisse à l'ail, au cumin et au paprika, relevée d'un peu de piment, qu'on mange à la cuillère avec du pain et un œuf.",
+       4, 10, 30, ["plat", "mijote", "monde", "economique"],
+       ["haricot-blanc 800 g | égouttés", "oignon 1 piece", "ail 4 piece", "tomate-concassee 400 g", "concentre-tomate 30 g", "cumin 4 g",
+        "paprika 4 g", "piment 1 g", "laurier 1 piece", "huile-olive 3 tbsp", "eau 300 ml", "coriandre 15 g", "oeuf 4 piece", "pain 300 g"],
+       ["Faire revenir l'oignon et l'ail hachés dans l'huile, 5 minutes, puis le concentré et les épices, 1 minute.",
+        "Ajouter les tomates, le laurier et l'eau, et cuire 10 minutes.",
+        "Ajouter les haricots et mijoter 15 minutes, jusqu'à ce que la sauce les enrobe.",
+        "Cuire les œufs 7 minutes dans l'eau bouillante, puis les écaler.",
+        "Servir la loubia parsemée de coriandre, avec un œuf et le pain."],
+       storage="Se garde 4 jours au réfrigérateur et 3 mois au congélateur.")
+
+recipe("mtewem-boulettes-ail-pois-chiches", "Mtewem, boulettes à l'ail en sauce blanche et agneau",
+       "Le plat algérois à l'ail : des boulettes de viande hachée très parfumées à l'ail, cuites dans une sauce blanche à la cannelle avec des morceaux d'agneau et des pois chiches. Servi avec du pain.",
+       4, 30, 75, ["plat", "mijote", "monde"],
+       ["agneau 400 g | en morceaux", "boeuf-hache 400 g", "ail 10 piece", "oignon 1 piece", "cannelle 2 g", "poivre 1 g",
+        "pois-chiche 400 g | égouttés", "persil 15 g", "beurre 20 g", "huile-olive 2 tbsp", "eau 800 ml", "riz 30 g", "pain 400 g"],
+       ["Faire revenir l'agneau et l'oignon râpé dans le beurre et l'huile, 8 minutes, avec la moitié de la cannelle, le poivre et la moitié de l'ail écrasé.",
+        "Verser l'eau, couvrir et mijoter 45 minutes.",
+        "Mélanger le bœuf avec le reste de l'ail écrasé, le riz, le persil, le reste de la cannelle et du sel, et former des boulettes allongées.",
+        "Ajouter les boulettes et les pois chiches dans la sauce et cuire 20 minutes à couvert, jusqu'à ce que la sauce ait légèrement épaissi.",
+        "Servir avec le pain."],
+       storage="Se garde 3 jours au réfrigérateur et 3 mois au congélateur.")
+
+recipe("karantika-flan-pois-chiche-salade", "Karantika, flan de pois chiches au cumin, salade",
+       "La garantita des rues d'Oran et d'Alger : une pâte de farine de pois chiches, d'huile et d'eau cuite au four en un flan doré dessus et fondant dedans, saupoudrée de cumin et de harissa. Servie ici avec des œufs et une salade.",
+       4, 10, 40, ["plat", "four", "monde", "economique"],
+       ["farine-pois-chiche 250 g", "eau 750 ml", "huile-tournesol 5 tbsp", "oeuf 5 piece", "cumin 3 g", "harissa 20 g", "salade 1 piece",
+        "tomate 3 piece", "concombre 1 piece", "jus-citron 2 tbsp", "huile-olive 2 tbsp"],
+       ["Préchauffer le four à 220 °C ; fouetter la farine de pois chiches avec l'eau, l'huile, un œuf et du sel jusqu'à une pâte très liquide, et laisser reposer 10 minutes.",
+        "Verser dans un plat huilé, sur 2 cm, et cuire 35 à 40 minutes, jusqu'à ce que le dessus soit bien doré.",
+        "Cuire les autres œufs 9 minutes dans l'eau bouillante.",
+        "Préparer la salade avec les tomates et le concombre en dés, le jus de citron et l'huile d'olive.",
+        "Couper la karantika en carrés, la saupoudrer de cumin, la servir avec la harissa délayée, les œufs et la salade."],
+       rest=10,
+       storage="Se garde 2 jours au réfrigérateur ; réchauffer au four.")
+
+recipe("chtitha-djej-poulet-sauce-rouge", "Chtitha djej, poulet en sauce rouge à l'ail et aux pois chiches",
+       "Le poulet en sauce piquante d'Algérie : des morceaux de poulet mijotés dans une sauce rouge au paprika, à l'ail et au cumin, avec des pois chiches, servis avec du pain ou de la semoule.",
+       4, 15, 50, ["plat", "mijote", "monde", "economique"],
+       ["poulet-haut-cuisse 1000 g | en morceaux", "ail 6 piece", "paprika 6 g", "cumin 2 g", "piment 2 g", "concentre-tomate 40 g",
+        "oignon 1 piece", "pois-chiche 400 g | égouttés", "laurier 1 piece", "huile-olive 3 tbsp", "eau 500 ml", "persil 15 g", "semoule 300 g"],
+       ["Piler l'ail avec le paprika, le cumin, le piment et du sel.",
+        "Faire revenir le poulet et l'oignon râpé dans l'huile, 8 minutes, puis ajouter la pâte d'ail et le concentré, 2 minutes.",
+        "Verser l'eau, ajouter le laurier et les pois chiches, couvrir et mijoter 35 minutes, jusqu'à ce que la sauce soit rouge et nappante.",
+        "Faire gonfler la semoule dans autant d'eau bouillante salée, 5 minutes, et l'égrener.",
+        "Parsemer le poulet de persil et servir avec la semoule."],
+       storage="Se garde 3 jours au réfrigérateur et 3 mois au congélateur.")
+
+recipe("mhadjeb-crepes-farcies-tomate-oignon", "Mhadjeb, crêpes de semoule farcies à la tomate et à l'oignon",
+       "Les galettes feuilletées des marchés algériens : une pâte de semoule et de farine étirée très finement, garnie d'une compotée d'oignons, de tomates et de poivrons, pliée en carré et cuite à sec. Servies ici avec des œufs et une salade.",
+       4, 50, 40, ["plat", "poele", "monde", "economique"],
+       ["semoule 250 g | fine", "farine 100 g", "eau 230 ml | tiède", "sel 4 g", "huile-tournesol 6 tbsp", "oignon 3 piece", "tomate 4 piece",
+        "poivron 1 piece", "paprika 3 g", "piment 1 g", "oeuf 4 piece", "salade 1 piece"],
+       ["Pétrir la semoule, la farine, le sel et l'eau 10 minutes, jusqu'à une pâte souple, et la laisser reposer 30 minutes en boules huilées.",
+        "Faire fondre les oignons émincés et le poivron dans 2 cuillerées d'huile, 15 minutes, puis ajouter les tomates en dés et les épices, et cuire 10 minutes jusqu'à ce que le mélange soit sec.",
+        "Étaler chaque boule très finement sur un plan huilé, garnir le centre de farce et replier en carré.",
+        "Cuire chaque mhadjeb dans une poêle sèche, 3 minutes de chaque côté, jusqu'à ce qu'il soit doré, puis le badigeonner d'huile.",
+        "Servir avec les œufs au plat cuits dans le reste d'huile et la salade."],
+       rest=30,
+       storage="Se gardent 2 jours au réfrigérateur et 2 mois au congélateur.")
+
+recipe("dolma-courgettes-boeuf-riz-sauce-blanche", "Dolma de courgettes au bœuf et au riz, sauce blanche",
+       "Les légumes farcis d'Algérie : des courgettes évidées et garnies de bœuf haché, de riz, d'oignon et de persil, cuites dans une sauce blanche à la cannelle avec des pois chiches.",
+       4, 35, 50, ["plat", "mijote", "monde"],
+       ["courgette 6 piece", "boeuf-hache 400 g", "riz 80 g", "oignon 2 piece", "persil 20 g", "cannelle 2 g", "poivre 1 g", "oeuf 1 piece",
+        "pois-chiche 300 g | égouttés", "beurre 20 g", "huile-olive 2 tbsp", "eau 700 ml", "jus-citron 2 tbsp"],
+       ["Couper les courgettes en tronçons de 6 cm et les évider à la cuillère, en gardant le fond ; hacher la chair retirée.",
+        "Mélanger le bœuf avec le riz cru, un oignon râpé, le persil, la moitié de la cannelle, l'œuf et du sel, et en farcir les courgettes.",
+        "Faire revenir l'autre oignon râpé et la chair de courgette dans le beurre et l'huile, 5 minutes, avec le reste de la cannelle et le poivre.",
+        "Poser les courgettes debout, ajouter les pois chiches et l'eau, couvrir et cuire 40 minutes à feu doux, jusqu'à ce que le riz de la farce soit cuit.",
+        "Arroser de jus de citron et servir avec la sauce."],
+       storage="Se garde 3 jours au réfrigérateur.")
+
+# --- Tunisie -------------------------------------------------------------------------------------
+
+recipe("couscous-poisson-sfax", "Couscous au poisson de Sfax",
+       "Le couscous de la côte tunisienne : un bouillon rouge à la harissa et au cumin où cuisent des légumes, puis des pavés de poisson blanc posés à la fin, servi sur une semoule arrosée de bouillon.",
+       4, 30, 60, ["plat", "mijote", "monde"],
+       ["cabillaud 700 g | en gros morceaux", "oignon 1 piece", "concentre-tomate 40 g", "harissa 30 g", "cumin 3 g", "paprika 3 g",
+        "carotte 2 piece", "pomme-de-terre 400 g", "potiron 300 g", "courgette 2 piece", "pois-chiche 200 g | égouttés", "huile-olive 4 tbsp",
+        "eau 1500 ml", "semoule 400 g", "citron 1 piece | en quartiers"],
+       ["Mariner le poisson avec la moitié du cumin, un peu de harissa, une cuillerée d'huile et du sel, 20 minutes.",
+        "Faire revenir l'oignon haché dans le reste d'huile, 5 minutes, puis le concentré, le reste de harissa et les épices, 2 minutes.",
+        "Verser l'eau, ajouter les carottes, les pommes de terre, le potiron en gros morceaux et les pois chiches, et cuire 30 minutes ; ajouter les courgettes et cuire 10 minutes.",
+        "Poser le poisson dans le bouillon et pocher 8 minutes ; faire gonfler la semoule dans autant de bouillon bouillant, 5 minutes, et l'égrener.",
+        "Servir la semoule arrosée de bouillon, avec les légumes, le poisson et le citron."],
+       storage="Le bouillon se garde 2 jours au réfrigérateur ; le poisson, 1 jour.")
+
+recipe("lablabi-pois-chiches-cumin-oeuf", "Lablabi, soupe de pois chiches au cumin et à la harissa",
+       "Le petit-déjeuner des ouvriers de Tunis, servi en plat : un bouillon de pois chiches à l'ail et au cumin versé sur du pain rassis émietté, avec un œuf poché, de la harissa, des câpres, de l'huile d'olive et du citron.",
+       4, 15, 30, ["soupe", "plat", "monde", "economique", "anti-gaspi"],
+       ["pois-chiche 800 g | égouttés", "ail 5 piece", "cumin 5 g", "eau 1500 ml", "bouillon-legumes 1 piece", "pain 200 g | rassis",
+        "oeuf 4 piece", "harissa 30 g", "capre 30 g", "huile-olive 4 tbsp", "jus-citron 3 tbsp", "persil 10 g"],
+       ["Cuire les pois chiches avec l'ail écrasé, la moitié du cumin, le bouillon émietté et l'eau, 20 minutes à frémissement.",
+        "Émietter le pain dans des bols creux.",
+        "Pocher les œufs 3 minutes dans l'eau frémissante vinaigrée.",
+        "Verser les pois chiches et leur bouillon brûlant sur le pain.",
+        "Garnir chaque bol d'un œuf, de harissa, de câpres, du reste de cumin, d'huile d'olive, de jus de citron et de persil, et mélanger à table."],
+       storage="Le bouillon de pois chiches se garde 4 jours au réfrigérateur ; le reste, au moment.")
+
+recipe("ojja-merguez-oeufs-harissa", "Ojja aux merguez, œufs et harissa",
+       "La poêlée tunisienne : des merguez et des poivrons cuits dans une sauce tomate à l'ail, à la harissa et au cumin, où l'on brouille légèrement des œufs à la fin. On la mange très chaude avec du pain.",
+       4, 15, 25, ["plat", "poele", "monde", "economique"],
+       ["merguez 8 piece", "poivron 2 piece", "ail 4 piece", "tomate-concassee 400 g", "concentre-tomate 20 g", "harissa 25 g", "paprika 3 g",
+        "cumin 1 g", "huile-olive 2 tbsp", "eau 100 ml", "oeuf 6 piece", "persil 10 g", "pain 400 g"],
+       ["Dorer les merguez coupées en tronçons dans une grande poêle, 5 minutes, et les réserver.",
+        "Faire revenir les poivrons en lanières et l'ail haché dans l'huile, 6 minutes.",
+        "Ajouter le concentré, la harissa, les épices, les tomates et l'eau, et cuire 10 minutes ; remettre les merguez.",
+        "Casser les œufs dans la sauce, les remuer à peine pour marbrer les jaunes et cuire 3 minutes, jusqu'à ce qu'ils soient tout juste pris.",
+        "Parsemer de persil et servir aussitôt avec le pain."],
+       storage="Meilleure tout juste faite.")
+
+recipe("salade-mechouia-thon-oeufs", "Salade méchouia au thon et aux œufs",
+       "La salade grillée tunisienne servie en plat : des poivrons, des tomates, de l'oignon et de l'ail grillés jusqu'à noircir, pelés et hachés avec de l'huile d'olive, du cumin et du citron, garnis de thon, d'œufs durs et d'olives.",
+       4, 25, 30, ["plat", "salade", "monde"],
+       ["poivron 4 piece", "tomate 4 piece", "oignon 1 piece", "ail 3 piece", "piment 1 g", "cumin 2 g", "huile-olive 5 tbsp",
+        "jus-citron 3 tbsp", "thon-boite 280 g | égoutté", "oeuf 4 piece", "olive 60 g | noires", "capre 20 g", "pain 300 g"],
+       ["Préchauffer le four en position gril et griller les poivrons, les tomates, l'oignon coupé en deux et l'ail, 25 minutes, en les retournant, jusqu'à ce que la peau noircisse.",
+        "Les enfermer 10 minutes dans un saladier couvert, puis les peler et les épépiner.",
+        "Hacher le tout au couteau et l'assaisonner avec le piment, le cumin, l'huile, le jus de citron et du sel.",
+        "Cuire les œufs 10 minutes dans l'eau bouillante et les couper en quartiers.",
+        "Étaler la méchouia sur un plat, garnir de thon, d'œufs, d'olives et de câpres, et servir avec le pain."],
+       storage="La méchouia se garde 4 jours au réfrigérateur ; garnir au moment.")
+
+recipe("tajine-tunisien-poulet-oeufs-fromage", "Tajine tunisien au poulet, œufs et fromage",
+       "Rien à voir avec le tajine marocain : en Tunisie, c'est un gâteau d'œufs cuit au four, garni de poulet effiloché, de pommes de terre, de persil, de fromage râpé et de curcuma. On le sert tiède en parts, avec une salade.",
+       6, 30, 45, ["plat", "four", "monde", "batch-cooking"],
+       ["poulet-filet 400 g", "oignon 1 piece", "pomme-de-terre 300 g", "oeuf 10 piece", "emmental 120 g | râpé", "persil 30 g",
+        "curcuma 2 g", "cannelle 1 g", "poivre 1 g", "huile-olive 2 tbsp", "chapelure 30 g", "eau 300 ml", "salade 1 piece"],
+       ["Cuire le poulet avec l'oignon haché, l'huile, le curcuma, la cannelle, l'eau et du sel, 20 minutes, puis l'effilocher.",
+        "Cuire les pommes de terre en petits dés 10 minutes à l'eau salée.",
+        "Préchauffer le four à 180 °C ; battre les œufs avec le fromage, le persil haché, la chapelure, le poivre et une louche de jus de cuisson.",
+        "Ajouter le poulet et les pommes de terre, verser dans un moule huilé et cuire 30 à 35 minutes, jusqu'à ce que le centre soit pris et le dessus doré.",
+        "Laisser tiédir 10 minutes, couper en parts et servir avec la salade."],
+       storage="Se garde 3 jours au réfrigérateur ; se mange froid ou tiède.")
+
+recipe("kamounia-boeuf-cumin", "Kamounia, bœuf mijoté au cumin",
+       "Le ragoût tunisien au cumin, que le nom désigne : du bœuf mijoté longuement avec beaucoup d'ail et de cumin, un peu de harissa et de concentré de tomate, jusqu'à obtenir une sauce brune et épaisse. Servi avec du pain ou de la semoule.",
+       4, 15, 120, ["plat", "mijote", "monde", "batch-cooking"],
+       ["boeuf-paleron 800 g | en cubes", "ail 8 piece", "cumin 8 g", "harissa 15 g", "concentre-tomate 30 g", "oignon 1 piece", "persil 20 g",
+        "huile-olive 4 tbsp", "eau 700 ml", "semoule 300 g"],
+       ["Piler l'ail avec le cumin et du sel.",
+        "Dorer le bœuf dans l'huile avec l'oignon haché, 10 minutes.",
+        "Ajouter la pâte d'ail et de cumin, la harissa et le concentré, et cuire 2 minutes en remuant.",
+        "Verser l'eau, ajouter le persil, couvrir et mijoter 1 heure 45, jusqu'à ce que la viande soit fondante et la sauce épaisse.",
+        "Faire gonfler la semoule dans autant d'eau bouillante salée, 5 minutes, l'égrener et servir avec la kamounia."],
+       storage="Se garde 4 jours au réfrigérateur et 3 mois au congélateur.")
+
+recipe("makarouna-poulet-sauce-rouge", "Makarouna, macaronis tunisiens au poulet et à la sauce rouge",
+       "Les pâtes du dimanche en Tunisie : des macaronis cuits directement dans une sauce rouge à la harissa, au paprika et à l'ail, avec du poulet et des pois chiches, qui absorbent la sauce.",
+       4, 15, 50, ["plat", "mijote", "monde", "economique"],
+       ["macaronis 350 g", "poulet-haut-cuisse 600 g | en morceaux", "oignon 1 piece", "ail 4 piece", "concentre-tomate 50 g", "harissa 20 g",
+        "paprika 4 g", "curcuma 1 g", "pois-chiche 200 g | égouttés", "huile-olive 3 tbsp", "eau 1200 ml", "persil 10 g"],
+       ["Faire revenir le poulet et l'oignon haché dans l'huile, 8 minutes.",
+        "Ajouter l'ail, le concentré, la harissa et les épices, et cuire 2 minutes, jusqu'à ce que l'huile devienne rouge.",
+        "Verser l'eau, ajouter les pois chiches et mijoter 25 minutes.",
+        "Ajouter les macaronis et cuire 12 minutes en remuant, jusqu'à ce qu'ils soient tendres et que la sauce ait épaissi.",
+        "Parsemer de persil et servir."],
+       storage="Se garde 2 jours au réfrigérateur.")
+
+recipe("riz-djerbien-agneau-epinards-pois-chiches", "Riz djerbien à l'agneau, aux épinards et aux pois chiches",
+       "Le riz de l'île de Djerba, cuit à la vapeur au-dessus du bouillon : du riz mélangé à de l'agneau en dés, des épinards, des herbes, des pois chiches et des épices, qui cuit tout ensemble en gardant ses grains séparés.",
+       4, 30, 60, ["plat", "mijote", "monde"],
+       ["riz 300 g", "agneau 400 g | en petits dés", "epinard 300 g", "persil 30 g", "aneth 15 g", "oignon 2 piece", "pois-chiche 200 g | égouttés",
+        "concentre-tomate 30 g", "paprika 3 g", "curcuma 2 g", "poivre 1 g", "huile-olive 5 tbsp", "eau 1500 ml"],
+       ["Rincer le riz et le mélanger avec l'agneau, les épinards et les herbes hachés, les oignons émincés, les pois chiches, le concentré, les épices, l'huile et du sel.",
+        "Mettre le mélange dans le panier d'un couscoussier ou d'un cuit-vapeur, au-dessus de l'eau bouillante.",
+        "Couvrir et cuire 30 minutes à la vapeur.",
+        "Mélanger, arroser d'une louche d'eau de cuisson et cuire encore 30 minutes, jusqu'à ce que le riz et la viande soient tendres.",
+        "Servir chaud."],
+       storage="Se garde 3 jours au réfrigérateur.")
+
+# --- Petits-déjeuners ------------------------------------------------------------------------------
+
+recipe("msemen-crepes-feuilletees-miel", "Msemen, crêpes feuilletées au miel",
+       "Les crêpes carrées et feuilletées du petit-déjeuner marocain : une pâte de farine et de semoule étirée très finement, beurrée, pliée en carré et cuite à la poêle, servie chaude avec du miel fondu au beurre.",
+       4, 40, 25, ["petit-dejeuner", "poele", "monde"],
+       ["farine 250 g", "semoule 100 g | fine", "levure-chimique 2 g", "sel 4 g", "eau 220 ml | tiède", "huile-tournesol 4 tbsp",
+        "beurre 40 g | mou", "miel 80 g"],
+       ["Pétrir la farine, la moitié de la semoule, la levure, le sel et l'eau 10 minutes, jusqu'à une pâte lisse et élastique, puis former huit boules huilées et laisser reposer 15 minutes.",
+        "Étaler chaque boule très finement avec les mains huilées, la badigeonner de beurre et saupoudrer d'un peu de semoule.",
+        "Plier en trois dans un sens puis dans l'autre pour former un carré, et l'aplatir légèrement.",
+        "Cuire dans une poêle chaude à peine huilée, 3 minutes de chaque côté, jusqu'à ce qu'il soit doré et feuilleté.",
+        "Faire fondre le miel avec le reste du beurre et en napper les msemen chauds."],
+       rest=15,
+       storage="Se gardent 2 jours dans un linge et 2 mois au congélateur ; réchauffer à la poêle.")
+
+recipe("baghrir-crepes-mille-trous-miel", "Baghrir, crêpes mille trous au miel et au beurre",
+       "Les crêpes marocaines à la semoule fine, cuites d'un seul côté, qui se couvrent de petits trous pendant la cuisson. Elles boivent un mélange de miel et de beurre fondus.",
+       4, 15, 25, ["petit-dejeuner", "poele", "monde"],
+       ["semoule 250 g | fine", "farine 50 g", "levure-boulangere 6 g | sèche", "levure-chimique 5 g", "sucre 10 g", "sel 2 g",
+        "eau 600 ml | tiède", "miel 100 g", "beurre 50 g"],
+       ["Mixer la semoule, la farine, la levure boulangère, le sucre, le sel et l'eau tiède 2 minutes, jusqu'à une pâte très lisse et fluide.",
+        "Laisser reposer 30 minutes, jusqu'à ce que la surface soit couverte de bulles, puis incorporer la levure chimique.",
+        "Verser une louche de pâte dans une poêle antiadhésive chaude et non graissée, sans l'étaler.",
+        "Cuire 2 minutes d'un seul côté, jusqu'à ce que toute la surface soit couverte de trous et sèche au toucher, puis poser sur un linge sans empiler.",
+        "Faire fondre le miel avec le beurre et en arroser les baghrir."],
+       rest=30,
+       storage="Se gardent 2 jours dans une boîte ; réchauffer à la poêle.")
+
+# --- Desserts -------------------------------------------------------------------------------------
+
+recipe("cornes-gazelle-amandes", "Cornes de gazelle aux amandes",
+       "Les petits croissants marocains des fêtes : une pâte fine et souple enveloppant une pâte d'amandes parfumée à la cannelle, cuite sans dorer. L'eau de fleur d'oranger d'origine manque ici ; un peu de zeste d'orange la rappelle.",
+       8, 60, 15, ["dessert", "four", "monde"],
+       ["poudre-amande 250 g", "sucre-glace 120 g", "beurre 50 g | dont 20 g fondu pour la pâte", "oeuf 1 piece", "cannelle 1 g",
+        "orange 1 piece | le zeste", "farine 200 g", "eau 80 ml", "sel 1 g"],
+       ["Mélanger la poudre d'amande, le sucre glace, la moitié du beurre mou, l'œuf, la cannelle et le zeste en une pâte ferme, et former des petits boudins effilés.",
+        "Pétrir la farine, le sel, le reste du beurre fondu et l'eau 10 minutes, jusqu'à une pâte très souple, puis la laisser reposer 20 minutes.",
+        "Étaler la pâte très finement, y poser un boudin d'amande, le recouvrir de pâte, découper en demi-lune et courber en croissant ; recommencer.",
+        "Piquer les cornes à l'aiguille et les cuire 12 à 15 minutes au four à 170 °C, en les gardant pâles.",
+        "Laisser refroidir sur une grille."],
+       rest=20,
+       storage="Se gardent 2 semaines dans une boîte fermée.")
+
+recipe("makrout-semoule-dattes-miel", "Makrout aux dattes et au miel",
+       "Les losanges de semoule d'Algérie et de Tunisie : une pâte de semoule au beurre fourrée de pâte de dattes à la cannelle, cuite au four puis trempée dans le miel chaud.",
+       8, 40, 30, ["dessert", "four", "monde"],
+       ["semoule 300 g", "beurre 100 g | fondu", "sel 1 g", "eau 100 ml | tiède", "datte 250 g | dénoyautées", "cannelle 2 g",
+        "huile-tournesol 1 tbsp", "orange 1 piece | le zeste", "miel 150 g", "graine-sesame 10 g"],
+       ["Sabler la semoule avec le beurre fondu et le sel, laisser reposer 30 minutes, puis ajouter l'eau tiède et rassembler sans pétrir.",
+        "Écraser les dattes avec la cannelle, l'huile et le zeste en une pâte lisse, et la rouler en boudins fins.",
+        "Aplatir la semoule en longues bandes, poser un boudin de dattes au centre, refermer et aplatir, puis couper en losanges.",
+        "Cuire 25 à 30 minutes au four à 180 °C, jusqu'à ce qu'ils soient dorés.",
+        "Tremper les makrout encore chauds dans le miel tiède et les parsemer de sésame."],
+       rest=30,
+       storage="Se gardent 1 semaine dans une boîte fermée.")
+
+recipe("ghriba-amandes-citron", "Ghriba aux amandes et au citron",
+       "Les petits gâteaux craquelés du Maghreb : une pâte d'amandes, de sucre et d'œufs au zeste de citron, roulée dans le sucre glace, qui se fendille à la cuisson et reste moelleuse à l'intérieur.",
+       8, 20, 15, ["dessert", "four", "monde"],
+       ["poudre-amande 250 g", "sucre 120 g", "oeuf 2 piece", "citron 1 piece | le zeste", "levure-chimique 4 g", "farine 20 g",
+        "sucre-glace 60 g"],
+       ["Mélanger la poudre d'amande, le sucre, la farine, la levure et le zeste, puis les œufs, jusqu'à une pâte collante.",
+        "Laisser raffermir 15 minutes au réfrigérateur.",
+        "Former des boules de la taille d'une noix et les rouler généreusement dans le sucre glace.",
+        "Les poser sur une plaque, les aplatir légèrement et cuire 12 à 15 minutes au four à 180 °C, jusqu'à ce qu'elles se craquellent sans brunir.",
+        "Laisser refroidir sur la plaque avant de décoller."],
+       rest=15,
+       storage="Se gardent 1 semaine dans une boîte fermée.")
+
+recipe("basboussa-semoule-amandes-sirop", "Basboussa, gâteau de semoule aux amandes et au sirop",
+       "Le gâteau de semoule du Maghreb et du Proche-Orient : une pâte de semoule au yaourt et à la noix de coco cuite au four, arrosée dès la sortie d'un sirop au citron et décorée d'amandes.",
+       8, 15, 35, ["dessert", "four", "monde"],
+       ["semoule 250 g | fine", "noix-coco-rapee 50 g", "sucre 200 g | dont 120 g pour le sirop", "yaourt 2 piece", "beurre 80 g | fondu",
+        "levure-chimique 6 g", "lait 100 ml", "amande 40 g | entières", "eau 200 ml", "jus-citron 2 tbsp"],
+       ["Préchauffer le four à 180 °C ; mélanger la semoule, la noix de coco, une partie du sucre, la levure, les yaourts, le beurre fondu et le lait.",
+        "Étaler dans un moule beurré, lisser, prédécouper en losanges et poser une amande sur chacun.",
+        "Cuire 30 à 35 minutes, jusqu'à ce que le dessus soit bien doré.",
+        "Pendant ce temps, faire bouillir le reste du sucre avec l'eau et le jus de citron, 5 minutes, jusqu'à un sirop léger.",
+        "Arroser le gâteau chaud de sirop froid et laisser absorber au moins 1 heure avant de servir."],
+       rest=60,
+       storage="Se garde 4 jours à température ambiante, couvert.")
+
+recipe("salade-oranges-cannelle-dattes", "Salade d'oranges à la cannelle et aux dattes",
+       "Le dessert frais qui termine les repas marocains : des oranges pelées à vif et tranchées, saupoudrées de cannelle et de sucre glace, avec des dattes, des amandes grillées et quelques feuilles de menthe.",
+       4, 15, 5, ["dessert", "monde", "express"],
+       ["orange 5 piece", "datte 80 g | dénoyautées", "amande 30 g", "cannelle 1 g", "sucre-glace 15 g", "menthe 5 g", "jus-citron 1 tbsp"],
+       ["Peler les oranges à vif et les couper en rondelles, en gardant le jus.",
+        "Griller les amandes à sec, 5 minutes, jusqu'à ce qu'elles soient dorées, puis les concasser.",
+        "Disposer les oranges sur un plat, arroser de leur jus et du jus de citron.",
+        "Ajouter les dattes coupées en lamelles et les amandes.",
+        "Saupoudrer de cannelle et de sucre glace, parsemer de menthe et servir frais."],
+       storage="Se garde 1 jour au réfrigérateur ; ajouter les amandes au moment.")
+
+recipe("mhalbi-creme-riz-cannelle", "Mhalbi, crème lactée à la cannelle et aux amandes",
+       "La crème lactée des fêtes en Algérie et au Maroc : du lait sucré épaissi à la fécule, ici de maïs à la place de la farine de riz, versé en coupelles, refroidi jusqu'à prendre et décoré de cannelle et d'amandes grillées. L'eau de fleur d'oranger d'origine manque ici ; un zeste d'orange la rappelle.",
+       6, 10, 15, ["dessert", "monde"],
+       ["lait 1000 ml", "fecule-mais 60 g", "sucre 90 g", "orange 1 piece | le zeste", "cannelle 1 g", "amande 30 g"],
+       ["Délayer la fécule dans un peu de lait froid.",
+        "Chauffer le reste du lait avec le sucre et le zeste d'orange jusqu'à frémissement.",
+        "Verser la fécule délayée en fouettant et cuire 5 minutes à feu doux sans cesser de remuer, jusqu'à ce que la crème nappe la cuillère.",
+        "Répartir dans des coupelles et laisser refroidir, puis réfrigérer au moins 2 heures, jusqu'à ce qu'elle soit prise.",
+        "Griller les amandes à sec 5 minutes, les concasser et en parsemer les crèmes avec la cannelle."],
+       rest=120,
+       storage="Se garde 3 jours au réfrigérateur.")
