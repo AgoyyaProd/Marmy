@@ -94,7 +94,9 @@ describe("farines", () => {
            'pain-campagne-seigle', 'chapatis-farine-complete',
            'chakalaka-saucisses-pap', 'arepas-reina-pepiada-poulet-avocat',
            'pupusas-fromage-haricots-curtido', 'feijoada-haricots-noirs-porc', 'picanha-farofa-vinagrete',
-           'banh-xeo-crepe-crevettes-porc', 'karantika-flan-pois-chiche-salade')
+           'banh-xeo-crepe-crevettes-porc', 'karantika-flan-pois-chiche-salade',
+           'nyama-choma-ugali-kachumbari', 'sukuma-wiki-ugali-oeufs', 'amiwo-pate-mais-rouge-poulet',
+           'shiro-wat-pois-chiches-oeufs')
        group by i.slug`,
     );
     expect(rows).toEqual([{ slug: "farine", n: expect.any(Number) }]);
@@ -166,5 +168,20 @@ describe("farines", () => {
        where r.slug = 'karantika-flan-pois-chiche-salade' and i.slug like 'farine%'`,
     );
     expect(karantika.rows).toEqual([{ slug: "farine-pois-chiche" }]);
+    // L'ugali et l'amiwo (0143) sont des pâtes de farine de maïs ; le shiro, de farine de pois chiches.
+    const afrique = await pool.query(
+      `select r.slug, string_agg(i.slug, ',' order by i.slug) farines from public.recipe_ingredients ri
+       join public.ingredients i on i.id = ri.ingredient_id
+       join public.recipes r on r.id = ri.recipe_id
+       where r.slug in ('nyama-choma-ugali-kachumbari', 'sukuma-wiki-ugali-oeufs', 'amiwo-pate-mais-rouge-poulet',
+           'shiro-wat-pois-chiches-oeufs') and i.slug like 'farine%'
+       group by r.slug order by r.slug`,
+    );
+    expect(afrique.rows).toEqual([
+      { slug: "amiwo-pate-mais-rouge-poulet", farines: "farine-mais" },
+      { slug: "nyama-choma-ugali-kachumbari", farines: "farine-mais" },
+      { slug: "shiro-wat-pois-chiches-oeufs", farines: "farine-pois-chiche" },
+      { slug: "sukuma-wiki-ugali-oeufs", farines: "farine-mais" },
+    ]);
   });
 });
