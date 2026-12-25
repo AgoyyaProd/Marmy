@@ -47,10 +47,18 @@ describe("jus de citron en volume", () => {
       ]),
     );
     expect(fresh).not.toContain("taboule");
-    // Rondelles de citron vert : la limonade (0126) le garde frais.
+    // Rondelles de citron vert : la limonade (0126) le garde frais ; zeste et quartiers des plats
+    // d'Asie du Sud-Est (0140).
     expect(await lines("citron-vert")).toEqual([
+      "amok-poisson-coco",
+      "curry-vert-poulet-aubergine-haricots",
       "limonade-framboise-citron-vert",
+      "pad-prik-king-porc-haricots-verts",
       "pad-thai-crevettes",
+      "pancit-bihon-vermicelles-poulet",
+      "pho-boeuf-bouillon-epice",
+      "rendang-boeuf-coco",
+      "soto-ayam-soupe-poulet-curcuma",
     ]);
   });
 

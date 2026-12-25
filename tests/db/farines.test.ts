@@ -93,7 +93,8 @@ describe("farines", () => {
          and r.slug not in ('galette-complete-sarrasin', 'pain-complet-maison',
            'pain-campagne-seigle', 'chapatis-farine-complete',
            'chakalaka-saucisses-pap', 'arepas-reina-pepiada-poulet-avocat',
-           'pupusas-fromage-haricots-curtido', 'feijoada-haricots-noirs-porc', 'picanha-farofa-vinagrete')
+           'pupusas-fromage-haricots-curtido', 'feijoada-haricots-noirs-porc', 'picanha-farofa-vinagrete',
+           'banh-xeo-crepe-crevettes-porc')
        group by i.slug`,
     );
     expect(rows).toEqual([{ slug: "farine", n: expect.any(Number) }]);
@@ -149,5 +150,13 @@ describe("farines", () => {
       { slug: "picanha-farofa-vinagrete", farines: "farine-manioc" },
       { slug: "pupusas-fromage-haricots-curtido", farines: "farine-mais" },
     ]);
+    // La crêpe vietnamienne bánh xèo (0140) est à la farine de riz.
+    const banhXeo = await pool.query(
+      `select i.slug from public.recipe_ingredients ri
+       join public.ingredients i on i.id = ri.ingredient_id
+       join public.recipes r on r.id = ri.recipe_id
+       where r.slug = 'banh-xeo-crepe-crevettes-porc' and i.slug like 'farine%'`,
+    );
+    expect(banhXeo.rows).toEqual([{ slug: "farine-riz" }]);
   });
 });
