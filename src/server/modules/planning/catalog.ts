@@ -24,12 +24,9 @@ import { quantityCoverage } from "@/domain/pantry/stock-signal";
 import { fromBase } from "@/domain/units";
 import { loadPriceBook, type PriceInfo } from "@/server/modules/prices/price-book";
 import { householdContext, type Supabase } from "@/server/modules/recipes/queries";
-import {
-  NUTRITION_COLUMNS,
-  perServing,
-  type NutritionRow,
-} from "@/server/modules/recipes/nutrition-data";
+import { perServing } from "@/server/modules/recipes/nutrition-data";
 import { loadRatings, type Rating } from "@/server/modules/recipes/ratings";
+import { loadCatalog } from "@/server/modules/recipes/shared-catalog";
 
 export interface RecipeMeta {
   id: string;
@@ -90,33 +87,6 @@ export interface HouseholdForPlanning {
   maxPrepMinutes: number | null;
 }
 
-interface RecipeRow {
-  id: string;
-  slug: string;
-  title: string;
-  servings: number;
-  prep_minutes: number;
-  rest_minutes: number;
-  cook_minutes: number;
-  tags: string[];
-  recipe_ingredients: {
-    ingredient_id: string;
-    quantity_base: number | null;
-    dimension: "mass" | "volume" | "count" | null;
-    is_optional: boolean;
-    ingredients: {
-      slug: string;
-      name: string;
-      category: string;
-      default_dimension: "mass" | "volume" | "count";
-      density_g_per_ml: number | null;
-      piece_weight_g: number | null;
-      ingredient_nutrition: NutritionRow | null;
-    } | null;
-  }[];
-  recipe_equipment: { equipment_code: string }[];
-}
-
 /** Catégories comptées comme « végétales » (objectifs plus de légumes, manger mieux). */
 const PLANT_CATEGORIES = new Set(["legumes", "fruits", "legumineuses"]);
 
@@ -129,59 +99,27 @@ export async function loadPlanningCatalog(
   supabase: Supabase,
   household: HouseholdForPlanning,
 ): Promise<PlanningCatalog> {
-  // Recettes, allergènes et régimes dépassent la limite de lignes de l'API : lus page par page.
-  const [recipeRows, allergenRows, conflictRows, ctx, priceBook, ratings, plannedRows, packs] =
-    await Promise.all([
-      fetchAll(
-        (from, to) =>
-          supabase
-            .from("recipes")
-            .select(
-              `id, slug, title, servings, prep_minutes, rest_minutes, cook_minutes, tags, recipe_ingredients (ingredient_id, quantity_base, dimension, is_optional, ingredients (slug, name, category, default_dimension, density_g_per_ml, piece_weight_g, ${NUTRITION_COLUMNS})), recipe_equipment (equipment_code)`,
-            )
-            .eq("status", "published")
-            .order("id")
-            .range(from, to),
-        "des recettes",
-      ),
-      fetchAll(
-        (from, to) =>
-          supabase
-            .from("recipe_allergens")
-            .select("recipe_id, allergen_code")
-            .order("recipe_id")
-            .order("allergen_code")
-            .range(from, to),
-        "des allergènes de recettes",
-      ),
-      fetchAll(
-        (from, to) =>
-          supabase
-            .from("recipe_diet_conflicts")
-            .select("recipe_id, diet_code")
-            .order("recipe_id")
-            .order("diet_code")
-            .range(from, to),
-        "des régimes de recettes",
-      ),
-      householdContext(supabase, household.id, household.timezone),
-      loadPriceBook(supabase, household.id),
-      loadRatings(supabase, household.id),
-      // Recettes déjà mises au menu par le foyer (objectif « découvrir »).
-      fetchAll(
-        (from, to) =>
-          supabase
-            .from("meal_plan_entries")
-            .select("recipe_id")
-            .eq("household_id", household.id)
-            .order("id")
-            .range(from, to),
-        "des menus passés",
-      ),
-      supabase
-        .from("ingredient_packages")
-        .select("ingredient_id, quantity_base, label, opened_keep_days"),
-    ]);
+  // Catalogue commun en cache partagé, recettes du foyer en direct (voir shared-catalog.ts).
+  const [catalogData, ctx, priceBook, ratings, plannedRows, packs] = await Promise.all([
+    loadCatalog(supabase, household.id),
+    householdContext(supabase, household.id, household.timezone),
+    loadPriceBook(supabase, household.id),
+    loadRatings(supabase, household.id),
+    // Recettes déjà mises au menu par le foyer (objectif « découvrir »).
+    fetchAll(
+      (from, to) =>
+        supabase
+          .from("meal_plan_entries")
+          .select("recipe_id")
+          .eq("household_id", household.id)
+          .order("id")
+          .range(from, to),
+      "des menus passés",
+    ),
+    supabase
+      .from("ingredient_packages")
+      .select("ingredient_id, quantity_base, label, opened_keep_days"),
+  ]);
   if (packs.error) throw new Error(packs.error.message);
   const packages = new Map<string, PackInfo>(
     packs.data.map((p) => [
@@ -194,6 +132,7 @@ export async function loadPlanningCatalog(
     ]),
   );
   const everPlanned = new Set(plannedRows.map((p) => p.recipe_id));
+  const { recipes: recipeRows, allergens: allergenRows, conflicts: conflictRows } = catalogData;
   const allergensBy = new Map<string, string[]>();
   for (const a of allergenRows) {
     if (!a.recipe_id || !a.allergen_code) continue;
@@ -212,7 +151,7 @@ export async function loadPlanningCatalog(
   const offProfile: OffProfileChoice[] = [];
   const limits: CatalogLimits = { equipment: 0, ingredients: 0, tooLong: 0 };
 
-  for (const r of recipeRows as unknown as RecipeRow[]) {
+  for (const r of recipeRows) {
     const rows = r.recipe_ingredients ?? [];
     const lines: CostLine[] = rows.map((l) => ({
       ingredientId: l.ingredient_id,

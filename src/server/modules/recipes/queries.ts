@@ -34,10 +34,9 @@ import { todayIn } from "@/lib/dates";
 import { getOptionalContext } from "@/server/modules/auth/session";
 import { loadPriceBook } from "@/server/modules/prices/price-book";
 import { loadRatings, recipeHistory, type Rating } from "@/server/modules/recipes/ratings";
-import { fetchAll } from "@/server/supabase/fetch-all";
+import { loadCatalog } from "@/server/modules/recipes/shared-catalog";
 import { createSupabaseServerClient } from "@/server/supabase/server";
 import {
-  NUTRITION_COLUMNS,
   per100gFrom,
   proteinPerServing,
   type ProteinLine,
@@ -319,48 +318,16 @@ export async function getRecipeCatalog(filters: CatalogFilters) {
   const month = monthOf(todayIn(who.timeZone));
   const supabase = await createSupabaseServerClient();
 
-  // Recettes, allergènes et régimes dépassent la limite de lignes de l'API : lus page par page.
-  const [recipeRows, allergenRows, conflictRows, ctx, names, ratings, priceBook] =
-    await Promise.all([
-      fetchAll(
-        (from, to) =>
-          supabase
-            .from("recipes")
-            .select(
-              `id, slug, title, description, household_id, image_path, servings, prep_minutes, rest_minutes, cook_minutes, tags, recipe_ingredients (ingredient_id, is_optional, quantity_base, dimension, ingredients (slug, name, density_g_per_ml, piece_weight_g, ${NUTRITION_COLUMNS})), recipe_steps (count), recipe_equipment (equipment_code)`,
-            )
-            .eq("status", "published")
-            .order("title")
-            .order("id")
-            .range(from, to),
-        "des recettes",
-      ),
-      fetchAll(
-        (from, to) =>
-          supabase
-            .from("recipe_allergens")
-            .select("recipe_id, allergen_code")
-            .order("recipe_id")
-            .order("allergen_code")
-            .range(from, to),
-        "des allergènes de recettes",
-      ),
-      fetchAll(
-        (from, to) =>
-          supabase
-            .from("recipe_diet_conflicts")
-            .select("recipe_id, diet_code")
-            .order("recipe_id")
-            .order("diet_code")
-            .range(from, to),
-        "des régimes de recettes",
-      ),
-      household ? householdContext(supabase, household.id, household.timezone) : guestContext(),
-      labels(supabase),
-      household ? loadRatings(supabase, household.id) : new Map<string, Rating>(),
-      loadPriceBook(supabase, household?.id ?? null),
-    ]);
+  // Catalogue commun en cache partagé, recettes du foyer en direct (voir shared-catalog.ts).
+  const [catalogData, ctx, names, ratings, priceBook] = await Promise.all([
+    loadCatalog(supabase, household?.id ?? null),
+    household ? householdContext(supabase, household.id, household.timezone) : guestContext(),
+    labels(supabase),
+    household ? loadRatings(supabase, household.id) : new Map<string, Rating>(),
+    loadPriceBook(supabase, household?.id ?? null),
+  ]);
 
+  const { recipes: recipeRows, allergens: allergenRows, conflicts: conflictRows } = catalogData;
   const allergensByRecipe = groupBy(
     allergenRows,
     (r) => r.recipe_id,
@@ -487,7 +454,7 @@ export async function getRecipeCatalog(filters: CatalogFilters) {
       difficulty: recipeDifficulty({
         prepMinutes: r.prep_minutes,
         cookMinutes: r.cook_minutes,
-        steps: r.recipe_steps?.[0]?.count ?? 0,
+        steps: r.stepCount,
       }),
       season,
       proteinPerServing: protein,
