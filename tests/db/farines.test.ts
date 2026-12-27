@@ -98,7 +98,8 @@ describe("farines", () => {
            'nyama-choma-ugali-kachumbari', 'sukuma-wiki-ugali-oeufs', 'amiwo-pate-mais-rouge-poulet',
            'shiro-wat-pois-chiches-oeufs', 'karjalanpiirakka-riz-beurre-oeuf',
            'feroce-avocat-morue-farine-manioc', 'sopes-chorizo-haricots-salade',
-           'champurrado-chocolat-mais-cannelle')
+           'champurrado-chocolat-mais-cannelle', 'kathi-roll-poulet-chapati-oignon',
+           'aloo-paratha-pommes-de-terre-yaourt')
        group by i.slug`,
     );
     expect(rows).toEqual([{ slug: "farine", n: expect.any(Number) }]);
@@ -210,6 +211,18 @@ describe("farines", () => {
     expect(mexique.rows).toEqual([
       { slug: "champurrado-chocolat-mais-cannelle", farines: "farine-mais" },
       { slug: "sopes-chorizo-haricots-salade", farines: "farine-mais" },
+    ]);
+    const inde = await pool.query(
+      `select r.slug, string_agg(i.slug, ',' order by i.slug) farines from public.recipe_ingredients ri
+       join public.ingredients i on i.id = ri.ingredient_id
+       join public.recipes r on r.id = ri.recipe_id
+       where r.slug in ('kathi-roll-poulet-chapati-oignon', 'aloo-paratha-pommes-de-terre-yaourt')
+         and i.slug like 'farine%'
+       group by r.slug order by r.slug`,
+    );
+    expect(inde.rows).toEqual([
+      { slug: "aloo-paratha-pommes-de-terre-yaourt", farines: "farine-complete" },
+      { slug: "kathi-roll-poulet-chapati-oignon", farines: "farine-complete" },
     ]);
   });
 });
