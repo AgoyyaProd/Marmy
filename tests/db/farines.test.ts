@@ -99,7 +99,7 @@ describe("farines", () => {
            'shiro-wat-pois-chiches-oeufs', 'karjalanpiirakka-riz-beurre-oeuf',
            'feroce-avocat-morue-farine-manioc', 'sopes-chorizo-haricots-salade',
            'champurrado-chocolat-mais-cannelle', 'kathi-roll-poulet-chapati-oignon',
-           'aloo-paratha-pommes-de-terre-yaourt')
+           'aloo-paratha-pommes-de-terre-yaourt', 'shrimp-and-grits-crevettes-semoule-mais')
        group by i.slug`,
     );
     expect(rows).toEqual([{ slug: "farine", n: expect.any(Number) }]);
@@ -224,5 +224,12 @@ describe("farines", () => {
       { slug: "aloo-paratha-pommes-de-terre-yaourt", farines: "farine-complete" },
       { slug: "kathi-roll-poulet-chapati-oignon", farines: "farine-complete" },
     ]);
+    const amerique = await pool.query(
+      `select string_agg(i.slug, ',' order by i.slug) farines from public.recipe_ingredients ri
+       join public.ingredients i on i.id = ri.ingredient_id
+       join public.recipes r on r.id = ri.recipe_id
+       where r.slug = 'shrimp-and-grits-crevettes-semoule-mais' and i.slug like 'farine%'`,
+    );
+    expect(amerique.rows).toEqual([{ farines: "farine-mais" }]);
   });
 });
