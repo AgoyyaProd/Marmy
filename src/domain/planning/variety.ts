@@ -62,6 +62,8 @@ const FAMILY_BY_SLUG: Record<string, string> = {
   moule: "proteine:poisson",
   morue: "proteine:poisson",
   encornet: "proteine:poisson",
+  poulpe: "proteine:poisson",
+  palourde: "proteine:poisson",
   carpe: "proteine:poisson",
   haddock: "proteine:poisson",
   bonite: "proteine:poisson",
@@ -99,6 +101,7 @@ const FAMILY_BY_PREFIX: readonly (readonly [string, string])[] = [
   ["veau", "proteine:boeuf"],
   ["porc", "proteine:porc"],
   ["agneau", "proteine:agneau"],
+  ["chevreau", "proteine:agneau"],
 ];
 
 /** Famille d'un ingrédient (null : ne compte pas pour la variété). */

@@ -51,6 +51,18 @@ TAGS = lot1.TAGS | {"boulangerie", "monde", "express", "anti-gaspi", "lunch-box"
 # Ingrédients ajoutés après les premiers lots (migrations 0040 et suivantes) : à compléter ici
 # quand une migration en ajoute. Sert seulement à valider les lignes des recettes.
 LATER = {
+    "chevreau": {"dim": "mass", "density": False, "piece": False},
+    "poulpe": {"dim": "mass", "density": False, "piece": False},
+    "palourde": {"dim": "mass", "density": False, "piece": False},
+    "vermicelle-patate-douce": {"dim": "mass", "density": False, "piece": False},
+    "feuille-combava": {"dim": "mass", "density": False, "piece": False},
+    "galanga": {"dim": "mass", "density": False, "piece": False},
+    "smen": {"dim": "mass", "density": False, "piece": False},
+    "poudre-massale": {"dim": "mass", "density": False, "piece": False},
+    "pate-crevette": {"dim": "mass", "density": False, "piece": False},
+    "guascas": {"dim": "mass", "density": False, "piece": False},
+    "ginseng": {"dim": "mass", "density": False, "piece": False},
+    "jujube": {"dim": "mass", "density": False, "piece": False},
     "rhum": {"dim": "volume", "density": True, "piece": False},
     "kecap-manis": {"dim": "mass", "density": False, "piece": False},
     "riz-gluant": {"dim": "mass", "density": False, "piece": False},

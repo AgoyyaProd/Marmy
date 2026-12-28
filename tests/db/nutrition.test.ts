@@ -38,12 +38,19 @@ describe("valeurs nutritionnelles (Ciqual)", () => {
       // Farine multi-céréales : mélange variable selon la marque, aucun aliment Ciqual.
       "farine-multicereales",
       "fenugrec-feuille",
+      "feuille-combava",
       "feuille-dachine",
       "feuille-manioc",
       "feuille-ndole",
+      // Feuilles de combava, galanga, ginseng, guascas, jujubes séchées, pâte de crevettes,
+      // poudre de massalé, smen : trop peu de produits Open Food Facts (0164).
+      "galanga",
+      "ginseng",
       "graine-moutarde",
       "grelos",
+      "guascas",
       "injera",
+      "jujube",
       // Mélange riz-blé-sarrasin : composition variable selon la marque, aucun aliment Ciqual.
       "melange-cereales",
       // Moules pesées avec leur coquille, poulet entier avec sa carcasse : valeur non comparable.
@@ -51,6 +58,7 @@ describe("valeurs nutritionnelles (Ciqual)", () => {
       // Pâte d'achiote : trois produits seulement sur Open Food Facts (0157).
       "pate-achiote",
       "pate-aji-amarillo",
+      "pate-crevette",
       // Piments séchés ancho et guajillo : absents de Ciqual, produits Open Food Facts trop
       // disparates (0157).
       "piment-ancho",
@@ -58,12 +66,14 @@ describe("valeurs nutritionnelles (Ciqual)", () => {
       // Poivre du Sichuan : une seule fiche Open Food Facts complète (0162).
       "poivre-sichuan",
       "poudre-colombo",
+      "poudre-massale",
       "poulet-entier",
       // Salsa Lizano : sept produits aux valeurs incohérentes sur Open Food Facts (0157).
       "salsa-lizano",
       // Sauce piquante au piment de Cayenne : catégorie Open Food Facts trop large, sauces
       // sucrées comprises (0160, revu en 0162).
       "sauce-piquante",
+      "smen",
       "sumac",
       // Tomatilles fraîches : absentes de Ciqual (0157).
       "tomatille",
