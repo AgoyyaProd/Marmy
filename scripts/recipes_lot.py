@@ -51,6 +51,13 @@ TAGS = lot1.TAGS | {"boulangerie", "monde", "express", "anti-gaspi", "lunch-box"
 # Ingrédients ajoutés après les premiers lots (migrations 0040 et suivantes) : à compléter ici
 # quand une migration en ajoute. Sert seulement à valider les lignes des recettes.
 LATER = {
+    "rhum": {"dim": "volume", "density": True, "piece": False},
+    "kecap-manis": {"dim": "mass", "density": False, "piece": False},
+    "riz-gluant": {"dim": "mass", "density": False, "piece": False},
+    "citron-confit": {"dim": "mass", "density": False, "piece": False},
+    "pate-aji-amarillo": {"dim": "mass", "density": False, "piece": False},
+    "citronnelle": {"dim": "mass", "density": False, "piece": False},
+    "eau-fleur-oranger": {"dim": "mass", "density": False, "piece": False},
     "crabe": {"dim": "mass", "density": False, "piece": False},
     "maquereau-fume": {"dim": "mass", "density": False, "piece": False},
     "niebe": {"dim": "mass", "density": False, "piece": False},
@@ -340,14 +347,31 @@ def new_ingredient_sql(q, NEW_INGREDIENTS):
             ") as v(slug, allergen) join public.ingredients i on i.slug = v.slug;",
             "",
         ]
-    out += [
-        "-- Prix : pas de catégorie Open Prices vérifiée, saisie manuelle uniquement.",
-        "insert into public.ingredient_price_sources (ingredient_id, kind, tags, approximate)",
-        "select i.id, 'none', array[]::text[], false from (values",
-        ",\n".join(sources),
-        ") as v(slug) join public.ingredients i on i.slug = v.slug;",
-        "",
-    ]
+    priced = {k: v["price"] for k, v in NEW_INGREDIENTS.items() if v.get("price")}
+    if not priced:
+        out += [
+            "-- Prix : pas de catégorie Open Prices vérifiée, saisie manuelle uniquement.",
+            "insert into public.ingredient_price_sources (ingredient_id, kind, tags, approximate)",
+            "select i.id, 'none', array[]::text[], false from (values",
+            ",\n".join(sources),
+            ") as v(slug) join public.ingredients i on i.slug = v.slug;",
+            "",
+        ]
+    else:
+        rows = []
+        for slug in NEW_INGREDIENTS:
+            kind, tags, approx = priced.get(slug, ("none", [], False))
+            arr = ", ".join(q(t) for t in tags)
+            rows.append(f"  ({q(slug)}, {q(kind)}, array[{arr}]::text[], {'true' if approx else 'false'})")
+        out += [
+            "-- Prix : catégorie Open Prices vérifiée (relevés en France, hors promotion, 365 jours),",
+            "-- sinon saisie manuelle uniquement.",
+            "insert into public.ingredient_price_sources (ingredient_id, kind, tags, approximate)",
+            "select i.id, v.kind, v.tags, v.approximate from (values",
+            ",\n".join(rows),
+            ") as v(slug, kind, tags, approximate) join public.ingredients i on i.slug = v.slug;",
+            "",
+        ]
     if nutrition:
         out += [
             "-- Valeurs nutritionnelles pour 100 g (Anses, table Ciqual 2025, licence ouverte Etalab).",

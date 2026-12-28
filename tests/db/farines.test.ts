@@ -100,7 +100,8 @@ describe("farines", () => {
            'feroce-avocat-morue-farine-manioc',
            'kathi-roll-poulet-chapati-oignon',
            'aloo-paratha-pommes-de-terre-yaourt', 'shrimp-and-grits-crevettes-semoule-mais',
-           'sbrisolona-amandes-farine-mais', 'castagnaccio-chataigne-pignons-noix-romarin')
+           'sbrisolona-amandes-farine-mais', 'castagnaccio-chataigne-pignons-noix-romarin',
+           'mhalbi-creme-riz-cannelle')
        group by i.slug`,
     );
     expect(rows).toEqual([{ slug: "farine", n: expect.any(Number) }]);

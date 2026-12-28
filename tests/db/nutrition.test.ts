@@ -27,10 +27,14 @@ describe("valeurs nutritionnelles (Ciqual)", () => {
       // Citrons séchés, feuilles de fenugrec, sumac et grelos : absents de Ciqual, trop peu
       // de produits Open Food Facts (0159, revu en 0162).
       "citron-seche",
+      // Citronnelle fraîche, eau de fleur d'oranger, pâte d'ají amarillo : produits Open Food
+      // Facts séchés, trop peu nombreux ou absents (0163).
+      "citronnelle",
       // Dashi en poudre, doubanjiang : produits Open Food Facts trop disparates (bouillons
       // prêts) ou trop peu nombreux (0158, revu en 0162).
       "dashi",
       "doubanjiang",
+      "eau-fleur-oranger",
       // Farine multi-céréales : mélange variable selon la marque, aucun aliment Ciqual.
       "farine-multicereales",
       "fenugrec-feuille",
@@ -46,6 +50,7 @@ describe("valeurs nutritionnelles (Ciqual)", () => {
       "moule",
       // Pâte d'achiote : trois produits seulement sur Open Food Facts (0157).
       "pate-achiote",
+      "pate-aji-amarillo",
       // Piments séchés ancho et guajillo : absents de Ciqual, produits Open Food Facts trop
       // disparates (0157).
       "piment-ancho",
