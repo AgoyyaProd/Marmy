@@ -100,7 +100,7 @@ describe("farines", () => {
            'feroce-avocat-morue-farine-manioc', 'sopes-chorizo-haricots-salade',
            'champurrado-chocolat-mais-cannelle', 'kathi-roll-poulet-chapati-oignon',
            'aloo-paratha-pommes-de-terre-yaourt', 'shrimp-and-grits-crevettes-semoule-mais',
-           'sbrisolona-amandes-farine-mais', 'castagnaccio-farine-chataigne-raisins-noix')
+           'sbrisolona-amandes-farine-mais', 'castagnaccio-chataigne-pignons-noix-romarin')
        group by i.slug`,
     );
     expect(rows).toEqual([{ slug: "farine", n: expect.any(Number) }]);
@@ -236,12 +236,12 @@ describe("farines", () => {
       `select r.slug, string_agg(i.slug, ',' order by i.slug) farines from public.recipe_ingredients ri
        join public.ingredients i on i.id = ri.ingredient_id
        join public.recipes r on r.id = ri.recipe_id
-       where r.slug in ('sbrisolona-amandes-farine-mais', 'castagnaccio-farine-chataigne-raisins-noix')
+       where r.slug in ('sbrisolona-amandes-farine-mais', 'castagnaccio-chataigne-pignons-noix-romarin')
          and i.slug like 'farine%'
        group by r.slug order by r.slug`,
     );
     expect(italie.rows).toEqual([
-      { slug: "castagnaccio-farine-chataigne-raisins-noix", farines: "farine-chataigne" },
+      { slug: "castagnaccio-chataigne-pignons-noix-romarin", farines: "farine-chataigne" },
       { slug: "sbrisolona-amandes-farine-mais", farines: "farine,farine-mais" },
     ]);
   });

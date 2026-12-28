@@ -39,6 +39,11 @@ def existing_slugs(lot):
         for n in range(2, lot)
         for m in re.finditer(r'^recipe\("([a-z0-9-]+)"',
                              (ROOT / f"scripts/data/recipes-lot{n}.py").read_text(encoding="utf-8"), re.M)
+    } | {
+        # Slugs donnés par les corrections de recettes publiées (scripts/recipes_fix.py).
+        m.group(1)
+        for p in sorted((ROOT / "scripts/data").glob("recipes-fix*.py"))
+        for m in re.finditer(r'^recipe\("([a-z0-9-]+)"', p.read_text(encoding="utf-8"), re.M)
     }
 TAGS = lot1.TAGS | {"boulangerie", "monde", "express", "anti-gaspi", "lunch-box", "peu-de-vaisselle",
                     "flemme", "sale", "boisson"}
@@ -46,6 +51,14 @@ TAGS = lot1.TAGS | {"boulangerie", "monde", "express", "anti-gaspi", "lunch-box"
 # Ingrédients ajoutés après les premiers lots (migrations 0040 et suivantes) : à compléter ici
 # quand une migration en ajoute. Sert seulement à valider les lignes des recettes.
 LATER = {
+    "marsala": {"dim": "volume", "density": True, "piece": False},
+    "pignon": {"dim": "mass", "density": False, "piece": False},
+    "romarin": {"dim": "mass", "density": False, "piece": False},
+    "biscuit-cuillere": {"dim": "mass", "density": False, "piece": False},
+    "amaretti": {"dim": "mass", "density": False, "piece": False},
+    "cafe": {"dim": "volume", "density": True, "piece": False},
+    "glace-vanille": {"dim": "mass", "density": False, "piece": False},
+    "gelatine": {"dim": "mass", "density": False, "piece": False},
     "confiture-cerise": {"dim": "mass", "density": False, "piece": False},
     "confiture-lait": {"dim": "mass", "density": False, "piece": False},
     "confiture-framboise": {"dim": "mass", "density": False, "piece": False},
@@ -278,15 +291,8 @@ def new_ingredient_sql(q, NEW_INGREDIENTS):
     return out
 
 
-def run(lot, migration, ordinal, summary, new_ingredients=None,
-        proteins="au moins 20 g de protéines par part"):
-    """Écrit sur la sortie standard la migration SQL du lot `lot`.
-
-    `ordinal` : « vingt-troisième » ; `summary` : thème du lot, en minuscules.
-    """
-    NEW_INGREDIENTS = new_ingredients or {}
-    R = read_lot(lot)
-    generator = Path(sys.argv[0]).name
+def known_ingredients(NEW_INGREDIENTS):
+    """Ingrédients du référentiel connus du validateur, plus ceux qu'ajoute la migration."""
     ingredients = {**lot1.load_ingredients(), **lot2.VARIANTS, **LATER}
     for slug, n in lot5.NEW_INGREDIENTS.items():
         ingredients[slug] = {"dim": n["dim"], "density": n["density"] is not None,
@@ -296,8 +302,12 @@ def run(lot, migration, ordinal, summary, new_ingredients=None,
         assert slug not in ingredients or slug in LATER, slug
         ingredients[slug] = {"dim": n["dim"], "density": n["density"] is not None,
                              "piece": n["piece"] is not None}
+    return ingredients
+
+
+def build_rows(R, ingredients, seen):
+    """Valide les recettes et renvoie les lignes VALUES des recettes, ingrédients et étapes."""
     q = lot1.q
-    seen = existing_slugs(lot)
     recipe_rows, ing_rows, step_rows = [], [], []
     for r in R:
         if r["slug"] in seen:
@@ -329,6 +339,21 @@ def run(lot, migration, ordinal, summary, new_ingredients=None,
                            f"{r['servings']}, {r['prep']}, {r['cook']}, {tags})")
         for i, step in enumerate(r["steps"], start=1):
             step_rows.append(f"  ({q(r['slug'])}, {i}, {q(step)})")
+
+    return recipe_rows, ing_rows, step_rows
+
+
+def run(lot, migration, ordinal, summary, new_ingredients=None,
+        proteins="au moins 20 g de protéines par part"):
+    """Écrit sur la sortie standard la migration SQL du lot `lot`.
+
+    `ordinal` : « vingt-troisième » ; `summary` : thème du lot, en minuscules.
+    """
+    NEW_INGREDIENTS = new_ingredients or {}
+    R = read_lot(lot)
+    generator = Path(sys.argv[0]).name
+    q = lot1.q
+    recipe_rows, ing_rows, step_rows = build_rows(R, known_ingredients(NEW_INGREDIENTS), existing_slugs(lot))
 
     slugs = ", ".join(q(r["slug"]) for r in R)
     out = [
