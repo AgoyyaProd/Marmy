@@ -17,8 +17,15 @@ describe("valeurs nutritionnelles (Ciqual)", () => {
     expect(rows.map((r) => r.slug)).toEqual([
       // Anis étoilé et poivre du Sichuan : épices absentes de Ciqual (0158).
       "anis-etoile",
+      // Berbéré, injera, poudre à colombo : trop peu de produits Open Food Facts, ou des
+      // produits différents (chips d'injera) (0161).
+      "berbere",
       // Bœuf séché salé du Brésil : absent de Ciqual, trop peu de produits Open Food Facts (0157).
       "boeuf-carne-seca",
+      // Feuilles de bois d'Inde, brèdes mafane, feuilles de dachine, de manioc et de ndolé,
+      // graines de moutarde : absentes de Ciqual et d'Open Food Facts (0161).
+      "bois-inde",
+      "bredes-mafane",
       "ciboulette",
       // Citrons séchés, feuilles de fenugrec, sumac, mousserons et grelos : absents de Ciqual,
       // trop peu de produits Open Food Facts (0159).
@@ -31,9 +38,14 @@ describe("valeurs nutritionnelles (Ciqual)", () => {
       // Farine multi-céréales : mélange variable selon la marque, aucun aliment Ciqual.
       "farine-multicereales",
       "fenugrec-feuille",
+      "feuille-dachine",
+      "feuille-manioc",
+      "feuille-ndole",
       // Feuilles de riz : absentes de Ciqual (ses galettes de riz sont du riz soufflé).
       "feuille-riz",
+      "graine-moutarde",
       "grelos",
+      "injera",
       // Mélange riz-blé-sarrasin : composition variable selon la marque, aucun aliment Ciqual.
       "melange-cereales",
       "moule",
@@ -47,6 +59,7 @@ describe("valeurs nutritionnelles (Ciqual)", () => {
       "piment-guajillo",
       "piment-poblano",
       "poivre-sichuan",
+      "poudre-colombo",
       "poulet-entier",
       // Salsa Lizano : sept produits aux valeurs incohérentes sur Open Food Facts (0157).
       "salsa-lizano",
