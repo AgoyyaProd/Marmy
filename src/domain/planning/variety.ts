@@ -65,6 +65,8 @@ const FAMILY_BY_SLUG: Record<string, string> = {
   "haricot-blanc": "proteine:legumineuses",
   "haricot-noir": "proteine:legumineuses",
   feve: "proteine:legumineuses",
+  "haricot-azuki": "proteine:legumineuses",
+  "lentille-urad": "proteine:legumineuses",
   falafel: "proteine:legumineuses",
   tofu: "proteine:vegetale",
   "boulettes-vegetales": "proteine:vegetale",

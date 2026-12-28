@@ -15,9 +15,16 @@ describe("valeurs nutritionnelles (Ciqual)", () => {
        where n.ingredient_id is null and i.household_id is null order by 1`,
     );
     expect(rows.map((r) => r.slug)).toEqual([
+      // Anis étoilé et poivre du Sichuan : épices absentes de Ciqual (0158).
+      "anis-etoile",
       // Bœuf séché salé du Brésil : absent de Ciqual, trop peu de produits Open Food Facts (0157).
       "boeuf-carne-seca",
       "ciboulette",
+      // Dashi en poudre, doenjang, doubanjiang : produits Open Food Facts trop disparates
+      // (bouillons prêts, ragoûts) ou trop peu nombreux (0158).
+      "dashi",
+      "doenjang",
+      "doubanjiang",
       // Farine multi-céréales : mélange variable selon la marque, aucun aliment Ciqual.
       "farine-multicereales",
       // Feuilles de riz : absentes de Ciqual (ses galettes de riz sont du riz soufflé).
@@ -33,6 +40,7 @@ describe("valeurs nutritionnelles (Ciqual)", () => {
       "piment-ancho",
       "piment-guajillo",
       "piment-poblano",
+      "poivre-sichuan",
       "poulet-entier",
       // Salsa Lizano : sept produits aux valeurs incohérentes sur Open Food Facts (0157).
       "salsa-lizano",
