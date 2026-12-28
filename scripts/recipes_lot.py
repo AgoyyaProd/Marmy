@@ -207,6 +207,10 @@ def new_ingredient_sql(q, NEW_INGREDIENTS):
         aliases += [f"  ({q(a)}, {q(slug)})" for a in n["aliases"]]
         allergens += [f"  ({q(slug)}, {q(a)})" for a in n["allergens"]]
         sources.append(f"  ({q(slug)})")
+        if n.get("no_nutrition"):
+            # Ni Ciqual ni assez de produits Open Food Facts : pas compté dans les valeurs
+            # nutritionnelles plutôt qu'estimé (comme les tomates séchées, 0064).
+            continue
         if "off" in n:
             # Absent de Ciqual : médiane Open Food Facts (0137), avec sa note de provenance.
             *vals, note = n["off"]

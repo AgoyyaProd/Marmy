@@ -27,6 +27,7 @@ const FAMILY_BY_SLUG: Record<string, string> = {
   boulgour: "feculent:cereales",
   quinoa: "feculent:cereales",
   tortilla: "base:galette",
+  "tortilla-mais": "base:galette",
   pain: "base:pain",
   "pain-bretzel": "base:pain",
   "pain-de-mie": "base:pain",

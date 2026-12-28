@@ -15,6 +15,8 @@ describe("valeurs nutritionnelles (Ciqual)", () => {
        where n.ingredient_id is null and i.household_id is null order by 1`,
     );
     expect(rows.map((r) => r.slug)).toEqual([
+      // Bœuf séché salé du Brésil : absent de Ciqual, trop peu de produits Open Food Facts (0157).
+      "boeuf-carne-seca",
       "ciboulette",
       // Farine multi-céréales : mélange variable selon la marque, aucun aliment Ciqual.
       "farine-multicereales",
@@ -23,9 +25,20 @@ describe("valeurs nutritionnelles (Ciqual)", () => {
       // Mélange riz-blé-sarrasin : composition variable selon la marque, aucun aliment Ciqual.
       "melange-cereales",
       "moule",
+      // Pâte d'achiote : trois produits seulement sur Open Food Facts (0157).
+      "pate-achiote",
       "pate-curry",
+      // Piments séchés ancho et guajillo, poblano frais : absents de Ciqual, produits
+      // Open Food Facts trop disparates (0157).
+      "piment-ancho",
+      "piment-guajillo",
+      "piment-poblano",
       "poulet-entier",
+      // Salsa Lizano : sept produits aux valeurs incohérentes sur Open Food Facts (0157).
+      "salsa-lizano",
       "tomate-sechee",
+      // Tomatilles fraîches : absentes de Ciqual (0157).
+      "tomatille",
     ]);
   });
 

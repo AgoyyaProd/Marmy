@@ -97,8 +97,8 @@ describe("farines", () => {
            'banh-xeo-crepe-crevettes-porc', 'karantika-flan-pois-chiche-salade',
            'nyama-choma-ugali-kachumbari', 'sukuma-wiki-ugali-oeufs', 'amiwo-pate-mais-rouge-poulet',
            'shiro-wat-pois-chiches-oeufs', 'karjalanpiirakka-riz-beurre-oeuf',
-           'feroce-avocat-morue-farine-manioc', 'sopes-chorizo-haricots-salade',
-           'champurrado-chocolat-mais-cannelle', 'kathi-roll-poulet-chapati-oignon',
+           'feroce-avocat-morue-farine-manioc',
+           'kathi-roll-poulet-chapati-oignon',
            'aloo-paratha-pommes-de-terre-yaourt', 'shrimp-and-grits-crevettes-semoule-mais',
            'sbrisolona-amandes-farine-mais', 'castagnaccio-chataigne-pignons-noix-romarin')
        group by i.slug`,
@@ -209,10 +209,8 @@ describe("farines", () => {
          and i.slug like 'farine%'
        group by r.slug order by r.slug`,
     );
-    expect(mexique.rows).toEqual([
-      { slug: "champurrado-chocolat-mais-cannelle", farines: "farine-mais" },
-      { slug: "sopes-chorizo-haricots-salade", farines: "farine-mais" },
-    ]);
+    // Depuis 0157, sopes et champurrado sont à la masa harina (maïs nixtamalisé), pas une farine.
+    expect(mexique.rows).toEqual([]);
     const inde = await pool.query(
       `select r.slug, string_agg(i.slug, ',' order by i.slug) farines from public.recipe_ingredients ri
        join public.ingredients i on i.id = ri.ingredient_id
