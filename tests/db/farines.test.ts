@@ -229,7 +229,8 @@ describe("farines", () => {
        join public.recipes r on r.id = ri.recipe_id
        where r.slug = 'shrimp-and-grits-crevettes-semoule-mais' and i.slug like 'farine%'`,
     );
-    expect(amerique.rows).toEqual([{ farines: "farine-mais" }]);
+    // Depuis 0160, le shrimp and grits est aux grits (maïs concassé), sans farine.
+    expect(amerique.rows).toEqual([{ farines: null }]);
     const italie = await pool.query(
       `select r.slug, string_agg(i.slug, ',' order by i.slug) farines from public.recipe_ingredients ri
        join public.ingredients i on i.id = ri.ingredient_id

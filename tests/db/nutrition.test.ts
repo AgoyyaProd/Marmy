@@ -50,6 +50,8 @@ describe("valeurs nutritionnelles (Ciqual)", () => {
       "poulet-entier",
       // Salsa Lizano : sept produits aux valeurs incohérentes sur Open Food Facts (0157).
       "salsa-lizano",
+      // Sauce piquante au piment de Cayenne : trois produits seulement sur Open Food Facts (0160).
+      "sauce-piquante",
       "sumac",
       "tomate-sechee",
       // Tomatilles fraîches : absentes de Ciqual (0157).
