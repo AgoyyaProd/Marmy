@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { PlanActionButton } from "@/components/planner/entry-action";
+import { PickButton } from "@/components/planner/recipe-picker";
 import { SideCookButton } from "@/components/planner/side-cook-button";
 import { RecipeVisual } from "@/components/recipes/recipe-visual";
 import { Badge } from "@/components/ui/badge";
 import { iconButtonClasses } from "@/components/ui/button";
-import { ClockIcon, CloseIcon, PlusIcon, ShuffleIcon } from "@/components/ui/icons";
+import { ClockIcon, CloseIcon, PlusIcon, SearchIcon, ShuffleIcon } from "@/components/ui/icons";
 import { EXTRA_LABEL, type ExtraKind } from "@/domain/planning/extras";
 import { formatCents } from "@/domain/money";
 import { formatDay } from "@/lib/week";
@@ -13,8 +14,9 @@ import { fillExtraAction, removeSideAction } from "@/server/modules/planning/sid
 
 /**
  * Cases petit-déj et dessert du menu (voir domain/planning/extras.ts). Une recette « à côté »
- * rattachée à un jour : « Changer » en tire une autre, la croix la retire, « C'est prêt » la
- * cuisine. Une case vide cochée dans la semaine type propose « + Petit-déj » / « + Dessert ».
+ * rattachée à un jour : « Changer » en tire une autre, « Chercher » la choisit parmi les
+ * recettes du type, la croix la retire, « C'est prêt » la cuisine. Une case vide cochée dans
+ * la semaine type propose « Au hasard » ou « Chercher ».
  */
 
 const WHAT: Record<ExtraKind, string> = {
@@ -45,17 +47,37 @@ export function ExtraCell({
   const extra = extraAt(page, day, kind);
   if (extra) return <ExtraCard extra={extra} page={page} layout={layout} />;
   const planned = extraPlanned(page, day, kind);
+  if (planned) {
+    return (
+      <div className="border-accent/60 text-accent-strong flex min-h-12 w-full items-center justify-center gap-1 rounded-xl border border-dashed text-sm font-semibold lg:flex-col">
+        <PlanActionButton
+          action={fillExtraAction}
+          fields={{ week: page.weekStart, day, kind }}
+          label={`Ajouter ${WHAT[kind]} au hasard pour ${formatDay(day)}`}
+          pendingLabel="Tirage…"
+          className="hover:bg-accent-soft flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-2"
+        >
+          <ShuffleIcon size={16} />
+          Au hasard
+        </PlanActionButton>
+        <PickButton
+          target={{ mode: "extra", day, kind, label: formatDay(day), replacing: null }}
+          label={`Chercher ${WHAT[kind]} pour ${formatDay(day)}`}
+          className="hover:text-brand flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-2"
+        >
+          <SearchIcon size={16} />
+          Chercher
+        </PickButton>
+      </div>
+    );
+  }
   return (
     <PlanActionButton
       action={fillExtraAction}
       fields={{ week: page.weekStart, day, kind }}
       label={`Ajouter ${WHAT[kind]} au hasard pour ${formatDay(day)}`}
       pendingLabel="Tirage…"
-      className={
-        planned
-          ? "border-accent/60 text-accent-strong hover:bg-accent-soft flex min-h-12 w-full items-center justify-center gap-1 rounded-xl border border-dashed text-sm font-semibold"
-          : "text-muted hover:text-accent-strong hover:border-border-strong focus-visible:border-border-strong flex min-h-12 w-full items-center justify-center gap-1 rounded-xl border border-transparent text-xs opacity-0 transition hover:opacity-100 focus-visible:opacity-100"
-      }
+      className="text-muted hover:text-accent-strong hover:border-border-strong focus-visible:border-border-strong flex min-h-12 w-full items-center justify-center gap-1 rounded-xl border border-transparent text-xs opacity-0 transition hover:opacity-100 focus-visible:opacity-100"
     >
       <PlusIcon size={14} />
       {EXTRA_LABEL[kind]}
@@ -89,6 +111,26 @@ function ExtraCard({
       <ShuffleIcon size={tile ? 16 : 19} />
       {tile ? "Changer" : null}
     </PlanActionButton>
+  );
+  const search = (
+    <PickButton
+      target={{
+        mode: "extra",
+        day: extra.day!,
+        kind,
+        label: formatDay(extra.day!),
+        replacing: extra.title,
+      }}
+      label={`Chercher une autre recette à la place de « ${extra.title} »`}
+      className={
+        tile
+          ? "text-brand inline-flex min-h-8 items-center gap-1 self-start text-xs font-semibold hover:underline"
+          : iconButtonClasses("text-brand hover:border-brand")
+      }
+    >
+      <SearchIcon size={tile ? 13 : 19} />
+      {tile ? "Chercher" : null}
+    </PickButton>
   );
   const remove = (
     <form action={removeSideAction} className="contents">
@@ -160,10 +202,12 @@ function ExtraCard({
         ) : extra.day! <= page.today ? (
           <SideCookButton sideId={extra.id} servings={extra.servings} formKey={page.newKey()} />
         ) : null}
+        {tile && !extra.cooked ? search : null}
       </div>
       {!tile && !extra.cooked ? (
         <div className="flex shrink-0 flex-col items-center gap-1 self-center">
           {change}
+          {search}
           {remove}
         </div>
       ) : null}

@@ -71,6 +71,37 @@ describe("petits-déjeuners et desserts", () => {
     expect(pickExtras({ ...base, cells, pools: { ...pools, dessert: [] } })).toEqual([]);
   });
 
+  it("l'objectif de protéines des plats ne fait pas revenir les mêmes petits-déjeuners", () => {
+    const pool = ["a", "b", "c", "d", "e"].map((id) => ({
+      ...candidate(id),
+      proteinPerServing: id === "a" ? 35 : 8,
+    }));
+    const cells = [{ day: "2027-01-02", kind: "breakfast" as const }];
+    let a = 0;
+    for (let seed = 0; seed < 400; seed++) {
+      const [p] = pickExtras({
+        ...base,
+        seed,
+        cells,
+        pools: { ...pools, breakfast: pool },
+        profile: { proteinTargetG: 30 },
+      });
+      if (p!.recipeId === "a") a++;
+    }
+    // Une chance sur cinq environ, et non plus de deux fois et demie plus que les autres.
+    expect(a / 400).toBeLessThan(0.3);
+  });
+
+  it("un petit-déjeuner écarté avec « Changer » revient moins souvent", () => {
+    const cells = [{ day: "2027-01-02", kind: "breakfast" as const }];
+    let pancakes = 0;
+    for (let seed = 0; seed < 300; seed++) {
+      const [p] = pickExtras({ ...base, seed, cells, skippedRecipeIds: ["pancakes"] });
+      if (p!.recipeId === "pancakes") pancakes++;
+    }
+    expect(pancakes / 300).toBeLessThan(0.25);
+  });
+
   it("évite la recette qu'on change quand c'est possible", () => {
     const cells = [{ day: "2027-01-03", kind: "dessert" as const }];
     for (let seed = 0; seed < 20; seed++) {

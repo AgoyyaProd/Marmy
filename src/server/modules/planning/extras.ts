@@ -1,6 +1,7 @@
 import "server-only";
 import {
   extraCells,
+  extraKindsOf,
   fitsBreakfastTaste,
   pickExtras,
   toExtras,
@@ -16,17 +17,71 @@ import type { PlanningCatalog } from "./catalog";
 
 type Db = Awaited<ReturnType<typeof createSupabaseServerClient>>;
 
-/** Recettes des cases petit-déj et dessert des 4 semaines précédentes. */
-async function recentExtras(db: Db, householdId: string, week: string): Promise<string[]> {
-  const { data, error } = await db
-    .from("meal_plan_sides")
-    .select("recipe_id")
-    .eq("household_id", householdId)
-    .not("kind", "is", null)
-    .gte("week_start", addDays(week, -28))
-    .lt("week_start", week);
-  if (error) throw new Error(`Lecture des petits-déj et desserts impossible : ${error.message}`);
-  return [...new Set(data.map((r) => r.recipe_id))];
+/** Semaines de mémoire des cases : écartées pendant 4 semaines, moins de chances jusqu'à 8. */
+const RECENT_WEEKS = 4;
+const HISTORY_WEEKS = 8;
+/** Écartés avec « Changer » : plus du tout proposés pendant un jour, moins pendant 4 semaines. */
+const SKIP_HARD_MS = 86_400_000;
+const SKIP_SOFT_MS = 28 * 86_400_000;
+
+interface ExtrasMemory {
+  recent: string[];
+  history: Record<string, number>;
+  skipped: string[];
+  /** Écartés ces dernières heures : « Changer » ne ramène pas celui d'avant. */
+  justSkipped: string[];
+  /** Recette de chaque case déjà remplie de la semaine (« AAAA-MM-JJ:type »). */
+  week: Map<string, string>;
+}
+
+/** Ce que le tirage des cases doit savoir : semaines passées, « Changer », semaine en cours. */
+async function extrasMemory(db: Db, householdId: string, week: string): Promise<ExtrasMemory> {
+  const now = Date.now();
+  const [sides, skips] = await Promise.all([
+    db
+      .from("meal_plan_sides")
+      .select("recipe_id, week_start, planned_on, kind")
+      .eq("household_id", householdId)
+      .not("kind", "is", null)
+      .gte("week_start", addDays(week, -7 * HISTORY_WEEKS))
+      .lte("week_start", week),
+    db
+      .from("recipe_skips")
+      .select("recipe_id, skipped_at")
+      .eq("household_id", householdId)
+      .gte("skipped_at", new Date(now - SKIP_SOFT_MS).toISOString()),
+  ]);
+  if (sides.error) {
+    throw new Error(`Lecture des petits-déj et desserts impossible : ${sides.error.message}`);
+  }
+  if (skips.error)
+    throw new Error(`Lecture des recettes écartées impossible : ${skips.error.message}`);
+  const history: Record<string, number> = {};
+  const current = new Map<string, string>();
+  for (const row of sides.data) {
+    if (row.week_start === week) {
+      if (row.planned_on && row.kind) current.set(`${row.planned_on}:${row.kind}`, row.recipe_id);
+      continue;
+    }
+    const weeks = Math.round(
+      (Date.parse(`${week}T00:00:00Z`) - Date.parse(`${row.week_start}T00:00:00Z`)) /
+        (7 * 86_400_000),
+    );
+    history[row.recipe_id] = Math.min(history[row.recipe_id] ?? Infinity, weeks);
+  }
+  return {
+    recent: Object.keys(history).filter((id) => history[id]! <= RECENT_WEEKS),
+    history,
+    skipped: [...new Set(skips.data.map((s) => s.recipe_id))],
+    justSkipped: [
+      ...new Set(
+        skips.data
+          .filter((s) => now - Date.parse(s.skipped_at) < SKIP_HARD_MS)
+          .map((s) => s.recipe_id),
+      ),
+    ],
+    week: current,
+  };
 }
 
 async function write(
@@ -65,6 +120,15 @@ async function draw(
   { catalog, people, seed, breakfastTaste }: Draw,
   excludeRecipeIds: readonly string[] = [],
 ): Promise<ExtraPick[]> {
+  const memory = await extrasMemory(db, householdId, week);
+  // Une seule case : pas une recette déjà dans une autre case de la semaine, ni une recette
+  // écartée à l'instant (sinon « Changer » fait l'aller-retour entre deux recettes).
+  const single = cells.length === 1 ? cells[0]! : null;
+  const elsewhere = single
+    ? [...memory.week]
+        .filter(([cell]) => cell !== `${single.day}:${single.kind}`)
+        .map(([, id]) => id)
+    : [];
   return pickExtras({
     cells,
     pools: {
@@ -77,8 +141,10 @@ async function draw(
     people,
     baseServings: (id) => catalog.recipes.get(id)?.baseServings ?? people,
     seed,
-    recentRecipeIds: await recentExtras(db, householdId, week),
-    excludeRecipeIds,
+    recentRecipeIds: memory.recent,
+    history: memory.history,
+    skippedRecipeIds: memory.skipped,
+    excludeRecipeIds: [...excludeRecipeIds, ...elsewhere, ...(single ? memory.justSkipped : [])],
     profile: catalog.profile,
     month: monthOf(week),
     packages: catalog.packages,
@@ -117,5 +183,43 @@ export async function fillExtraCell(
   const picks = await draw(db, householdId, week, [cell], draw0, exclude ? [exclude] : []);
   if (!picks.length) return false;
   await write(db, householdId, week, picks, false);
+  if (exclude && exclude !== picks[0]!.recipeId) {
+    // Mémoire du tirage : la recette écartée revient moins souvent ces prochaines semaines.
+    // Sans conséquence si l'écriture échoue : la case est déjà remplie.
+    await db.from("recipe_skips").insert({ household_id: householdId, recipe_id: exclude });
+  }
+  return true;
+}
+
+/** Une case : la recette choisie dans la recherche. Faux si elle n'est pas de ce type. */
+export async function setExtraCell(
+  db: Db,
+  householdId: string,
+  week: string,
+  cell: ExtraCell,
+  recipeId: string,
+  people: number,
+): Promise<boolean> {
+  const { data, error } = await db
+    .from("recipes")
+    .select("tags, servings")
+    .eq("id", recipeId)
+    .eq("status", "published")
+    .maybeSingle();
+  if (error) throw toActionError(error);
+  if (!data || !extraKindsOf(data.tags).includes(cell.kind)) return false;
+  await write(
+    db,
+    householdId,
+    week,
+    [
+      {
+        ...cell,
+        recipeId,
+        servings: Math.max(1, Math.min(40, cell.kind === "dessert" ? data.servings : people)),
+      },
+    ],
+    false,
+  );
   return true;
 }

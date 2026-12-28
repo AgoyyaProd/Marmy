@@ -10,7 +10,7 @@ import { ActionError, toActionError } from "@/server/errors";
 import { getCurrentContext } from "@/server/modules/auth/session";
 import { createSupabaseServerClient } from "@/server/supabase/server";
 import { loadPlanningCatalog } from "./catalog";
-import { fillExtraCell } from "./extras";
+import { fillExtraCell, setExtraCell } from "./extras";
 import type { PlannerState } from "./schema";
 
 /**
@@ -191,6 +191,46 @@ export async function fillExtraAction(
   } catch (error) {
     if (error instanceof ActionError) return { status: "error", message: error.message };
     console.error("Case petit-déj ou dessert en échec", error);
+    return { status: "error", message: "Une erreur est survenue. Réessaie dans un instant." };
+  }
+}
+
+const pickExtraSchema = z.object({
+  week: z.string().refine(isMonday),
+  day: z.iso.date(),
+  kind: z.enum(["breakfast", "drink", "dessert"]),
+  recipeId: z.uuid(),
+});
+
+/** Case petit-déj, boisson ou dessert : la recette choisie dans la recherche. */
+export async function pickExtraAction(
+  _prev: PlannerState,
+  formData: FormData,
+): Promise<PlannerState> {
+  const { household } = await getCurrentContext();
+  if (!household) return { status: "error", message: "Aucun foyer actif." };
+  const parsed = pickExtraSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { status: "error", message: "Formulaire expiré, recharge la page." };
+  const { week, day, kind, recipeId } = parsed.data;
+  if (day < week || day > addDays(week, 6)) {
+    return { status: "error", message: "Formulaire expiré, recharge la page." };
+  }
+  try {
+    const supabase = await createSupabaseServerClient();
+    const done = await setExtraCell(
+      supabase,
+      household.id,
+      week,
+      { day, kind },
+      recipeId,
+      household.people_count,
+    );
+    if (!done) return { status: "error", message: "Cette recette ne va pas dans cette case." };
+    refresh();
+    return { status: "success", message: "" };
+  } catch (error) {
+    if (error instanceof ActionError) return { status: "error", message: error.message };
+    console.error("Choix d'un petit-déj ou d'un dessert en échec", error);
     return { status: "error", message: "Une erreur est survenue. Réessaie dans un instant." };
   }
 }

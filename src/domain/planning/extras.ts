@@ -78,9 +78,13 @@ export interface ExtraPickRequest {
   /** Parts de la recette telle qu'écrite : un dessert est une fournée pour le foyer. */
   baseServings: (recipeId: string) => number;
   seed: number;
-  /** Recettes de ces cases ces dernières semaines : moins de chances d'être retirées. */
+  /** Recettes de ces cases ces 4 dernières semaines : écartées tant qu'il reste d'autres choix. */
   recentRecipeIds?: readonly string[];
-  /** Recettes à éviter (celle qu'on change). */
+  /** Semaines écoulées depuis la dernière fois en case (1 à 8) : moins de chances. */
+  history?: Readonly<Record<string, number>>;
+  /** Écartées récemment avec « Changer » : moins de chances. */
+  skippedRecipeIds?: readonly string[];
+  /** Recettes à éviter (celle qu'on change, celles déjà dans la semaine). */
   excludeRecipeIds?: readonly string[];
   profile?: PlanRequest["profile"];
   month?: number;
@@ -96,6 +100,8 @@ export interface ExtraPick extends ExtraCell {
  * Tire une recette par case, comme les plats (mêmes poids : garde-manger, favoris, saison,
  * variété, mémoire), chaque type dans sa liste. Pas deux fois la même recette dans la semaine
  * tant que la liste suffit ; ensuite on reprend depuis le début. Déterministe pour une graine.
+ * L'objectif de protéines par part vaut pour les plats : il ne pèse pas ici, sinon les
+ * quelques petits-déjeuners très protéinés revenaient toutes les semaines.
  */
 export function pickExtras(req: ExtraPickRequest): ExtraPick[] {
   const out: ExtraPick[] = [];
@@ -112,7 +118,9 @@ export function pickExtras(req: ExtraPickRequest): ExtraPick[] {
       budgetCents: null,
       locked: [],
       recentRecipeIds: req.recentRecipeIds,
-      profile: req.profile,
+      history: req.history,
+      skippedRecipeIds: req.skippedRecipeIds,
+      profile: req.profile ? { ...req.profile, proteinTargetG: null } : undefined,
       month: req.month,
       packages: req.packages,
       seed: (req.seed + k * 7919) % 2 ** 30,

@@ -14,9 +14,10 @@ import {
 import { RecipeVisual } from "@/components/recipes/recipe-visual";
 import { CloseIcon, ClockIcon, HeartIcon, SearchIcon } from "@/components/ui/icons";
 import { formatCents } from "@/domain/money";
+import { extraKindsOf, type ExtraKind } from "@/domain/planning/extras";
 import { filterChoices } from "@/domain/planning/pick";
 import { pickAddAction, pickEntryAction } from "@/server/modules/planning/actions";
-import { addSideAction } from "@/server/modules/planning/sides-actions";
+import { addSideAction, pickExtraAction } from "@/server/modules/planning/sides-actions";
 import { idlePlanner, type PlannerState } from "@/server/modules/planning/schema";
 
 export interface PickerChoice {
@@ -37,7 +38,34 @@ export type PickTarget =
   | { mode: "replace"; position: number; title: string }
   | { mode: "add"; slot: string; label: string }
   /** Recette « à côté » des repas (pain, brioche…), choisie dans tout le catalogue. */
-  | { mode: "side" };
+  | { mode: "side" }
+  /** Case petit-déj, boisson ou dessert d'un jour : parmi les recettes de ce type. */
+  | { mode: "extra"; day: string; kind: ExtraKind; label: string; replacing: string | null };
+
+const EXTRA_TITLE: Record<ExtraKind, string> = {
+  breakfast: "Choisir un petit-déjeuner",
+  drink: "Choisir une boisson",
+  dessert: "Choisir un dessert",
+};
+
+const EXTRA_PLACEHOLDER: Record<ExtraKind, string> = {
+  breakfast: "Pancakes, œufs, porridge…",
+  drink: "Smoothie, chocolat chaud…",
+  dessert: "Crumble, mousse, tarte…",
+};
+
+function targetKey(target: PickTarget): string {
+  switch (target.mode) {
+    case "replace":
+      return `replace-${target.position}`;
+    case "add":
+      return `add-${target.slot}`;
+    case "extra":
+      return `extra-${target.day}-${target.kind}`;
+    default:
+      return "side";
+  }
+}
 
 const PickerContext = createContext<((target: PickTarget) => void) | null>(null);
 
@@ -72,10 +100,16 @@ export function RecipePickerProvider({
       {children}
       {target ? (
         <PickerDialog
-          key={`${target.mode}-${"position" in target ? target.position : "slot" in target ? target.slot : ""}`}
+          key={targetKey(target)}
           target={target}
-          choices={target.mode === "side" ? sideChoices : choices}
-          inPlan={target.mode === "side" ? [] : inPlan}
+          choices={
+            target.mode === "side"
+              ? sideChoices
+              : target.mode === "extra"
+                ? sideChoices.filter((c) => extraKindsOf(c.tags).includes(target.kind))
+                : choices
+          }
+          inPlan={target.mode === "side" || target.mode === "extra" ? [] : inPlan}
           base={base}
           formKey={formKey}
           onClose={() => setTarget(null)}
@@ -137,7 +171,9 @@ function PickerDialog({
       ? pickEntryAction
       : target.mode === "side"
         ? addSideAction
-        : pickAddAction,
+        : target.mode === "extra"
+          ? pickExtraAction
+          : pickAddAction,
     idlePlanner,
   );
 
@@ -169,13 +205,19 @@ function PickerDialog({
   return (
     <dialog
       ref={dialog}
-      aria-label={target.mode === "side" ? "Ajouter à côté" : "Choisir un plat"}
+      aria-label={
+        target.mode === "side"
+          ? "Ajouter à côté"
+          : target.mode === "extra"
+            ? EXTRA_TITLE[target.kind]
+            : "Choisir un plat"
+      }
       onClose={onClose}
       className="bg-background text-foreground sm:border-border m-auto h-[min(42rem,100dvh)] max-h-none w-[min(36rem,100vw)] max-w-none overflow-hidden p-0 backdrop:bg-black/40 max-sm:h-dvh sm:rounded-2xl sm:border sm:shadow-2xl"
     >
       <form action={formAction} className="flex h-full flex-col">
         <input type="hidden" name="week" value={base.week} />
-        {target.mode === "side" ? null : (
+        {target.mode === "side" || target.mode === "extra" ? null : (
           <input type="hidden" name="version" value={base.version} />
         )}
         <input type="hidden" name="key" value={formKey} />
@@ -183,20 +225,31 @@ function PickerDialog({
           <input type="hidden" name="position" value={target.position} />
         ) : target.mode === "add" ? (
           <input type="hidden" name="slot" value={target.slot} />
+        ) : target.mode === "extra" ? (
+          <>
+            <input type="hidden" name="day" value={target.day} />
+            <input type="hidden" name="kind" value={target.kind} />
+          </>
         ) : null}
 
         <header className="border-border flex flex-col gap-3 border-b px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-3">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <h2 className="font-display text-xl font-semibold">
-                {target.mode === "side" ? "Ajouter à côté" : "Choisir un plat"}
+                {target.mode === "side"
+                  ? "Ajouter à côté"
+                  : target.mode === "extra"
+                    ? EXTRA_TITLE[target.kind]
+                    : "Choisir un plat"}
               </h2>
               <p className="text-muted truncate text-sm">
                 {target.mode === "replace"
                   ? `À la place de « ${target.title} »`
                   : target.mode === "side"
                     ? "En plus des repas : pain, brioche, gâteau…"
-                    : `Pour ${target.label}`}
+                    : target.mode === "extra" && target.replacing
+                      ? `Pour ${target.label}, à la place de « ${target.replacing} »`
+                      : `Pour ${target.label}`}
               </p>
             </div>
             <button
@@ -224,7 +277,11 @@ function PickerDialog({
                 if (e.key === "Enter") e.preventDefault();
               }}
               placeholder={
-                target.mode === "side" ? "Brioche, pain, cookies…" : "Curry, poulet, lentilles…"
+                target.mode === "side"
+                  ? "Brioche, pain, cookies…"
+                  : target.mode === "extra"
+                    ? EXTRA_PLACEHOLDER[target.kind]
+                    : "Curry, poulet, lentilles…"
               }
               className="bg-surface border-border hover:border-border-strong focus-visible:border-brand focus-visible:ring-brand/25 min-h-11 w-full rounded-lg border pr-3 pl-10 text-base outline-none focus-visible:ring-2"
             />
