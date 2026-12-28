@@ -25,8 +25,30 @@ const CHEESES = [
   "tomme-savoie",
 ];
 
+const WITH_OPEN_PRICES = new Set([
+  "beaufort",
+  "brie",
+  "burrata",
+  "camembert",
+  "cantal",
+  "fourme-ambert",
+  "gorgonzola",
+  "gouda",
+  "gruyere",
+  "maroilles",
+  "mascarpone",
+  "mont-d-or",
+  "morbier",
+  "munster",
+  "pecorino",
+  "raclette",
+  "reblochon",
+  "roquefort",
+  "saint-nectaire",
+]);
+
 describe("fromages", () => {
-  it("21 fromages en masse, avec nutrition Ciqual, lait, non végétaliens, prix manuel", async () => {
+  it("21 fromages en masse, avec nutrition Ciqual, lait, non végétaliens, prix", async () => {
     const { rows } = await pool.query(
       `select i.slug, i.category, i.default_dimension, n.ciqual_code, s.kind,
          coalesce((select array_agg(a.allergen_code) from public.ingredient_allergens a
@@ -44,7 +66,8 @@ describe("fromages", () => {
       expect(r.category, r.slug).toBe("fromages");
       expect(r.default_dimension, r.slug).toBe("mass");
       expect(r.ciqual_code, r.slug).not.toBeNull();
-      expect(r.kind, r.slug).toBe("none");
+      // Prix Open Prices quand la catégorie a assez de relevés en France (0162), sinon saisie manuelle.
+      expect(r.kind, r.slug).toBe(WITH_OPEN_PRICES.has(r.slug) ? "product" : "none");
       expect(r.allergens, r.slug).toEqual(["milk"]);
       expect(r.diets, r.slug).toEqual(["vegan"]);
     }

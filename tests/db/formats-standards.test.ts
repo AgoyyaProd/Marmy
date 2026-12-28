@@ -18,7 +18,7 @@ describe("sauce teriyaki et tomates séchées", () => {
         default_dimension: "volume",
         density_g_per_ml: "1.217",
         ciqual_code: 11301,
-        kind: "none",
+        kind: "product",
         allergens: ["gluten", "soy"],
       },
       {
@@ -26,7 +26,7 @@ describe("sauce teriyaki et tomates séchées", () => {
         default_dimension: "mass",
         density_g_per_ml: null,
         ciqual_code: null,
-        kind: "none",
+        kind: "product",
         allergens: [],
       },
     ]);
