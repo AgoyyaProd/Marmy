@@ -12,7 +12,7 @@ describe("valeurs nutritionnelles (Ciqual)", () => {
     const { rows } = await pool.query<{ slug: string }>(
       `select i.slug from public.ingredients i
        left join public.ingredient_nutrition n on n.ingredient_id = i.id
-       where n.ingredient_id is null and i.household_id is null order by 1`,
+       where n.ingredient_id is null and i.household_id is null order by i.slug collate "C"`,
     );
     expect(rows.map((r) => r.slug)).toEqual([
       // Berbéré, injera, poudre à colombo : trop peu de produits Open Food Facts, ou des
