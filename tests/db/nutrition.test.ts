@@ -20,6 +20,9 @@ describe("valeurs nutritionnelles (Ciqual)", () => {
       // Bœuf séché salé du Brésil : absent de Ciqual, trop peu de produits Open Food Facts (0157).
       "boeuf-carne-seca",
       "ciboulette",
+      // Citrons séchés, feuilles de fenugrec, sumac, mousserons et grelos : absents de Ciqual,
+      // trop peu de produits Open Food Facts (0159).
+      "citron-seche",
       // Dashi en poudre, doenjang, doubanjiang : produits Open Food Facts trop disparates
       // (bouillons prêts, ragoûts) ou trop peu nombreux (0158).
       "dashi",
@@ -27,11 +30,14 @@ describe("valeurs nutritionnelles (Ciqual)", () => {
       "doubanjiang",
       // Farine multi-céréales : mélange variable selon la marque, aucun aliment Ciqual.
       "farine-multicereales",
+      "fenugrec-feuille",
       // Feuilles de riz : absentes de Ciqual (ses galettes de riz sont du riz soufflé).
       "feuille-riz",
+      "grelos",
       // Mélange riz-blé-sarrasin : composition variable selon la marque, aucun aliment Ciqual.
       "melange-cereales",
       "moule",
+      "mousseron",
       // Pâte d'achiote : trois produits seulement sur Open Food Facts (0157).
       "pate-achiote",
       "pate-curry",
@@ -44,6 +50,7 @@ describe("valeurs nutritionnelles (Ciqual)", () => {
       "poulet-entier",
       // Salsa Lizano : sept produits aux valeurs incohérentes sur Open Food Facts (0157).
       "salsa-lizano",
+      "sumac",
       "tomate-sechee",
       // Tomatilles fraîches : absentes de Ciqual (0157).
       "tomatille",
