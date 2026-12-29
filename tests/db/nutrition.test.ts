@@ -53,7 +53,8 @@ describe("valeurs nutritionnelles (Ciqual)", () => {
       "jujube",
       // Mélange riz-blé-sarrasin : composition variable selon la marque, aucun aliment Ciqual.
       "melange-cereales",
-      // Moules pesées avec leur coquille, poulet entier avec sa carcasse : valeur non comparable.
+      // Moules pesées avec leur coquille : aucune part comestible sourcée (le poulet entier, lui,
+      // est corrigé de sa carcasse depuis 0167).
       "moule",
       // Pâte d'achiote : trois produits seulement sur Open Food Facts (0157).
       "pate-achiote",
@@ -67,7 +68,6 @@ describe("valeurs nutritionnelles (Ciqual)", () => {
       "poivre-sichuan",
       "poudre-colombo",
       "poudre-massale",
-      "poulet-entier",
       // Salsa Lizano : sept produits aux valeurs incohérentes sur Open Food Facts (0157).
       "salsa-lizano",
       // Sauce piquante au piment de Cayenne : catégorie Open Food Facts trop large, sauces
@@ -91,6 +91,23 @@ describe("valeurs nutritionnelles (Ciqual)", () => {
       { slug: "ricotta", ciqual_code: null, kcal: 148, salt: 0.38, source: "Open Food Facts" },
       { slug: "riz", ciqual_code: 9100, kcal: 350, salt: 0.008, source: "Ciqual 2025" },
       { slug: "sel", ciqual_code: 11017, kcal: 0, salt: 97.8, source: "Ciqual 2025" },
+    ]);
+  });
+
+  it("corrige de l'os les morceaux toujours pesés avec, d'après l'USDA (0167)", async () => {
+    const { rows } = await pool.query(
+      `select i.slug, n.edible_share::float as share
+       from public.ingredient_nutrition n join public.ingredients i on i.id = n.ingredient_id
+       where n.edible_share < 1 order by i.slug collate "C"`,
+    );
+    expect(rows).toEqual([
+      { slug: "agneau-cotelette", share: 0.73 },
+      { slug: "boeuf-plat-cotes", share: 0.73 },
+      { slug: "porc-cote", share: 0.66 },
+      { slug: "porc-travers", share: 0.7 },
+      { slug: "poulet-cuisse", share: 0.73 },
+      { slug: "poulet-entier", share: 0.68 },
+      { slug: "veau-jarret", share: 0.71 },
     ]);
   });
 

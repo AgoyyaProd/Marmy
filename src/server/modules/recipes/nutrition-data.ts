@@ -11,7 +11,7 @@ import type { Supabase } from "@/server/modules/recipes/queries";
 
 /** Colonnes nutritionnelles d'un ingrédient (table Ciqual reliée). */
 export const NUTRITION_COLUMNS =
-  "ingredient_nutrition (kcal, proteins_g, carbs_g, sugars_g, fat_g, saturated_fat_g, fiber_g, salt_g)";
+  "ingredient_nutrition (kcal, proteins_g, carbs_g, sugars_g, fat_g, saturated_fat_g, fiber_g, salt_g, edible_share)";
 
 type NumLike = number | string | null;
 export interface NutritionRow {
@@ -23,24 +23,30 @@ export interface NutritionRow {
   saturated_fat_g: NumLike;
   fiber_g: NumLike;
   salt_g: NumLike;
+  /** Part comestible du poids acheté (os, carcasse) ; absente = 1. */
+  edible_share?: NumLike;
 }
 
-const num = (v: NumLike): number | null => (v === null ? null : Number(v));
-
-/** Valeurs pour 100 g d'une ligne Ciqual, NULL conservés (jamais devinés). */
+/**
+ * Valeurs pour 100 g ACHETÉS d'une ligne Ciqual, NULL conservés (jamais devinés). Ciqual
+ * donne la partie comestible : pour un morceau pesé avec l'os, les valeurs sont multipliées
+ * par sa part comestible (0167), pour que l'os ne compte pas comme de la viande.
+ */
 export function per100gFrom(n: NutritionRow | null): Per100g | null {
-  return n
-    ? {
-        kcal: num(n.kcal),
-        proteins: num(n.proteins_g),
-        carbs: num(n.carbs_g),
-        sugars: num(n.sugars_g),
-        fat: num(n.fat_g),
-        saturatedFat: num(n.saturated_fat_g),
-        fiber: num(n.fiber_g),
-        salt: num(n.salt_g),
-      }
-    : null;
+  if (!n) return null;
+  const share =
+    n.edible_share === undefined || n.edible_share === null ? 1 : Number(n.edible_share);
+  const v = (x: NumLike): number | null => (x === null ? null : Number(x) * share);
+  return {
+    kcal: v(n.kcal),
+    proteins: v(n.proteins_g),
+    carbs: v(n.carbs_g),
+    sugars: v(n.sugars_g),
+    fat: v(n.fat_g),
+    saturatedFat: v(n.saturated_fat_g),
+    fiber: v(n.fiber_g),
+    salt: v(n.salt_g),
+  };
 }
 
 /**
