@@ -1,6 +1,9 @@
 import { DomainError } from "../errors";
 import { recipeSeason, seasonScore } from "@/domain/recipes/season";
 import { MAX_PER_FAMILY } from "./variety";
+import { FIBER_RICH_G } from "@/domain/nutrition/labels";
+
+export { isRich } from "@/domain/nutrition/labels";
 
 /**
  * Générateur de menu : déterministe (même demande + même graine = même menu),
@@ -310,17 +313,6 @@ export function profileBonus(
 }
 
 /**
- * Plat riche : plus de 850 kcal ou plus de 10 g de graisses saturées par portion. Un plat au
- * calcul non fiable n'est jamais classé riche.
- */
-export const RICH_KCAL = 850;
-export const RICH_SATURATED_FAT_G = 10;
-
-export function isRich(kcal: number | null, saturatedFatG: number | null): boolean {
-  return (kcal ?? 0) > RICH_KCAL || (saturatedFatG ?? 0) > RICH_SATURATED_FAT_G;
-}
-
-/**
  * Plats riches par menu généré : un jusqu'à quatre repas, deux au-delà. Les plats gardés ou
  * choisis à la main comptent, mais ne sont jamais retirés ; une dernière passe de secours
  * lève la limite plutôt que de laisser un repas vide.
@@ -329,8 +321,6 @@ export function richCap(mealCount: number): number {
   return mealCount <= 4 ? 1 : 2;
 }
 
-/** Repère de fibres par portion : un plat à 8 g ou plus en apporte bien. */
-export const FIBER_RICH_G = 8;
 /** En dessous de cette moyenne par plat déjà placé, la semaine manque de fibres. */
 export const WEEK_FIBER_TARGET_G = 6;
 /** Bonus (même échelle que les préférences) d'un plat riche en fibres quand la semaine en manque. */

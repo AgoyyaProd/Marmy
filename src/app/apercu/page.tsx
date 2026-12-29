@@ -58,6 +58,7 @@ export default function DesignPreview() {
     season: "in",
     proteinPerServing: 34,
     highProtein: true,
+    nutritionBadge: null,
     ...over,
   });
   const families = [
@@ -140,6 +141,7 @@ export default function DesignPreview() {
               season: "in",
               usesPriority: true,
               coverage: { inStock: 6, total: 7 },
+              nutritionBadge: "leger",
             })}
           />
           <RecipeCard
@@ -151,6 +153,7 @@ export default function DesignPreview() {
               vegetarian: true,
               coverage: { inStock: 2, total: 6 },
               costIsMinimum: true,
+              nutritionBadge: "plaisir",
             })}
           />
           <RecipeCard

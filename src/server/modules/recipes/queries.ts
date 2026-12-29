@@ -36,11 +36,9 @@ import { loadPriceBook } from "@/server/modules/prices/price-book";
 import { loadRatings, recipeHistory, type Rating } from "@/server/modules/recipes/ratings";
 import { loadCatalog } from "@/server/modules/recipes/shared-catalog";
 import { createSupabaseServerClient } from "@/server/supabase/server";
-import {
-  per100gFrom,
-  proteinPerServing,
-  type ProteinLine,
-} from "@/server/modules/recipes/nutrition-data";
+import { per100gFrom, perServing, type ProteinLine } from "@/server/modules/recipes/nutrition-data";
+import { isBalancedMeal, nutritionBadge, type NutritionBadge } from "@/domain/nutrition/labels";
+import { isMainDish } from "@/domain/planning/variety";
 import { loadFreeIngredientIds, loadJuiceSources } from "@/server/modules/prices/price-book";
 import { loadInterchangeableFamilies } from "@/server/modules/ingredients/families";
 
@@ -275,6 +273,8 @@ export interface RecipeCard {
   proteinPerServing: number | null;
   /** Atteint le seuil « riche en protéines » (objectif du foyer, sinon 30 g). */
   highProtein: boolean;
+  /** Repère nutritionnel d'un repas (plat plaisir, léger, riche en fibres), sinon null. */
+  nutritionBadge: NutritionBadge | null;
   /** Recette du foyer (onglet « Mes recettes »). */
   mine?: boolean;
   /** Photo de la recette du foyer, s'il y en a une. */
@@ -305,6 +305,8 @@ export interface CatalogFilters {
   mine?: boolean;
   /** Uniquement les recettes riches en protéines (seuil : objectif du foyer, sinon 30 g). */
   highProtein?: boolean;
+  /** Uniquement les repas équilibrés (voir isBalancedMeal). */
+  balanced?: boolean;
 }
 
 /**
@@ -430,9 +432,12 @@ export async function getRecipeCatalog(filters: CatalogFilters) {
     ) {
       continue;
     }
-    const protein = proteinPerServing(lines as unknown as ProteinLine[], r.servings);
+    const nutrition = perServing(lines as unknown as ProteinLine[], r.servings);
+    const protein = nutrition?.proteins ?? null;
     const highProtein = protein !== null && protein >= proteinThreshold;
     if (filters.highProtein && !highProtein) continue;
+    const meal = isMainDish(r.tags);
+    if (filters.balanced && !(meal && isBalancedMeal(nutrition))) continue;
 
     cards.push({
       id: r.id,
@@ -459,6 +464,7 @@ export async function getRecipeCatalog(filters: CatalogFilters) {
       season,
       proteinPerServing: protein,
       highProtein,
+      nutritionBadge: meal ? nutritionBadge(nutrition) : null,
       mine,
       imageUrl: householdPhotoUrl(r.image_path),
     });

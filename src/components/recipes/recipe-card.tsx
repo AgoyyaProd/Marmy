@@ -5,6 +5,7 @@ import { RecipeVisual } from "@/components/recipes/recipe-visual";
 import { Badge } from "@/components/ui/badge";
 import { ClockIcon, GaugeIcon, LeafIcon } from "@/components/ui/icons";
 import { formatCents } from "@/domain/money";
+import { NUTRITION_BADGE_LABEL, NUTRITION_BADGE_RULE } from "@/domain/nutrition/labels";
 import { DIFFICULTY_LABEL, DIFFICULTY_RULE } from "@/domain/recipes/difficulty";
 import type { RecipeCard as RecipeCardData } from "@/server/modules/recipes/queries";
 
@@ -93,6 +94,13 @@ export function RecipeCard({
           ) : null}
           {recipe.highProtein ? (
             <Badge tone="leaf">{recipe.proteinPerServing} g prot.</Badge>
+          ) : null}
+          {recipe.nutritionBadge ? (
+            <span title={NUTRITION_BADGE_RULE[recipe.nutritionBadge]}>
+              <Badge tone={recipe.nutritionBadge === "plaisir" ? "soon" : "leaf"}>
+                {NUTRITION_BADGE_LABEL[recipe.nutritionBadge]}
+              </Badge>
+            </span>
           ) : null}
           {recipe.usesPriority ? <Badge tone="urgent">Finit un produit</Badge> : null}
           {recipe.season === "in" ? (

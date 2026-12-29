@@ -74,6 +74,7 @@ function readParams(sp: Search) {
     smallBudget: one(sp.budget) === "1",
     inSeason: one(sp.saison) === "1",
     highProtein: one(sp.proteines) === "1",
+    balanced: one(sp.equilibre) === "1",
     mine: one(sp["mes-recettes"]) === "1",
     diet: diet === "vegetarian" || diet === "vegan" ? diet : undefined,
   } as const;
@@ -91,6 +92,7 @@ function toParams(f: Filters): URLSearchParams {
   if (f.smallBudget) p.set("budget", "1");
   if (f.inSeason) p.set("saison", "1");
   if (f.highProtein) p.set("proteines", "1");
+  if (f.balanced) p.set("equilibre", "1");
   if (f.diet) p.set("regime", f.diet);
   if (f.showExcluded) p.set("exclues", "1");
   if (f.mine) p.set("mes-recettes", "1");
@@ -132,6 +134,11 @@ async function Catalog({ searchParams }: Pick<PageProps<"/recipes">, "searchPara
       label: `Riche en protéines (≥ ${catalog.proteinThreshold} g)`,
       active: filters.highProtein,
       next: { ...filters, highProtein: !filters.highProtein },
+    },
+    {
+      label: "Repas équilibré",
+      active: filters.balanced,
+      next: { ...filters, balanced: !filters.balanced },
     },
     {
       label: "Rapide (30 min)",
