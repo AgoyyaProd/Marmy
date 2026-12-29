@@ -85,22 +85,22 @@ export function RecipeCard({
           ) : null}
         </p>
         <div className="flex flex-wrap items-center gap-1.5 max-sm:mt-auto max-sm:h-6 max-sm:overflow-hidden sm:mt-auto sm:pt-2">
-          {recipe.exclusionLabel ? (
-            <Badge tone="danger">{recipe.exclusionLabel}</Badge>
-          ) : coverage.total > 0 && ratio > 0 ? (
-            <Badge tone={ratio >= 0.5 ? "leaf" : "neutral"}>
-              {coverage.inStock}/{coverage.total} chez toi
-            </Badge>
-          ) : null}
-          {recipe.highProtein ? (
-            <Badge tone="leaf">{recipe.proteinPerServing} g prot.</Badge>
-          ) : null}
+          {/* Exclusion d'abord, puis le repère nutritionnel : sur téléphone la ligne est courte. */}
+          {recipe.exclusionLabel ? <Badge tone="danger">{recipe.exclusionLabel}</Badge> : null}
           {recipe.nutritionBadge ? (
             <span title={NUTRITION_BADGE_RULE[recipe.nutritionBadge]}>
               <Badge tone={recipe.nutritionBadge === "plaisir" ? "soon" : "leaf"}>
                 {NUTRITION_BADGE_LABEL[recipe.nutritionBadge]}
               </Badge>
             </span>
+          ) : null}
+          {!recipe.exclusionLabel && coverage.total > 0 && ratio > 0 ? (
+            <Badge tone={ratio >= 0.5 ? "leaf" : "neutral"}>
+              {coverage.inStock}/{coverage.total} chez toi
+            </Badge>
+          ) : null}
+          {recipe.highProtein ? (
+            <Badge tone="leaf">{recipe.proteinPerServing} g prot.</Badge>
           ) : null}
           {recipe.usesPriority ? <Badge tone="urgent">Finit un produit</Badge> : null}
           {recipe.season === "in" ? (
