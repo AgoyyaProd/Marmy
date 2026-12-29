@@ -124,13 +124,18 @@ export function proteinPerServing(lines: readonly ProteinLine[], servings: numbe
 }
 
 /**
- * Calories et protéines d'une portion (table Ciqual), arrondies ; null si le calcul n'est pas
- * fiable.
+ * Calories, protéines, graisses saturées et fibres d'une portion (table Ciqual) ; null si le
+ * calcul n'est pas fiable. Les deux derniers sont null quand une valeur manque (total partiel).
  */
 export function perServing(
   lines: readonly ProteinLine[],
   servings: number,
-): { kcal: number; proteins: number } | null {
+): {
+  kcal: number;
+  proteins: number;
+  saturatedFat: number | null;
+  fiber: number | null;
+} | null {
   const nutrition = computeRecipeNutrition(
     lines.map((l) => ({
       name: l.ingredients?.name ?? "?",
@@ -148,8 +153,11 @@ export function perServing(
     servings,
   );
   if (!nutrition?.reliable) return null;
+  const { saturatedFat, fiber } = nutrition.perServing;
   return {
     kcal: Math.round(nutrition.perServing.kcal.value),
     proteins: Math.round(nutrition.perServing.proteins.value),
+    saturatedFat: saturatedFat.partial ? null : Math.round(saturatedFat.value * 10) / 10,
+    fiber: fiber.partial ? null : Math.round(fiber.value * 10) / 10,
   };
 }

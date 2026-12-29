@@ -67,6 +67,10 @@ export interface PlanCandidate {
   proteinPerServing?: number | null;
   /** Repère « manger plus léger » (voir lightness) : 1 léger, -1 lourd, 0 entre les deux. */
   lightness?: -1 | 0 | 1;
+  /** Plat riche (voir isRich) : au plus richCap(mealCount) par menu généré. */
+  rich?: boolean;
+  /** Fibres d'une portion, en grammes ; null ou absent si inconnues. */
+  fiberPerServing?: number | null;
   /**
    * Ingrédients obligatoires vendus en paquet (ou fragiles), avec la quantité par portion
    * dans leur unité de base : pour finir un paquet entamé par un autre plat de la semaine.
@@ -305,6 +309,50 @@ export function profileBonus(
   return bonus;
 }
 
+/**
+ * Plat riche : plus de 850 kcal ou plus de 10 g de graisses saturées par portion. Un plat au
+ * calcul non fiable n'est jamais classé riche.
+ */
+export const RICH_KCAL = 850;
+export const RICH_SATURATED_FAT_G = 10;
+
+export function isRich(kcal: number | null, saturatedFatG: number | null): boolean {
+  return (kcal ?? 0) > RICH_KCAL || (saturatedFatG ?? 0) > RICH_SATURATED_FAT_G;
+}
+
+/**
+ * Plats riches par menu généré : un jusqu'à quatre repas, deux au-delà. Les plats gardés ou
+ * choisis à la main comptent, mais ne sont jamais retirés ; une dernière passe de secours
+ * lève la limite plutôt que de laisser un repas vide.
+ */
+export function richCap(mealCount: number): number {
+  return mealCount <= 4 ? 1 : 2;
+}
+
+/** Repère de fibres par portion : un plat à 8 g ou plus en apporte bien. */
+export const FIBER_RICH_G = 8;
+/** En dessous de cette moyenne par plat déjà placé, la semaine manque de fibres. */
+export const WEEK_FIBER_TARGET_G = 6;
+/** Bonus (même échelle que les préférences) d'un plat riche en fibres quand la semaine en manque. */
+export const FIBER_BONUS = 1.5;
+
+/**
+ * Bonus d'un plat riche en fibres quand les plats déjà placés en apportent moins de
+ * WEEK_FIBER_TARGET_G en moyenne (plats aux fibres inconnues ignorés).
+ */
+export function fiberNeedBonus(
+  c: PlanCandidate,
+  placed: readonly (PlanCandidate | undefined)[],
+): number {
+  if ((c.fiberPerServing ?? 0) < FIBER_RICH_G) return 0;
+  const known = placed.flatMap((p) =>
+    p?.fiberPerServing === null || p?.fiberPerServing === undefined ? [] : [p.fiberPerServing],
+  );
+  if (known.length === 0) return 0;
+  const average = known.reduce((s, v) => s + v, 0) / known.length;
+  return average < WEEK_FIBER_TARGET_G ? FIBER_BONUS : 0;
+}
+
 /** Flexitarien : au plus un plat sur trois avec de la viande (au moins un si demandé). */
 export function flexitarianMeatCap(mealCount: number): number {
   return Math.max(1, Math.floor(mealCount / 3));
@@ -519,6 +567,7 @@ export function generatePlan(candidates: readonly PlanCandidate[], req: PlanRequ
   const flexi = req.profile?.style === "flexitarien";
   const packages = req.packages ?? new Map<string, PackInfo>();
   const meatCap = flexitarianMeatCap(req.mealCount);
+  const maxRich = richCap(req.mealCount);
 
   const entries: PlanEntry[] = req.locked.map((l) => ({
     recipeId: l.recipeId,
@@ -579,13 +628,12 @@ export function generatePlan(candidates: readonly PlanCandidate[], req: PlanRequ
           { fresh: false, variety: false, pricedOnly: false },
         ];
   // Flexitarien : la limite de plats avec viande tient dans toutes les passes sauf une
-  // dernière passe de secours (mieux vaut un plat de viande qu'un repas vide).
-  const allPasses = flexi
-    ? [
-        ...passes.map((p) => ({ ...p, meatCap: true })),
-        { fresh: false, variety: false, pricedOnly: false, meatCap: false },
-      ]
-    : passes.map((p) => ({ ...p, meatCap: false }));
+  // dernière passe de secours (mieux vaut un plat de viande qu'un repas vide). Même chose
+  // pour la limite de plats riches (richCap), pour tous les foyers.
+  const allPasses = [
+    ...passes.map((p) => ({ ...p, meatCap: flexi, richCap: true })),
+    { fresh: false, variety: false, pricedOnly: false, meatCap: false, richCap: false },
+  ];
   for (const pass of allPasses) {
     while (entries.length < req.mealCount) {
       const counts = familyCounts(
@@ -593,10 +641,12 @@ export function generatePlan(candidates: readonly PlanCandidate[], req: PlanRequ
         byId,
       );
       const meatCount = entries.filter((e) => byId.get(e.recipeId)?.hasMeat).length;
+      const richCount = entries.filter((e) => byId.get(e.recipeId)?.rich).length;
       const available = pool.filter(
         (c) =>
           !taken.has(c.id) &&
           (!pass.meatCap || !c.hasMeat || meatCount < meatCap) &&
+          (!pass.richCap || !c.rich || richCount < maxRich) &&
           (!pass.fresh || !tooRecent(c, recent, req.history)) &&
           (!pass.variety || respectsVariety(c, counts)) &&
           (!pass.pricedOnly || c.costPerServingMillicents !== null),
@@ -606,8 +656,14 @@ export function generatePlan(candidates: readonly PlanCandidate[], req: PlanRequ
       // (weekPantryScore). Paquets entamés : un plat qui finit le reste d'un plat déjà placé
       // (dans sa durée de conservation après ouverture) gagne des chances. Les deux s'ajoutent
       // au log du poids.
-      const used = usedPantryIds(entries.map((e) => byId.get(e.recipeId)));
-      if (packages.size > 0 || used.size > 0) {
+      const placedCandidates = entries.map((e) => byId.get(e.recipeId));
+      const used = usedPantryIds(placedCandidates);
+      // Fibres : quand les plats placés en manquent, un plat riche en fibres gagne des chances.
+      const fiberNeed = new Map(
+        available.map((c) => [c.id, fiberNeedBonus(c, placedCandidates) / DRAW_TEMPERATURE]),
+      );
+      const anyFiberNeed = [...fiberNeed.values()].some((v) => v > 0);
+      if (packages.size > 0 || used.size > 0 || anyFiberNeed) {
         const day = req.slotDays?.[entries.length - req.locked.length] ?? null;
         const placed: PlacedMeal[] = entries.map((e, i) => ({
           candidate: byId.get(e.recipeId),
@@ -623,7 +679,8 @@ export function generatePlan(candidates: readonly PlanCandidate[], req: PlanRequ
                 DRAW_TEMPERATURE +
               (packages.size > 0
                 ? packSynergy(c, req.people, day, placed, packages) / DRAW_TEMPERATURE
-                : 0),
+                : 0) +
+              fiberNeed.get(c.id)!,
           ]),
         );
         available.sort(

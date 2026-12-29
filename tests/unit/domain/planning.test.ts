@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  fiberNeedBonus,
   generatePlan,
+  isRich,
+  richCap,
   isMainDish,
   suggestReplacements,
   varietyKeys,
@@ -443,5 +446,55 @@ describe("objectif manger plus léger", () => {
     expect(light).toBeGreaterThan(0);
     expect(heavy).toBeLessThan(0);
     expect(profileBonus({ ...base, lightness: -1 }, new Set(), 0)).toBe(0);
+  });
+});
+
+describe("équilibre de la semaine", () => {
+  const rich = ["r1", "r2", "r3", "r4", "r5"].map((id) =>
+    candidate(id, { rich: true, favorite: true, priorityUses: 2 }),
+  );
+  const plain = ["p1", "p2", "p3", "p4", "p5", "p6"].map((id) => candidate(id));
+
+  it("isRich : plus de 850 kcal ou plus de 10 g de graisses saturées", () => {
+    expect(isRich(900, 4)).toBe(true);
+    expect(isRich(600, 12)).toBe(true);
+    expect(isRich(850, 10)).toBe(false);
+    expect(isRich(null, null)).toBe(false);
+    expect(richCap(4)).toBe(1);
+    expect(richCap(7)).toBe(2);
+  });
+
+  it("au plus deux plats riches sur une semaine de 7 repas, même favoris", () => {
+    for (let seed = 0; seed < 20; seed += 1) {
+      const result = generatePlan([...rich, ...plain], { ...base, mealCount: 7, seed });
+      const count = result.entries.filter((e) => e.recipeId.startsWith("r")).length;
+      expect(count).toBeLessThanOrEqual(2);
+      expect(result.entries).toHaveLength(7);
+    }
+  });
+
+  it("un plat riche gardé à la main compte, mais reste au menu", () => {
+    const result = generatePlan([...rich, ...plain], {
+      ...base,
+      mealCount: 4,
+      locked: [{ recipeId: "r1", servings: 2 }],
+    });
+    expect(result.entries[0]).toMatchObject({ recipeId: "r1", locked: true });
+    expect(result.entries.filter((e) => e.recipeId.startsWith("r"))).toHaveLength(1);
+  });
+
+  it("complète avec des plats riches plutôt que laisser des repas vides", () => {
+    const result = generatePlan([...rich, candidate("p1")], { ...base, mealCount: 4 });
+    expect(result.entries).toHaveLength(4);
+  });
+
+  it("fiberNeedBonus : favorise les fibres seulement quand la semaine en manque", () => {
+    const fibre = candidate("f", { fiberPerServing: 9 });
+    const low = candidate("l", { fiberPerServing: 3 });
+    const high = candidate("h", { fiberPerServing: 10 });
+    expect(fiberNeedBonus(fibre, [low, low])).toBeGreaterThan(0);
+    expect(fiberNeedBonus(fibre, [high, low])).toBe(0);
+    expect(fiberNeedBonus(fibre, [])).toBe(0);
+    expect(fiberNeedBonus(low, [low])).toBe(0);
   });
 });

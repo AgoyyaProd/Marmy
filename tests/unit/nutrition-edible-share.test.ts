@@ -40,7 +40,7 @@ describe("part comestible (os, carcasse)", () => {
         ingredient_nutrition: { ...cuisse, edible_share: share },
       },
     });
-    expect(perServing([line(1)], 4)).toEqual({ kcal: 465, proteins: 43 });
-    expect(perServing([line(0.73)], 4)).toEqual({ kcal: 339, proteins: 31 });
+    expect(perServing([line(1)], 4)).toMatchObject({ kcal: 465, proteins: 43 });
+    expect(perServing([line(0.73)], 4)).toMatchObject({ kcal: 339, proteins: 31 });
   });
 });

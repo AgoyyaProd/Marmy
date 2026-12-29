@@ -10,6 +10,7 @@ import {
   type FoodProfile,
   type PackInfo,
   type PlanCandidate,
+  isRich,
   lightness,
 } from "@/domain/planning";
 import { offProfileWarning } from "@/domain/planning/pick";
@@ -46,6 +47,10 @@ export interface RecipeMeta {
   proteinPerServing: number | null;
   /** Calories d'une portion (kcal), null si le calcul n'est pas fiable. */
   kcalPerServing: number | null;
+  /** Graisses saturées d'une portion (g), null si inconnues. */
+  saturatedFatPerServing: number | null;
+  /** Fibres d'une portion (g), null si inconnues. */
+  fiberPerServing: number | null;
 }
 
 /**
@@ -190,6 +195,8 @@ export async function loadPlanningCatalog(
       rating: ratings.get(r.id) ?? null,
       proteinPerServing: nutrition?.proteins ?? null,
       kcalPerServing: nutrition?.kcal ?? null,
+      saturatedFatPerServing: nutrition?.saturatedFat ?? null,
+      fiberPerServing: nutrition?.fiber ?? null,
     };
     metas.set(r.id, meta);
 
@@ -287,6 +294,8 @@ export async function loadPlanningCatalog(
       totalMinutes: meta.totalMinutes,
       ingredientSlugs: required.flatMap((l) => (l.ingredients?.slug ? [l.ingredients.slug] : [])),
       proteinPerServing: meta.proteinPerServing,
+      rich: meta.mainDish && isRich(meta.kcalPerServing, meta.saturatedFatPerServing),
+      fiberPerServing: meta.fiberPerServing,
       lightness: lightness(
         meta.mainDish
           ? "plat"
