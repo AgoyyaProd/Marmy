@@ -5,6 +5,7 @@ import {
   isRich,
   richCap,
   worldCap,
+  randomReplacement,
   isMainDish,
   suggestReplacements,
   varietyKeys,
@@ -493,6 +494,40 @@ describe("cuisines du monde", () => {
       ),
     );
     expect(Math.max(...counts)).toBeGreaterThan(3);
+  });
+
+  it("« Changer » : pas de plat du monde quand la limite est atteinte", () => {
+    const entries = ["w1", "l1", "l2", "l3"].map((recipeId) => ({
+      recipeId,
+      servings: 2,
+      locked: false,
+    }));
+    for (let seed = 1; seed <= 30; seed += 1) {
+      let x = seed;
+      const random = () => (x = (x * 9301 + 49297) % 233280) / 233280;
+      const pick = randomReplacement([...world, ...local], entries, 1, {
+        people: 2,
+        budgetCents: null,
+        worldCuisine: "rare",
+        random,
+      });
+      expect(pick?.startsWith("w")).toBe(false);
+    }
+  });
+
+  it("« Changer » un plat du monde : il peut laisser la place à un autre du monde", () => {
+    const entries = ["w1", "l1"].map((recipeId) => ({ recipeId, servings: 2, locked: false }));
+    const picks = Array.from({ length: 30 }, (_, seed) => {
+      let x = seed + 1;
+      const random = () => (x = (x * 9301 + 49297) % 233280) / 233280;
+      return randomReplacement(world, entries, 0, {
+        people: 2,
+        budgetCents: null,
+        worldCuisine: "rare",
+        random,
+      });
+    });
+    expect(picks.every((p) => p?.startsWith("w"))).toBe(true);
   });
 
   it("complète avec des plats du monde plutôt que laisser des repas vides", () => {

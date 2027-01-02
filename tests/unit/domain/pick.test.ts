@@ -4,6 +4,7 @@ import {
   filterChoices,
   offProfileWarning,
   orderChoices,
+  worldLimitReached,
 } from "@/domain/planning/pick";
 
 const choices = [
@@ -87,5 +88,23 @@ describe("alerte de catalogue trop réduit", () => {
   it("se tait quand le choix est suffisant ou que rien n'est en cause", () => {
     expect(catalogLimitMessage(200, { equipment: 40, ingredients: 0, tooLong: 0 })).toBeNull();
     expect(catalogLimitMessage(10, { equipment: 0, ingredients: 0, tooLong: 0 })).toBeNull();
+  });
+});
+
+describe("choisir un plat : limite des recettes du monde", () => {
+  const e = (position: number, monde: boolean, leftover = false) => ({
+    position,
+    tags: monde ? ["plat", "monde"] : ["plat"],
+    leftover,
+  });
+  it("« rarement » : un plat du monde déjà au menu ferme la porte aux autres", () => {
+    expect(worldLimitReached([e(1, true), e(2, false), e(3, false)], 2, "rare")).toBe(true);
+  });
+  it("remplacer le plat du monde lui-même reste possible", () => {
+    expect(worldLimitReached([e(1, true), e(2, false)], 1, "rare")).toBe(false);
+  });
+  it("les restes ne comptent pas, « souvent » n'a pas de limite", () => {
+    expect(worldLimitReached([e(1, false), e(2, true, true)], 1, "rare")).toBe(false);
+    expect(worldLimitReached([e(1, true), e(2, true)], null, "often")).toBe(false);
   });
 });

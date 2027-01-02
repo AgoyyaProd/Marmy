@@ -856,6 +856,7 @@ export function randomReplacement(
     history,
     skippedRecipeIds,
     packages,
+    worldCuisine = "some",
     random = Math.random,
   }: {
     people: number;
@@ -869,6 +870,8 @@ export function randomReplacement(
     skippedRecipeIds?: readonly string[];
     /** Formats standards : un plat qui finit un paquet entamé par le menu a plus de chances. */
     packages?: ReadonlyMap<string, PackInfo>;
+    /** Place des cuisines du monde : limite atteinte, on tire d'abord hors du monde. */
+    worldCuisine?: WorldCuisine;
     random?: () => number;
   },
 ): string | null {
@@ -896,7 +899,13 @@ export function randomReplacement(
     return cost !== null && othersCost + cost <= budget;
   };
 
-  const fresh = candidates.filter((c) => !inPlan.has(c.id) && !skipped.has(c.id));
+  // Cuisines du monde : si les autres plats cuisinés atteignent déjà la limite du foyer, un
+  // plat du monde ne sort que faute d'autre choix (dernier palier).
+  const cooking = entries.filter((e) => !e.leftover);
+  const worldPlaced = others.filter((e) => !e.leftover && byId.get(e.recipeId)?.world).length;
+  const worldFull = worldPlaced >= worldCap(cooking.length, worldCuisine);
+  const all = candidates.filter((c) => !inPlan.has(c.id) && !skipped.has(c.id));
+  const fresh = worldFull ? all.filter((c) => !c.world) : all;
   const tiers = [
     fresh.filter(
       (c) =>
@@ -914,7 +923,7 @@ export function randomReplacement(
   const pool =
     tiers.find((t) => t.length >= 3) ??
     tiers.find((t) => t.length > 0) ??
-    candidates.filter((c) => !inPlan.has(c.id));
+    (all.length > 0 ? all : candidates.filter((c) => !inPlan.has(c.id)));
   if (pool.length === 0) return null;
   // Tirage pondéré : à poids égaux, chaque plat a la même chance.
   const sorted = [...pool].sort((a, b) => a.id.localeCompare(b.id));

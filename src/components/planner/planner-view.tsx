@@ -86,6 +86,8 @@ export function PlannerView({
         choices={page.choices}
         sideChoices={page.sideChoices}
         inPlan={page.entries.map((e) => e.recipeId)}
+        entries={page.entries}
+        worldCuisine={page.worldCuisine}
         base={base ?? { week: page.weekStart, version: "" }}
         formKey={page.newKey()}
       >

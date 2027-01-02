@@ -1,4 +1,5 @@
 import { normalizeText } from "@/domain/recipes/compatibility";
+import { worldCap, type WorldCuisine } from "./generate";
 
 export interface PickFilter {
   query: string;
@@ -102,4 +103,20 @@ export function catalogLimitMessage(
   const list = causes.length ? `${causes.join(", ")} et ${last}` : last;
   const verbe = candidateCount > 1 ? "correspondent" : "correspond";
   return `Seulement ${plats} ${verbe} à tes réglages : ${list}.`;
+}
+
+/**
+ * Choisir un plat à la place d'un autre : les plats du monde sont masqués quand les autres
+ * plats cuisinés du menu atteignent déjà la limite du foyer (voir worldCap). Le plat remplacé
+ * ne compte pas ; les restes non plus.
+ */
+export function worldLimitReached(
+  entries: readonly { position: number; tags: readonly string[]; leftover: boolean }[],
+  replacing: number | null,
+  pref: WorldCuisine,
+): boolean {
+  const cooking = entries.filter((e) => !e.leftover);
+  const mealCount = replacing === null ? cooking.length + 1 : cooking.length;
+  const placed = cooking.filter((e) => e.position !== replacing && e.tags.includes("monde")).length;
+  return placed >= worldCap(mealCount, pref);
 }

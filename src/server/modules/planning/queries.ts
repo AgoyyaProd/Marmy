@@ -19,6 +19,7 @@ import { getCurrentContext } from "@/server/modules/auth/session";
 import { createSupabaseServerClient } from "@/server/supabase/server";
 import { costOfEntry, getPlanningCatalog } from "./catalog";
 import { orderChoices } from "@/domain/planning/pick";
+import { isWorldCuisine } from "@/domain/planning/generate";
 import { readSides, readWorking } from "./repository";
 import { loadWeekBalance } from "@/server/modules/recipes/nutrition-data";
 
@@ -86,7 +87,7 @@ export async function getPlannerPage({ week }: { week?: string }) {
 
   const settings = await supabase
     .from("households")
-    .select("max_prep_minutes, reference_store, meal_slots, meals_per_cook")
+    .select("max_prep_minutes, reference_store, meal_slots, meals_per_cook, world_cuisine")
     .eq("id", household.id)
     .single();
   if (settings.error) throw new Error(settings.error.message);
@@ -209,6 +210,10 @@ export async function getPlannerPage({ week }: { week?: string }) {
     },
     /** Repas couverts par une cuisson (réglage du foyer). */
     mealsPerCook: pattern.mealsPerCook,
+    /** Place des cuisines du monde (réglage du foyer) : limite le choix d'un plat. */
+    worldCuisine: isWorldCuisine(settings.data.world_cuisine)
+      ? settings.data.world_cuisine
+      : ("some" as const),
     plan: plan && {
       /** Version vue, renvoyée par chaque formulaire (« d3 » brouillon, « p2 » menu validé). */
       version: plan.token,

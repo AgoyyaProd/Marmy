@@ -15,7 +15,8 @@ import { RecipeVisual } from "@/components/recipes/recipe-visual";
 import { CloseIcon, ClockIcon, HeartIcon, SearchIcon } from "@/components/ui/icons";
 import { formatCents } from "@/domain/money";
 import { extraKindsOf, type ExtraKind } from "@/domain/planning/extras";
-import { filterChoices } from "@/domain/planning/pick";
+import { filterChoices, worldLimitReached } from "@/domain/planning/pick";
+import type { WorldCuisine } from "@/domain/planning/generate";
 import { pickAddAction, pickEntryAction } from "@/server/modules/planning/actions";
 import { addSideAction, pickExtraAction } from "@/server/modules/planning/sides-actions";
 import { idlePlanner, type PlannerState } from "@/server/modules/planning/schema";
@@ -82,6 +83,8 @@ export function RecipePickerProvider({
   choices,
   sideChoices,
   inPlan,
+  entries = [],
+  worldCuisine = "often",
   base,
   formKey,
   children,
@@ -91,6 +94,10 @@ export function RecipePickerProvider({
   sideChoices: PickerChoice[];
   /** Recettes déjà au menu : affichées, mais non sélectionnables. */
   inPlan: string[];
+  /** Plats du menu (position, étiquettes, reste) : pour la limite de plats du monde. */
+  entries?: { position: number; tags: string[]; leftover: boolean }[];
+  /** Place des cuisines du monde (réglage du foyer). */
+  worldCuisine?: WorldCuisine;
   base: { week: string; version: string };
   formKey: string;
   children: ReactNode;
@@ -111,6 +118,14 @@ export function RecipePickerProvider({
                 : choices
           }
           inPlan={target.mode === "side" || target.mode === "extra" ? [] : inPlan}
+          worldFull={
+            (target.mode === "replace" || target.mode === "add") &&
+            worldLimitReached(
+              entries,
+              target.mode === "replace" ? target.position : null,
+              worldCuisine,
+            )
+          }
           base={base}
           formKey={formKey}
           onClose={() => setTarget(null)}
@@ -151,6 +166,7 @@ function PickerDialog({
   target,
   choices,
   inPlan,
+  worldFull,
   base,
   formKey,
   onClose,
@@ -158,10 +174,13 @@ function PickerDialog({
   target: PickTarget;
   choices: PickerChoice[];
   inPlan: string[];
+  /** Limite de plats du monde atteinte : ils sont masqués, sauf à les demander. */
+  worldFull: boolean;
   base: { week: string; version: string };
   formKey: string;
   onClose: () => void;
 }) {
+  const [showWorld, setShowWorld] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState("");
   const [favorites, setFavorites] = useState(false);
@@ -190,12 +209,15 @@ function PickerDialog({
   const taken = useMemo(() => new Set(inPlan), [inPlan]);
   const results = useMemo(
     () =>
-      filterChoices(choices, {
-        query: deferred,
-        favoritesOnly: favorites,
-        maxMinutes: quick ? 30 : null,
-      }),
-    [choices, deferred, favorites, quick],
+      filterChoices(
+        worldFull && !showWorld ? choices.filter((c) => !c.tags.includes("monde")) : choices,
+        {
+          query: deferred,
+          favoritesOnly: favorites,
+          maxMinutes: quick ? 30 : null,
+        },
+      ),
+    [choices, deferred, favorites, quick, worldFull, showWorld],
   );
 
   const chip = (on: boolean) =>
@@ -304,6 +326,17 @@ function PickerDialog({
             >
               <ClockIcon size={14} /> 30 min de prépa max
             </button>
+            {worldFull ? (
+              <button
+                type="button"
+                aria-pressed={showWorld}
+                onClick={() => setShowWorld((v) => !v)}
+                className={chip(showWorld)}
+                title="Ta limite de recettes du monde est atteinte pour ce menu"
+              >
+                Recettes du monde
+              </button>
+            ) : null}
             <span className="text-muted ml-auto text-xs" aria-live="polite">
               {results.length} recette{results.length > 1 ? "s" : ""}
             </span>

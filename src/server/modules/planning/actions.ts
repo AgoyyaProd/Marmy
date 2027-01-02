@@ -591,6 +591,7 @@ export async function changeEntryAction(
         rejected: plan.rejected,
         month: monthOf(week),
         packages: catalog.packages,
+        worldCuisine: catalog.worldCuisine,
       });
       if (!next) {
         found = false;
