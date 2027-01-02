@@ -177,7 +177,11 @@ export const OBJECTIVES = [
     label: "Faire des économies",
     hint: "Les plats les moins chers par portion.",
   },
-  { code: "rapide", label: "Cuisiner plus vite", hint: "Des plats prêts en 30 minutes." },
+  {
+    code: "rapide",
+    label: "Cuisiner plus vite",
+    hint: "Des plats qui se préparent en 30 minutes.",
+  },
 ] as const;
 
 export const foodProfileSchema = z.object({

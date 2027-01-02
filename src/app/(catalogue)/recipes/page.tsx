@@ -40,11 +40,11 @@ export const metadata: Metadata = {
 export const maxDuration = 30;
 
 const TIME_OPTIONS = [
-  { value: "", label: "Toutes durées" },
-  { value: "20", label: "20 min max" },
-  { value: "30", label: "30 min max" },
-  { value: "45", label: "45 min max" },
-  { value: "60", label: "1 h max" },
+  { value: "", label: "Toute préparation" },
+  { value: "20", label: "20 min de prépa max" },
+  { value: "30", label: "30 min de prépa max" },
+  { value: "45", label: "45 min de prépa max" },
+  { value: "60", label: "1 h de prépa max" },
 ];
 const TYPE_TAGS = [
   "plat",
@@ -141,7 +141,7 @@ async function Catalog({ searchParams }: Pick<PageProps<"/recipes">, "searchPara
       next: { ...filters, balanced: !filters.balanced },
     },
     {
-      label: "Rapide (30 min)",
+      label: "Rapide (30 min de prépa)",
       active: filters.maxMinutes === 30,
       next: { ...filters, maxMinutes: filters.maxMinutes === 30 ? undefined : 30 },
     },
@@ -256,7 +256,7 @@ async function Catalog({ searchParams }: Pick<PageProps<"/recipes">, "searchPara
             </FilterSelect>
             <FilterSelect
               name="temps"
-              label="Durée maximale"
+              label="Préparation maximale"
               defaultValue={filters.maxMinutes ? String(filters.maxMinutes) : ""}
             >
               {TIME_OPTIONS.map((o) => (

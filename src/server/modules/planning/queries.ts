@@ -270,6 +270,7 @@ export async function getPlannerPage({ week }: { week?: string }) {
           title: meta.title,
           tags: meta.tags,
           totalMinutes: meta.totalMinutes,
+          prepMinutes: meta.prepMinutes,
           /** Coût d'une portion (ingrédients au prix connu), en centimes ; null sans prix. */
           centsPerServing:
             c.costPerServingMillicents === null
@@ -299,6 +300,7 @@ export async function getPlannerPage({ week }: { week?: string }) {
           title: meta.title,
           tags: meta.tags,
           totalMinutes: meta.totalMinutes,
+          prepMinutes: meta.prepMinutes,
           centsPerServing: cost.estimate.millicents > 0 ? cost.cents : null,
           partialPrice: cost.missingNames.length > 0,
           favorite: meta.rating === 1,

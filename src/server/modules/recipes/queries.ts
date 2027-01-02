@@ -367,7 +367,8 @@ export async function getRecipeCatalog(filters: CatalogFilters) {
     );
 
     const totalMinutes = r.prep_minutes + r.rest_minutes + r.cook_minutes;
-    if (filters.maxMinutes && totalMinutes > filters.maxMinutes) continue;
+    // Filtre de durée : temps de préparation seulement, hors cuisson et attente.
+    if (filters.maxMinutes && r.prep_minutes > filters.maxMinutes) continue;
     if (filters.tag && !r.tags.includes(filters.tag)) continue;
     const rating = ratings.get(r.id) ?? null;
     if (filters.favoritesOnly && rating !== 1) continue;

@@ -64,6 +64,8 @@ export interface PlanCandidate {
   novel?: boolean;
   /** Durée totale, en minutes. */
   totalMinutes?: number;
+  /** Temps de préparation (hors cuisson et attente) : c'est lui que « rapide » regarde. */
+  prepMinutes?: number;
   /** Identifiants (slug) des ingrédients obligatoires, pour la saisonnalité. */
   ingredientSlugs?: readonly string[];
   /** Protéines d'une portion, en grammes ; null ou absent si le calcul n'est pas fiable. */
@@ -306,8 +308,9 @@ export function profileBonus(
   ) {
     bonus += 2 * (1 - c.costPerServingMillicents / maxCostPerServing);
   }
-  if (objectives.has("rapide") && c.totalMinutes !== undefined) {
-    bonus += c.totalMinutes <= 30 ? 2 : c.totalMinutes <= 45 ? 1 : 0;
+  const handsOn = c.prepMinutes ?? c.totalMinutes;
+  if (objectives.has("rapide") && handsOn !== undefined) {
+    bonus += handsOn <= 30 ? 2 : handsOn <= 45 ? 1 : 0;
   }
   return bonus;
 }

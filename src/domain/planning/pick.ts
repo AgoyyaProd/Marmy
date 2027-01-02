@@ -11,12 +11,19 @@ export interface PickFilter {
  * étiquettes, sans tenir compte des accents ni des majuscules (« creme » trouve « Crème »).
  */
 export function filterChoices<
-  T extends { title: string; tags: readonly string[]; favorite: boolean; totalMinutes: number },
+  T extends {
+    title: string;
+    tags: readonly string[];
+    favorite: boolean;
+    totalMinutes: number;
+    prepMinutes?: number;
+  },
 >(choices: readonly T[], { query, favoritesOnly = false, maxMinutes = null }: PickFilter): T[] {
   const words = normalizeText(query).split(" ").filter(Boolean);
   return choices.filter((c) => {
     if (favoritesOnly && !c.favorite) return false;
-    if (maxMinutes !== null && c.totalMinutes > maxMinutes) return false;
+    // Durée = temps de préparation ; la cuisson et l'attente ne comptent pas.
+    if (maxMinutes !== null && (c.prepMinutes ?? c.totalMinutes) > maxMinutes) return false;
     if (words.length === 0) return true;
     const haystack = normalizeText(`${c.title} ${c.tags.join(" ")}`);
     return words.every((w) => haystack.includes(w));
@@ -57,7 +64,7 @@ export function offProfileWarning({ missingEquipment, avoidedNames, tooLong }: O
     parts.push(`Demande : ${missingEquipment.map((c) => EQUIPMENT_SHORT[c] ?? c).join(", ")}`);
   }
   if (avoidedNames.length) parts.push(`Contient : ${avoidedNames.join(", ")}`);
-  if (tooLong) parts.push("Plus longue que ta durée maximum");
+  if (tooLong) parts.push("Préparation plus longue que ta limite");
   return parts.join(" · ");
 }
 
@@ -87,7 +94,7 @@ export function catalogLimitMessage(
   const causes = [
     limits.equipment ? `le matériel coché en écarte ${limits.equipment}` : null,
     limits.ingredients ? `les aliments non souhaités ${limits.ingredients}` : null,
-    limits.tooLong ? `la durée maximum ${limits.tooLong}` : null,
+    limits.tooLong ? `le temps de préparation maximum ${limits.tooLong}` : null,
   ].filter((c): c is string => c !== null);
   if (!causes.length) return null;
   const plats = `${candidateCount} plat${candidateCount > 1 ? "s" : ""}`;

@@ -26,6 +26,7 @@ export interface PickerChoice {
   title: string;
   tags: string[];
   totalMinutes: number;
+  prepMinutes?: number;
   centsPerServing: number | null;
   partialPrice: boolean;
   favorite: boolean;
@@ -301,7 +302,7 @@ function PickerDialog({
               onClick={() => setQuick((v) => !v)}
               className={chip(quick)}
             >
-              <ClockIcon size={14} /> 30 min max
+              <ClockIcon size={14} /> 30 min de prépa max
             </button>
             <span className="text-muted ml-auto text-xs" aria-live="polite">
               {results.length} recette{results.length > 1 ? "s" : ""}

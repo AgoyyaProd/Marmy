@@ -98,7 +98,7 @@ const PLANT_CATEGORIES = new Set(["legumes", "fruits", "legumineuses"]);
 /**
  * Catalogue du générateur : toutes les recettes visibles par le foyer (pour afficher un menu
  * existant) et, parmi elles, les candidats : plats principaux compatibles avec le foyer
- * (allergies, régimes, aliments non souhaités) et dans sa durée maximum (temps total).
+ * (allergies, régimes, aliments non souhaités) et dans son temps de préparation maximum (hors cuisson).
  */
 export async function loadPlanningCatalog(
   supabase: Supabase,
@@ -200,10 +200,10 @@ export async function loadPlanningCatalog(
     };
     metas.set(r.id, meta);
 
-    // Durée maximale du foyer : temps total (préparation, cuisson et attente), pas seulement la
-    // préparation, qui n'écartait presque rien (un gratin d'une heure passait avec 20 min).
+    // Durée maximale du foyer : temps de préparation seulement. La cuisson et l'attente ne
+    // comptent pas (un gratin qui cuit une heure sans surveillance reste « 20 min en cuisine »).
     const tooLong =
-      household.maxPrepMinutes !== null && meta.totalMinutes > household.maxPrepMinutes;
+      household.maxPrepMinutes !== null && meta.prepMinutes > household.maxPrepMinutes;
     // Un plat « pas pour nous » n'est jamais proposé (il reste consultable dans le catalogue).
     const extraKinds = extraKindsOf(r.tags);
     if ((!meta.mainDish && !extraKinds.length) || meta.rating === -1) continue;
@@ -215,11 +215,9 @@ export async function loadPlanningCatalog(
     const costPerServingMillicents =
       estimate.pricedLines > 0 ? Math.round(estimate.millicents / r.servings) : null;
 
-    // Petit-déj et dessert : seul le temps en cuisine compte (une mousse qui prend au frais
-    // ou une pâte qui lève ne demandent rien).
+    // Petit-déj et dessert : même règle, seule la préparation compte.
     const extraTooLong =
-      household.maxPrepMinutes !== null &&
-      r.prep_minutes + r.cook_minutes > household.maxPrepMinutes;
+      household.maxPrepMinutes !== null && r.prep_minutes > household.maxPrepMinutes;
     const asMain = meta.mainDish;
     const asExtra = extraKinds.length > 0 && meta.compatible && !extraTooLong;
     if (!asMain && !asExtra) continue;
@@ -292,6 +290,7 @@ export async function loadPlanningCatalog(
       ),
       novel: !everPlanned.has(r.id),
       totalMinutes: meta.totalMinutes,
+      prepMinutes: meta.prepMinutes,
       ingredientSlugs: required.flatMap((l) => (l.ingredients?.slug ? [l.ingredients.slug] : [])),
       proteinPerServing: meta.proteinPerServing,
       rich: meta.mainDish && isRich(meta.kcalPerServing, meta.saturatedFatPerServing),

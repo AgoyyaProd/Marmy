@@ -39,6 +39,19 @@ describe("recherche d'un plat à choisir", () => {
     expect(ids(filterChoices(choices, { query: "", favoritesOnly: true }))).toEqual(["b"]);
     expect(ids(filterChoices(choices, { query: "", maxMinutes: 30 }))).toEqual(["c", "d"]);
   });
+
+  it("la durée max regarde la préparation, pas la cuisson", () => {
+    const gratin = {
+      id: "g",
+      title: "Gratin dauphinois",
+      tags: ["plat"],
+      favorite: false,
+      totalMinutes: 80,
+      prepMinutes: 20,
+    };
+    expect(ids(filterChoices([gratin], { query: "", maxMinutes: 30 }))).toEqual(["g"]);
+    expect(ids(filterChoices([gratin], { query: "", maxMinutes: 15 }))).toEqual([]);
+  });
 });
 
 describe("recettes hors préférences dans la recherche", () => {
@@ -48,7 +61,7 @@ describe("recettes hors préférences dans la recherche", () => {
     ).toBe("Demande : four, poêle");
     expect(
       offProfileWarning({ missingEquipment: [], avoidedNames: ["Poivron"], tooLong: true }),
-    ).toBe("Contient : Poivron · Plus longue que ta durée maximum");
+    ).toBe("Contient : Poivron · Préparation plus longue que ta limite");
   });
 
   it("place les recettes qui conviennent avant les autres", () => {
@@ -67,7 +80,7 @@ describe("alerte de catalogue trop réduit", () => {
       "Seulement 13 plats correspondent à tes réglages : le matériel coché en écarte 270.",
     );
     expect(catalogLimitMessage(1, { equipment: 5, ingredients: 2, tooLong: 3 })).toBe(
-      "Seulement 1 plat correspond à tes réglages : le matériel coché en écarte 5, les aliments non souhaités 2 et la durée maximum 3.",
+      "Seulement 1 plat correspond à tes réglages : le matériel coché en écarte 5, les aliments non souhaités 2 et le temps de préparation maximum 3.",
     );
   });
 
