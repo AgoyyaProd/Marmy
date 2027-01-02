@@ -11,6 +11,7 @@ import { SignOutButton } from "@/components/pwa/sign-out-button";
 import { DeleteAccountForm } from "@/components/settings/delete-account-form";
 import { MealPatternForm } from "@/components/settings/meal-pattern-form";
 import { isBreakfastTaste } from "@/domain/planning/extras";
+import { isWorldCuisine } from "@/domain/planning/generate";
 import { buttonClasses } from "@/components/ui/button";
 import { signOutAction } from "@/server/modules/auth/actions";
 import { ON_FOREST } from "@/components/ui/hero";
@@ -82,6 +83,11 @@ async function SettingsContent() {
             isBreakfastTaste(settings.household.breakfast_taste)
               ? settings.household.breakfast_taste
               : "both"
+          }
+          worldCuisine={
+            isWorldCuisine(settings.household.world_cuisine)
+              ? settings.household.world_cuisine
+              : "some"
           }
           isOwner={settings.isOwner}
         />

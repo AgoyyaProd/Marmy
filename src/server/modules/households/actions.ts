@@ -10,6 +10,7 @@ import {
   ALL_EXTRA_SLOTS,
   ALL_PATTERN_SLOTS,
   isBreakfastTaste,
+  isWorldCuisine,
   isExtraSlot,
   isPatternSlot,
   MAX_MEALS_PER_COOK,
@@ -186,10 +187,11 @@ export async function saveMealPatternAction(
   slots: string[],
   mealsPerCook: number,
   breakfastTaste: string = "both",
+  worldCuisine: string = "some",
 ): Promise<{ ok: boolean; message: string }> {
   await requireUser();
   const unique = [...new Set(slots)];
-  if (!isBreakfastTaste(breakfastTaste)) {
+  if (!isBreakfastTaste(breakfastTaste) || !isWorldCuisine(worldCuisine)) {
     return { ok: false, message: "Formulaire expiré, recharge la page." };
   }
   if (
@@ -212,6 +214,7 @@ export async function saveMealPatternAction(
       meal_slots: ordered,
       meals_per_cook: mealsPerCook,
       breakfast_taste: breakfastTaste,
+      world_cuisine: worldCuisine,
     })
     .eq("id", householdId)
     .select("id");

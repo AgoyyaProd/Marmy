@@ -9,6 +9,7 @@ import {
   isExtraSlot,
   type BreakfastTaste,
 } from "@/domain/planning/extras";
+import type { WorldCuisine } from "@/domain/planning/generate";
 import { ALL_PATTERN_SLOTS, isPatternSlot, PATTERN_PRESETS } from "@/domain/planning/pattern";
 import { WEEKDAY_CODES } from "@/domain/planning/schedule";
 import { saveMealPatternAction } from "@/server/modules/households/actions";
@@ -41,6 +42,12 @@ const TASTES: { value: BreakfastTaste; label: string }[] = [
   { value: "savory", label: "Salé" },
 ];
 
+const WORLD: { value: WorldCuisine; label: string; hint: string }[] = [
+  { value: "rare", label: "Rarement", hint: "Un plat du monde par menu, au plus." },
+  { value: "some", label: "Parfois", hint: "Environ un repas sur trois." },
+  { value: "often", label: "Souvent", hint: "Sans limite : tout le catalogue." },
+];
+
 const EXTRA_SHORTCUTS: { id: keyof typeof EXTRA_PRESETS; label: string }[] = [
   { id: "petit_dej_week_end", label: "Petit-déj le week-end" },
   { id: "dessert_dimanche", label: "Dessert le dimanche" },
@@ -70,14 +77,17 @@ export function MealPatternForm({
   slots,
   mealsPerCook,
   breakfastTaste = "both",
+  worldCuisine = "some",
   isOwner,
 }: {
   householdId: string;
   slots: string[];
   mealsPerCook: number;
   breakfastTaste?: BreakfastTaste;
+  worldCuisine?: WorldCuisine;
   isOwner: boolean;
 }) {
+  const [world, setWorld] = useState<WorldCuisine>(worldCuisine);
   const [taste, setTaste] = useState<BreakfastTaste>(breakfastTaste);
   const [selected, setSelected] = useState<Set<string>>(() => new Set(slots));
   const [perCook, setPerCook] = useState(mealsPerCook);
@@ -105,6 +115,7 @@ export function MealPatternForm({
         [...ALL_PATTERN_SLOTS, ...ALL_EXTRA_SLOTS].filter((s) => selected.has(s)),
         perCook,
         taste,
+        world,
       );
       setMessage({ ok: res.ok, text: res.message });
     });
@@ -256,6 +267,33 @@ export function MealPatternForm({
           </div>
         </fieldset>
       ) : null}
+
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-2 text-sm font-semibold">Des recettes du monde au menu…</legend>
+        <div className="grid gap-2 sm:grid-cols-3">
+          {WORLD.map((o) => (
+            <label
+              key={o.value}
+              className="border-border has-[:checked]:border-accent-strong has-[:checked]:bg-accent-soft flex cursor-pointer flex-col gap-0.5 rounded-xl border px-4 py-3 has-[:disabled]:cursor-default has-[:focus-visible]:ring-2"
+            >
+              <input
+                type="radio"
+                name="worldCuisine"
+                value={o.value}
+                checked={world === o.value}
+                disabled={disabled}
+                onChange={() => {
+                  setWorld(o.value);
+                  setMessage(null);
+                }}
+                className="sr-only"
+              />
+              <span className="text-sm font-semibold">{o.label}</span>
+              <span className="text-muted text-xs">{o.hint}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
 
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-sm font-semibold">Un plat cuisiné couvre…</legend>

@@ -108,6 +108,30 @@ describe("petit-déjeuner sucré ou salé", () => {
     ).toBe("23514");
   });
 
+  it("cuisines du monde : préférence du foyer, « some » par défaut, valeurs contrôlées", async () => {
+    const r = await pool.query("select world_cuisine from public.households where id = $1", [
+      lea.householdId,
+    ]);
+    expect(r.rows[0].world_cuisine).toBe("some");
+    await asUser(
+      lea,
+      (db) =>
+        db.query("update public.households set world_cuisine = 'rare' where id = $1", [
+          lea.householdId,
+        ]),
+      { commit: true },
+    );
+    expect(
+      await expectPgError(
+        asUser(lea, (db) =>
+          db.query("update public.households set world_cuisine = 'jamais' where id = $1", [
+            lea.householdId,
+          ]),
+        ),
+      ),
+    ).toBe("23514");
+  });
+
   it("les petits-déjeuners salés du catalogue portent le tag « sale »", async () => {
     const r = await pool.query(
       `select slug from public.recipes

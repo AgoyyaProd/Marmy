@@ -291,6 +291,7 @@ export async function loadPlanningCatalog(
       novel: !everPlanned.has(r.id),
       totalMinutes: meta.totalMinutes,
       prepMinutes: meta.prepMinutes,
+      world: r.tags.includes("monde"),
       ingredientSlugs: required.flatMap((l) => (l.ingredients?.slug ? [l.ingredients.slug] : [])),
       proteinPerServing: meta.proteinPerServing,
       rich: meta.mainDish && isRich(meta.kcalPerServing, meta.saturatedFatPerServing),

@@ -74,6 +74,8 @@ export interface PlanCandidate {
   lightness?: -1 | 0 | 1;
   /** Plat riche (voir isRich) : au plus richCap(mealCount) par menu généré. */
   rich?: boolean;
+  /** Recette d'une cuisine du monde (tag « monde ») : plafonnée selon worldCap. */
+  world?: boolean;
   /** Fibres d'une portion, en grammes ; null ou absent si inconnues. */
   fiberPerServing?: number | null;
   /**
@@ -324,6 +326,24 @@ export function richCap(mealCount: number): number {
   return mealCount <= 4 ? 1 : 2;
 }
 
+/** Place des cuisines du monde au menu : rarement, parfois (défaut) ou souvent (sans limite). */
+export type WorldCuisine = "rare" | "some" | "often";
+export const WORLD_CUISINES: readonly WorldCuisine[] = ["rare", "some", "often"];
+export function isWorldCuisine(value: unknown): value is WorldCuisine {
+  return typeof value === "string" && (WORLD_CUISINES as readonly string[]).includes(value);
+}
+
+/**
+ * Plats du monde par menu généré : un au plus (« rare »), un tiers des repas arrondi au-dessus
+ * (« some »), sans limite (« often »). Comme richCap, les plats gardés comptent et une passe
+ * de secours lève la limite plutôt que de laisser un repas vide.
+ */
+export function worldCap(mealCount: number, pref: WorldCuisine): number {
+  if (pref === "often") return Infinity;
+  if (pref === "rare") return 1;
+  return Math.ceil(mealCount / 3);
+}
+
 /** En dessous de cette moyenne par plat déjà placé, la semaine manque de fibres. */
 export const WEEK_FIBER_TARGET_G = 6;
 /** Bonus (même échelle que les préférences) d'un plat riche en fibres quand la semaine en manque. */
@@ -445,6 +465,8 @@ export interface PlanRequest {
   profile?: FoodProfile;
   /** Mois du menu (1 à 12) : les plats de saison sont favorisés, ceux hors saison écartés. */
   month?: number;
+  /** Place des cuisines du monde (défaut : « some »). */
+  worldCuisine?: WorldCuisine;
   seed: number;
 }
 
@@ -561,6 +583,7 @@ export function generatePlan(candidates: readonly PlanCandidate[], req: PlanRequ
   const packages = req.packages ?? new Map<string, PackInfo>();
   const meatCap = flexitarianMeatCap(req.mealCount);
   const maxRich = richCap(req.mealCount);
+  const maxWorld = worldCap(req.mealCount, req.worldCuisine ?? "some");
 
   const entries: PlanEntry[] = req.locked.map((l) => ({
     recipeId: l.recipeId,
@@ -624,8 +647,15 @@ export function generatePlan(candidates: readonly PlanCandidate[], req: PlanRequ
   // dernière passe de secours (mieux vaut un plat de viande qu'un repas vide). Même chose
   // pour la limite de plats riches (richCap), pour tous les foyers.
   const allPasses = [
-    ...passes.map((p) => ({ ...p, meatCap: flexi, richCap: true })),
-    { fresh: false, variety: false, pricedOnly: false, meatCap: false, richCap: false },
+    ...passes.map((p) => ({ ...p, meatCap: flexi, richCap: true, worldCap: true })),
+    {
+      fresh: false,
+      variety: false,
+      pricedOnly: false,
+      meatCap: false,
+      richCap: false,
+      worldCap: false,
+    },
   ];
   for (const pass of allPasses) {
     while (entries.length < req.mealCount) {
@@ -635,11 +665,13 @@ export function generatePlan(candidates: readonly PlanCandidate[], req: PlanRequ
       );
       const meatCount = entries.filter((e) => byId.get(e.recipeId)?.hasMeat).length;
       const richCount = entries.filter((e) => byId.get(e.recipeId)?.rich).length;
+      const worldCount = entries.filter((e) => byId.get(e.recipeId)?.world).length;
       const available = pool.filter(
         (c) =>
           !taken.has(c.id) &&
           (!pass.meatCap || !c.hasMeat || meatCount < meatCap) &&
           (!pass.richCap || !c.rich || richCount < maxRich) &&
+          (!pass.worldCap || !c.world || worldCount < maxWorld) &&
           (!pass.fresh || !tooRecent(c, recent, req.history)) &&
           (!pass.variety || respectsVariety(c, counts)) &&
           (!pass.pricedOnly || c.costPerServingMillicents !== null),

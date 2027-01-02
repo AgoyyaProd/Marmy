@@ -4,6 +4,7 @@ import {
   generatePlan,
   isRich,
   richCap,
+  worldCap,
   isMainDish,
   suggestReplacements,
   varietyKeys,
@@ -446,6 +447,61 @@ describe("objectif manger plus léger", () => {
     expect(light).toBeGreaterThan(0);
     expect(heavy).toBeLessThan(0);
     expect(profileBonus({ ...base, lightness: -1 }, new Set(), 0)).toBe(0);
+  });
+});
+
+describe("cuisines du monde", () => {
+  const world = ["w1", "w2", "w3", "w4", "w5", "w6"].map((id) =>
+    candidate(id, { world: true, favorite: true, priorityUses: 2 }),
+  );
+  const local = ["l1", "l2", "l3", "l4", "l5", "l6"].map((id) => candidate(id));
+  const count = (ids: { recipeId: string }[]) =>
+    ids.filter((e) => e.recipeId.startsWith("w")).length;
+
+  it("worldCap : un au plus, un tiers, ou sans limite", () => {
+    expect(worldCap(7, "rare")).toBe(1);
+    expect(worldCap(7, "some")).toBe(3);
+    expect(worldCap(4, "some")).toBe(2);
+    expect(worldCap(7, "often")).toBe(Infinity);
+  });
+
+  it("« parfois » par défaut : au plus un tiers des repas, même favoris", () => {
+    for (let seed = 0; seed < 20; seed += 1) {
+      const result = generatePlan([...world, ...local], { ...base, mealCount: 7, seed });
+      expect(count(result.entries)).toBeLessThanOrEqual(3);
+      expect(result.entries).toHaveLength(7);
+    }
+  });
+
+  it("« rarement » : un seul plat du monde", () => {
+    for (let seed = 0; seed < 20; seed += 1) {
+      const result = generatePlan([...world, ...local], {
+        ...base,
+        mealCount: 7,
+        worldCuisine: "rare",
+        seed,
+      });
+      expect(count(result.entries)).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it("« souvent » : les favoris du monde passent sans limite", () => {
+    const counts = Array.from({ length: 20 }, (_, seed) =>
+      count(
+        generatePlan([...world, ...local], { ...base, mealCount: 7, worldCuisine: "often", seed })
+          .entries,
+      ),
+    );
+    expect(Math.max(...counts)).toBeGreaterThan(3);
+  });
+
+  it("complète avec des plats du monde plutôt que laisser des repas vides", () => {
+    const result = generatePlan([...world, candidate("l1")], {
+      ...base,
+      mealCount: 4,
+      worldCuisine: "rare",
+    });
+    expect(result.entries).toHaveLength(4);
   });
 });
 

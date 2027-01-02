@@ -8,6 +8,7 @@ import {
   autoPlace,
   batchGroups,
   generatePlan,
+  isWorldCuisine,
   normalizeLeftovers,
   parseSlotKey,
   placeBatches,
@@ -72,7 +73,7 @@ type Db = Awaited<ReturnType<typeof createSupabaseServerClient>>;
 async function planningSettings(db: Db, householdId: string) {
   const settings = await db
     .from("households")
-    .select("max_prep_minutes, meal_slots, meals_per_cook, breakfast_taste")
+    .select("max_prep_minutes, meal_slots, meals_per_cook, breakfast_taste, world_cuisine")
     .eq("id", householdId)
     .single();
   if (settings.error) throw new Error(settings.error.message);
@@ -83,6 +84,9 @@ async function planningSettings(db: Db, householdId: string) {
     breakfastTaste: isBreakfastTaste(settings.data.breakfast_taste)
       ? settings.data.breakfast_taste
       : ("both" as const),
+    worldCuisine: isWorldCuisine(settings.data.world_cuisine)
+      ? settings.data.world_cuisine
+      : ("some" as const),
   };
 }
 
@@ -97,6 +101,7 @@ async function catalogFor(supabase: Db, household: { id: string; timezone: strin
     pattern: settings.pattern,
     mealSlots: settings.mealSlots,
     breakfastTaste: settings.breakfastTaste,
+    worldCuisine: settings.worldCuisine,
   };
 }
 
@@ -221,6 +226,7 @@ export async function generatePlanAction(
       skippedRecipeIds: memory.skipped,
       profile: catalog.profile,
       month: monthOf(input.week),
+      worldCuisine: catalog.worldCuisine,
       seed,
     });
     const fresh = result.entries.slice(locked.length).map((e) => e.recipeId);
@@ -446,6 +452,7 @@ export async function addEntryAction(
       skippedRecipeIds: memory.skipped,
       profile: catalog.profile,
       month: monthOf(input.week),
+      worldCuisine: catalog.worldCuisine,
       mealCount: cooking.length + 1,
       people: plan.people,
       budgetCents: plan.budgetCents,
